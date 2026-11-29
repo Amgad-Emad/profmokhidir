@@ -56,8 +56,22 @@ class AdminScriptTest extends TestCase
         // the order sent to reorder() was empty and nothing was saved.
         $sortable = $this->alpineComponent('sortableRows');
 
-        $this->assertStringContainsString("this.\$root.querySelectorAll('tr[data-id]')", $sortable);
+        // Which items and which method are the component's to say (table rows and reorder() by
+        // default; an album's photo grid passes its own).
+        $this->assertStringContainsString("({ rows = 'tr[data-id]', method = 'reorder' } = {})", $sortable);
+        $this->assertStringContainsString('this.$root.querySelectorAll(rows)', $sortable);
         $this->assertStringNotContainsString('this.$el.querySelectorAll', $sortable);
-        $this->assertStringContainsString('this.$wire.reorder(this.ids())', $sortable);
+        $this->assertStringContainsString('this.$wire.call(method, this.ids())', $sortable);
+    }
+
+    #[Test]
+    public function the_album_photo_grid_sorts_its_own_items_with_its_own_method(): void
+    {
+        // The grid's items are <li data-id> and the album form's method is reorderPhotos(): with the
+        // table defaults a drop sent no ids to a method that does not exist, and nothing was saved.
+        $grid = file_get_contents(resource_path('views/components/admin/image-grid.blade.php'));
+
+        $this->assertStringContainsString("sortableRows({ rows: 'li[data-id]', method: 'reorderPhotos' })", $grid);
+        $this->assertTrue(method_exists(\App\Livewire\Admin\Albums\Form::class, 'reorderPhotos'));
     }
 }

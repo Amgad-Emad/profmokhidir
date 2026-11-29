@@ -63,7 +63,7 @@ class HomeTimelineServiceTest extends TestCase
 
         $this->assertSame([
             'year' => 1968, 'years' => '1968', 'title' => 'Fellowship', 'detail' => 'Academy',
-            'kind' => HomeTimeline::KIND_AWARD, 'label' => 'Award', 'lang' => '',
+            'kind' => HomeTimeline::KIND_AWARD, 'label' => 'Award', 'lang' => '', 'photo' => null,
         ], $chapters[0]['milestones'][0]);
         $this->assertSame(['Teaching Award', 'Medal'], array_column($chapters[1]['milestones'], 'title'));
         $this->assertStringNotContainsString('Undated', json_encode(array_column($chapters, 'milestones')));
@@ -121,6 +121,20 @@ class HomeTimelineServiceTest extends TestCase
         $this->assertNull($chapters[0]['photo'], 'Once a photo is offered, decades without an offered photo show none.');
         $this->assertSame($shield->id, $chapters[1]['photo']?->id, 'Offered photos are used whatever their treatment.');
         $this->assertCount(1, $this->service->archivePhotos());
+    }
+
+    #[Test]
+    public function an_award_milestone_carries_the_awards_first_photo(): void
+    {
+        $medal = $this->award('Medal', 1986);
+        $front = $this->app->make(\App\Services\AwardService::class)->addImage($medal, PlaceholderImage::grey(64, 64), [MediaProperties::ALT_TEXT => 'The medal']);
+        $this->app->make(\App\Services\AwardService::class)->addImage($medal, PlaceholderImage::grey(64, 64), [MediaProperties::ALT_TEXT => 'Its case']);
+        $this->award('Fellowship', 1987);
+
+        $milestones = collect($this->service->chapters()[0]['milestones'])->keyBy('title');
+
+        $this->assertSame($front->getKey(), $milestones['Medal']['photo']?->getKey());
+        $this->assertNull($milestones['Fellowship']['photo']);
     }
 
     #[Test]

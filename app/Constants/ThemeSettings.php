@@ -33,9 +33,6 @@ final class ThemeSettings
     /** Set on <html> by the head script when it has just resolved a legacy value, so theme.js saves it. */
     public const string LEGACY_ATTRIBUTE = 'data-theme-resolved';
 
-    /** Set on <html> for the length of the colour transition when the theme changes. */
-    public const string TRANSITION_ATTRIBUTE = 'data-theme-transition';
-
     /** Colours cross-fade over this long when the theme changes (instantly with reduced motion). */
     public const int TRANSITION_MS = 300;
 

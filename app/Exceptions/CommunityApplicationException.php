@@ -11,6 +11,7 @@ class CommunityApplicationException extends RuntimeException
 {
     public static function invalidTransition(CommunityStatus $from, CommunityStatus $to): self
     {
-        return new self(__('A :from application cannot become :to.', ['from' => $from->value, 'to' => $to->value]));
+        // The statuses as people read them, in the admin's language (not the stored codes).
+        return new self(__('A :from application cannot become :to.', ['from' => mb_strtolower($from->label()), 'to' => mb_strtolower($to->label())]));
     }
 }

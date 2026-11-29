@@ -10,8 +10,8 @@
       "_i18n-DFSjS90y.js"
     ]
   },
-  "_theme-DjNS5SQ1.js": {
-    "file": "assets/theme-DjNS5SQ1.js",
+  "_theme-DC70wDUK.js": {
+    "file": "assets/theme-DC70wDUK.js",
     "name": "theme",
     "imports": [
       "_i18n-DFSjS90y.js"
@@ -52,8 +52,17 @@
     "src": "node_modules/katex/dist/katex.mjs",
     "isDynamicEntry": true
   },
+  "node_modules/pdfjs-dist/build/pdf.mjs": {
+    "file": "assets/pdf-CJRS8Uy0.js",
+    "name": "pdf",
+    "src": "node_modules/pdfjs-dist/build/pdf.mjs",
+    "isDynamicEntry": true,
+    "imports": [
+      "_theme-DC70wDUK.js"
+    ]
+  },
   "resources/css/app.css": {
-    "file": "assets/app-CfSWQEfI.css",
+    "file": "assets/app-fCPXtieW.css",
     "name": "app",
     "names": [
       "app.css"
@@ -62,13 +71,13 @@
     "isEntry": true
   },
   "resources/js/admin.js": {
-    "file": "assets/admin-CXDizVTq.js",
+    "file": "assets/admin-CXVJM1SU.js",
     "name": "admin",
     "src": "resources/js/admin.js",
     "isEntry": true,
     "imports": [
       "_i18n-DFSjS90y.js",
-      "_theme-DjNS5SQ1.js"
+      "_theme-DC70wDUK.js"
     ]
   },
   "resources/js/admin/analytics-chart.js": {
@@ -87,28 +96,29 @@
     "isDynamicEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-Hs5AwITY.js",
+    "file": "assets/app-DH-aBiW7.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "imports": [
       "_i18n-DFSjS90y.js",
       "_lightbox-B7x0plgN.js",
-      "_theme-DjNS5SQ1.js"
+      "_theme-DC70wDUK.js"
     ],
     "dynamicImports": [
+      "node_modules/pdfjs-dist/build/pdf.mjs",
       "resources/js/analytics.js"
     ]
   },
   "resources/js/chat.js": {
-    "file": "assets/chat-D6XVEBvw.js",
+    "file": "assets/chat-BGi2KzV4.js",
     "name": "chat",
     "src": "resources/js/chat.js",
     "isEntry": true,
     "imports": [
       "_i18n-DFSjS90y.js",
       "_lightbox-B7x0plgN.js",
-      "_theme-DjNS5SQ1.js"
+      "_theme-DC70wDUK.js"
     ],
     "dynamicImports": [
       "node_modules/katex/dist/katex.mjs"

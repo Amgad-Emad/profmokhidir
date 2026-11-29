@@ -320,7 +320,7 @@ class ChatRoomTest extends TestCase
     }
 
     #[Test]
-    public function the_page_passes_the_transport_config_and_the_unread_cursor_to_the_script(): void
+    public function the_page_passes_the_polling_config_and_the_unread_cursor_to_the_script(): void
     {
         $this->send($this->other, 'unread one');
         $this->send($this->other, 'unread two');
@@ -329,7 +329,7 @@ class ChatRoomTest extends TestCase
         $this->assertSame(0, $initial['lastRead']);
 
         $config = ChatSettings::clientConfig();
-        $this->assertSame('poll', $config['transport']);
+        $this->assertArrayNotHasKey('transport', $config);
         $this->assertSame([5, 10, 30], $config['backoff']);
         $this->assertSame(ChatSettings::BODY_MAX_LENGTH, $config['bodyMaxLength']);
 
@@ -338,7 +338,19 @@ class ChatRoomTest extends TestCase
             ->assertSee('chatRoom({', false)
             ->getContent();
 
-        $this->assertMatchesRegularExpression('/transport.{1,40}?poll/', $html);
+        $this->assertStringNotContainsString('transport', $html);
+        $this->assertStringNotContainsString('Echo', $html);
         $this->assertMatchesRegularExpression('/pollInterval.{1,40}?'.ChatSettings::pollIntervalSeconds().'/', $html);
+    }
+
+    #[Test]
+    public function there_is_no_broadcast_auth_endpoint_for_the_chat(): void
+    {
+        $this->assertFalse(app('router')->getRoutes()->hasNamedRoute('broadcasting.auth'));
+        $this->assertNull(collect(app('router')->getRoutes()->getRoutes())->first(fn ($route): bool => str_starts_with($route->uri(), 'broadcasting')));
+
+        $this->actingAs($this->member)
+            ->post('/broadcasting/auth', ['channel_name' => 'private-community.chat.'.$this->channel->id, 'socket_id' => '1.1'])
+            ->assertNotFound();
     }
 }

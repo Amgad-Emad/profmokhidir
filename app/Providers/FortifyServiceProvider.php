@@ -7,6 +7,7 @@ use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use App\Constants\AuthStatus;
+use App\Constants\RateLimits;
 use App\Http\Responses\LoginResponse;
 use App\Http\Responses\LogoutResponse;
 use App\Http\Responses\VerifyEmailResponse;
@@ -77,6 +78,27 @@ class FortifyServiceProvider extends ServiceProvider
 
         RateLimiter::for('two-factor', function (Request $request) {
             return Limit::perMinute(5)->by($request->session()->get('login.id'));
+        });
+
+        // The account forms check the current password; a few tries a minute per account and address.
+        RateLimiter::for(RateLimits::ACCOUNT_UPDATE, function (Request $request) {
+            return Limit::perMinute(RateLimits::ACCOUNT_UPDATE_PER_MINUTE)->by($request->user()?->getAuthIdentifier().'|'.$request->ip());
+        });
+
+        // Fortify's 'limiters' config covers only its sign-in routes, so the throttle is added to
+        // its account routes once every route is registered (a route cache already holds it).
+        $this->app->booted(function (): void {
+            $routes = $this->app['router']->getRoutes();
+            $routes->refreshNameLookups();
+            $throttle = 'throttle:'.RateLimits::ACCOUNT_UPDATE;
+
+            foreach (RateLimits::ACCOUNT_UPDATE_ROUTES as $name) {
+                $route = $routes->getByName($name);
+
+                if ($route !== null && ! in_array($throttle, $route->middleware(), true)) {
+                    $route->middleware($throttle);
+                }
+            }
         });
     }
 }

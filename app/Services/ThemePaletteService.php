@@ -368,8 +368,6 @@ class ThemePaletteService
             'map-land' => $light ? $g('surface-raised') : Colour::alpha($g('ink-strong'), 7),
             'map-edge' => $light ? $g('surface') : $g('surface-raised'),
             'accent-glow' => Colour::alpha($g('accent-line'), 22),
-            'duotone-shadow' => $l('primary'),
-            'duotone-highlight' => $l('surface'),
             default => throw new LogicException("Theme token {$token} has no derivation."),
         };
     }

@@ -119,6 +119,8 @@
                                     @php
                                         $file = $publication->file();
                                         $id = (int) $publication->getKey();
+                                        $readUrl = $readUrls[$id] ?? null;
+                                        $downloadUrl = $downloadUrls[$id] ?? null;
                                     @endphp
                                     <li class="record" id="publication-{{ $publication->slug }}">
                                         <p class="record__year" aria-hidden="true">{{ $publication->year }}</p>
@@ -137,7 +139,7 @@
                                                 <p class="record__venue">{!! $venue.($venue !== '' && $year !== '' ? '<span aria-hidden="true">,</span> ' : '').$year !!}</p>
                                             @endif
 
-                                            @if ($publication->doiUrl() || filled($publication->url) || $file)
+                                            @if ($publication->doiUrl() || filled($publication->url) || ($file && ($readUrl || $downloadUrl)))
                                             <ul class="record__links" aria-label="{{ __('Links for :title', ['title' => $publication->title]) }}">
                                                 @if ($publication->doiUrl())
                                                     <li><a href="{{ $publication->doiUrl() }}" rel="noopener" class="record__doi"><span class="record__doi-label">DOI</span> <span class="font-mono">{{ $publication->doi }}</span></a></li>
@@ -145,8 +147,11 @@
                                                 @if (filled($publication->url))
                                                     <li><x-external-link :href="$publication->url" :label="__('Read online')" /></li>
                                                 @endif
-                                                @if ($file)
-                                                    <li><x-file-link :media="$file" :href="$file->getUrl()" :label="__('Download')" /></li>
+                                                @if ($file && $readUrl)
+                                                    {{-- Read on the site only: the reader page, in this tab; never the file itself. --}}
+                                                    <li><x-file-link :media="$file" :href="$readUrl" :label="__('Read on this site')" :new-tab="false" /></li>
+                                                @elseif ($file && $downloadUrl)
+                                                    <li><x-file-link :media="$file" :href="$downloadUrl" :label="__('Download')" /></li>
                                                 @endif
                                             </ul>
                                             @endif

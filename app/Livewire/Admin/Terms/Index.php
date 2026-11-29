@@ -8,6 +8,7 @@ use App\Constants\AdminNavigation;
 use App\Constants\Locales;
 use App\Constants\TermVocabulary;
 use App\Http\Requests\Admin\TermTranslationRequest;
+use App\Livewire\Admin\Concerns\AuthorizesScreen;
 use App\Livewire\Admin\Concerns\NotifiesEditors;
 use App\Models\TermTranslation;
 use App\Services\TermTranslationService;
@@ -22,15 +23,23 @@ use Livewire\Component;
  */
 class Index extends Component
 {
-    use AuthorizesRequests, NotifiesEditors;
+    use AuthorizesRequests, AuthorizesScreen, NotifiesEditors;
 
     /** @var list<array{vocabulary: string, term: string, label: string}> */
     public array $rows = [];
 
     public function mount(): void
     {
-        $this->authorize('viewAny', TermTranslation::class);
+        $this->authorizeScreen();
         $this->load();
+    }
+
+    /**
+     * Who may see this screen: checked when it opens and again on every update (AuthorizesScreen).
+     */
+    protected function authorizeScreen(): void
+    {
+        $this->authorize('viewAny', TermTranslation::class);
     }
 
     public function save(): void

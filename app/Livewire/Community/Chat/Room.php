@@ -269,7 +269,8 @@ class Room extends Component
             }
 
             try {
-                $this->community()->suspend($member, $this->viewer(), ChatCopy::MEMBER_SUSPEND_NOTE);
+                // No note for the member (the email already says an administrator suspended them): the context is for the audit log.
+                $this->community()->suspend($member, $this->viewer(), null, ChatCopy::MEMBER_SUSPEND_NOTE);
             } catch (CommunityApplicationException $exception) {
                 throw new InvalidArgumentException($exception->getMessage(), 0, $exception);
             }

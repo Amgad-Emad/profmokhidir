@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Constants\ChatCopy;
 use App\Constants\AuditAction;
-use App\Constants\ChatChange;
 use App\Constants\ChatSettings;
 use App\Constants\RateLimits;
-use App\Events\ChatMessageChanged;
 use App\Exceptions\ChatMessageConflictException;
 use App\Exceptions\ChatMessageRemovedException;
 use App\Exceptions\ChatRateLimitException;
@@ -185,7 +184,6 @@ class ChatService
             if ($created) {
                 $this->attachments->claim($message, $author, $prepared);
                 $this->reads->markRead((int) $channel->getKey(), (int) $author->getKey(), (int) $message->getKey());
-                ChatMessageChanged::dispatch((int) $channel->getKey(), (int) $message->getKey(), ChatChange::Sent);
             }
 
             return [$message, $created];
@@ -224,8 +222,6 @@ class ChatService
         if (! $this->messages->updateBodyIfVersion($current, $this->cleanBody($body), $expectedVersion)) {
             throw ChatMessageConflictException::forVersion($expectedVersion);
         }
-
-        ChatMessageChanged::dispatch((int) $current->channel_id, (int) $current->getKey(), ChatChange::Edited);
 
         return $current;
     }
@@ -273,8 +269,6 @@ class ChatService
                 'channel_id' => $channelId,
                 'by_author' => $isAuthor,
             ]);
-
-            ChatMessageChanged::dispatch($channelId, (int) $current->getKey(), ChatChange::Deleted);
 
             return $deleted;
         });
@@ -543,7 +537,7 @@ class ChatService
         $author = $message?->user;
 
         if ($author !== null && ! $author->is($moderator) && $author->community_status->canChat()) {
-            $this->community->suspend($author, $moderator, $note ?? 'Suspended from a chat report.');
+            $this->community->suspend($author, $moderator, $note, ChatCopy::SUSPENDED_FROM_REPORT);
         }
 
         return $this->resolveReport($report, $moderator);

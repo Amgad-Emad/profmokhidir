@@ -46,15 +46,6 @@ final class Typography
     /** The locale whose pages load the Arabic faces. */
     public const string ARABIC_LOCALE = 'ar';
 
-    /** Arabic body: 19px desktop, 18px phones, at line-height 1.8; labels 14px, no tracking, no capitals. */
-    public const int ARABIC_BODY_PX = 19;
-
-    public const int ARABIC_BODY_MOBILE_PX = 18;
-
-    public const float ARABIC_BODY_LINE_HEIGHT = 1.8;
-
-    public const int ARABIC_LABEL_PX = 14;
-
     /** Self-hosted WOFF2 files under public/fonts (latin subset, from Google Fonts). */
     public const string FONTS_DIRECTORY = 'fonts';
 

@@ -145,6 +145,27 @@
         font-size: 1.125rem;
     }
 
+    .milestone__text {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+    }
+
+    /* A milestone with its own photo: the medal, shield or certificate beside its words. */
+    .milestone--with-photo {
+        display: grid;
+        grid-template-columns: 6rem minmax(0, 1fr);
+        align-items: start;
+        gap: var(--space-4);
+        max-width: 44rem;
+    }
+
+    @media (min-width: 768px) {
+        .milestone--with-photo {
+            grid-template-columns: 9rem minmax(0, 1fr);
+        }
+    }
+
     .life-chapter__photo {
         max-width: 24rem;
     }

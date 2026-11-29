@@ -43,7 +43,8 @@ class MediaServiceTest extends TestCase
     #[Test]
     public function attach_stores_normalised_custom_properties(): void
     {
-        $album = Album::factory()->create();
+        // Published: a draft's file would go to the withheld disk (MediaVisibilityServiceTest).
+        $album = Album::factory()->published()->create();
 
         $media = $this->service->attach($album, PlaceholderImage::grey(64, 64), MediaCollections::PHOTOS, [
             MediaProperties::ALT_TEXT => '  Alt ',

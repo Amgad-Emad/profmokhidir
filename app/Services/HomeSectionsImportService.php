@@ -12,6 +12,7 @@ use App\Constants\PageDefinitions\HomeBlocks;
 use App\Constants\Pages;
 use App\Constants\Sections;
 use App\Constants\Taglines;
+use App\Models\Page;
 use App\Support\PageBlockValue;
 use Illuminate\Support\Facades\App;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -20,7 +21,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * Fills the home page's chapters, figures and cards (Admin › Pages › Home) with
  * what the home page showed while those sections were drawn from Awards, the
  * albums, the record counts and the section pages, in English and Arabic, so
- * the editor opens on the current data. A list already filled is left alone.
+ * the editor opens on the current data. A list already filled is left alone,
+ * except that its milestones gain their awards' photos where they have none.
  */
 class HomeSectionsImportService
 {
@@ -59,8 +61,11 @@ class HomeSectionsImportService
             fn (string $key): bool => ($live[$key] ?? []) === [],
         ));
 
+        // Chapters already filled gain the photos of their milestones' awards (saved before milestones had photos).
+        $photos = in_array(HomeBlocks::CHAPTER_ITEMS, $keys, true) ? 0 : (int) $this->fillMilestonePhotos($page);
+
         if ($keys === []) {
-            return 0;
+            return $photos;
         }
 
         $current = App::getLocale();
@@ -82,7 +87,42 @@ class HomeSectionsImportService
 
         $this->pages->publishBlocks($page, $values, $arabicValues);
 
-        return count($values);
+        return count($values) + $photos;
+    }
+
+    /**
+     * Give each milestone that names a dated award the award's first photograph, where the
+     * milestone has no photo field yet (an editor's choice, a removed photo included, is kept).
+     * A milestone is matched to its award by the award's English name and year.
+     */
+    public function fillMilestonePhotos(Page $page): bool
+    {
+        $photos = [];
+
+        foreach ($this->awards->published() as $award) {
+            $first = $this->awards->images($award)->first();
+
+            if ($first !== null && $award->year !== null) {
+                $photos[$award->getTranslation('name', Locales::DEFAULT).'|'.$award->year] = (int) $first->getKey();
+            }
+        }
+
+        return $this->pages->fillListItems($page, HomeBlocks::CHAPTER_ITEMS, function (array $items) use ($photos): array {
+            $patch = [];
+
+            foreach ($items as $index => $item) {
+                for ($n = 1; is_array($item) && $n <= HomeBlocks::MILESTONES; $n++) {
+                    $field = 'm'.$n.'_media_id';
+                    $id = $photos[($item['m'.$n.'_title'] ?? '').'|'.($item['m'.$n.'_year'] ?? '')] ?? null;
+
+                    if ($id !== null && ! array_key_exists($field, $item)) {
+                        $patch[$index][$field] = $id;
+                    }
+                }
+            }
+
+            return $patch;
+        });
     }
 
     /**
@@ -121,6 +161,7 @@ class HomeSectionsImportService
                 $item[$prefix.'title'] = $milestone['title'];
                 $item[$prefix.'label'] = $milestone['label'];
                 $item[$prefix.'detail'] = $milestone['detail'];
+                $item[$prefix.'media_id'] = $milestone['photo'] === null ? null : (int) $milestone['photo']->getKey();
             }
 
             $item += $this->photoFields($chapter['photo']);

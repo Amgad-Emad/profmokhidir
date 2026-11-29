@@ -2,10 +2,14 @@
 
 namespace Tests\Feature\Pages;
 
+use App\Constants\PageDefinitions\HomeBlocks;
+use App\Constants\Pages;
 use App\Constants\Sections;
+use App\Livewire\Admin\Pages\Edit;
 use App\Livewire\Admin\Settings\SiteSettings;
 use App\Models\User;
 use App\Services\SectionVisibilityService;
+use Database\Seeders\PageContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\Test;
@@ -70,5 +74,44 @@ class HiddenSectionsTest extends TestCase
 
         $component->set('shown.'.Sections::AWARDS, true)->call('save');
         $this->assertSame([], app(SectionVisibilityService::class)->hidden());
+    }
+
+    #[Test]
+    public function the_home_page_drops_cards_and_buttons_that_lead_to_a_hidden_section(): void
+    {
+        $this->seed(PageContentSeeder::class);
+        $editor = User::factory()->editor()->create();
+
+        Livewire::actingAs($editor)->test(Edit::class, ['page' => Pages::HOME])
+            ->set('form.button_story.label', 'Read the whole story')
+            ->set('form.button_tribute.label', 'Sign the book of tributes')
+            ->set('form.'.HomeBlocks::STORY_CARDS, [
+                ['title' => 'The honours card', 'route' => 'awards'],
+                ['title' => 'The tributes card', 'route' => 'tributes.create'],
+            ])
+            // The cards have no Arabic (the Arabic page shows the same words); the buttons do.
+            ->set('arabic.'.HomeBlocks::STORY_CARDS, [])
+            ->set('arabic.button_story.label', 'اقرأ القصة كاملة')
+            ->set('arabic.button_tribute.label', 'وقّع سجل الوفاء')
+            ->call('publish')
+            ->assertHasNoErrors();
+        auth()->logout();
+
+        $buttons = ['/' => ['Read the whole story', 'Sign the book of tributes'], '/ar' => ['اقرأ القصة كاملة', 'وقّع سجل الوفاء']];
+
+        foreach ($buttons as $home => [$story, $tribute]) {
+            $this->get($home)->assertSee('The honours card')->assertSee('The tributes card')->assertSee($story)->assertSee($tribute);
+        }
+
+        app(SectionVisibilityService::class)->hide([Sections::TRIBUTES]);
+
+        foreach ($buttons as $home => [$story, $tribute]) {
+            $this->get($home)
+                ->assertSee('The honours card')
+                ->assertSee($story)
+                ->assertDontSee('The tributes card')
+                ->assertDontSee($tribute)
+                ->assertDontSee('/tributes/new', false);
+        }
     }
 }

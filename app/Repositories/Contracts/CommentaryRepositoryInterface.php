@@ -46,4 +46,12 @@ interface CommentaryRepositoryInterface extends ContentRepositoryInterface
      * @return list<string>
      */
     public function publishedTags(): array;
+
+    /**
+     * Distinct tags across every commentary not in the trash, drafts included, alphabetical
+     * (so a tag can be named in Arabic before its essay goes live).
+     *
+     * @return list<string>
+     */
+    public function allTags(): array;
 }

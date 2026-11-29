@@ -17,18 +17,15 @@ These choices were made deliberately but need a native speaker's judgement:
 9. **Typography details.** Some strings contain an invisible left-to-right mark (U+200E) after "https://" and "mailto:" so punctuation sits correctly; year ranges such as 1950–1959 display in bidi order (they read correctly right to left). Captions join place and year with the Arabic comma.
 10. **Placeholder copy.** Text marked "[نص مؤقت]" is development placeholder content, not translation; it is replaced by the client's real Arabic content, not reviewed.
 
-**1980 interface strings** in `lang/ar.json`, plus the group files in `lang/ar/` (validation, auth, passwords, pagination, chat).
+**2508 interface strings** in `lang/ar.json`, plus the group files in `lang/ar/` (validation, auth, passwords, pagination, chat).
 
-## Public site: navigation, home, About, CV, publications, awards, search, errors and the built-in page copy (277)
+## Public site: navigation, home, About, CV, publications, awards, search, errors and the built-in page copy (265)
 
 | ✓ | English | Arabic |
 |---|---|---|
 | ☐ | (opens in a new tab) | (يُفتح في علامة تبويب جديدة) |
 | ☐ | ,  | ،  |
 | ☐ | , account menu | ، قائمة الحساب |
-| ☐ | 17th edition, bibliography | الإصدار السابع عشر، قائمة المراجع |
-| ☐ | 7th edition | الإصدار السابع |
-| ☐ | 9th edition | الإصدار التاسع |
 | ☐ | :count more in :section | المزيد في :section (:count) |
 | ☐ | :decades | عقد :decade |
 | ☐ | :results in :sections | :results في :sections |
@@ -70,9 +67,7 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Biography, portrait, title and affiliation, areas of expertise and key facts. | السيرة، والصورة، واللقب والانتماء المؤسسي، ومجالات التخصص، وأبرز الحقائق. |
 | ☐ | Book | كتاب |
 | ☐ | Book chapter | فصل في كتاب |
-| ☐ | Books, articles and papers by type and year, with citations and links. | الكتب والمقالات والأوراق العلمية حسب النوع والسنة، مع الاستشهادات والروابط. |
 | ☐ | Books, articles and papers by type and year. | الكتب والمقالات والأوراق العلمية حسب النوع والسنة. |
-| ☐ | Books, articles and papers, with citations and links, by year and type. | الكتب والمقالات والأوراق العلمية، مع الاستشهادات والروابط، حسب السنة والنوع. |
 | ☐ | Breadcrumb | مسار التنقل |
 | ☐ | Captioned photographs grouped in albums. | صور موثّقة بتعليقاتها، مجمّعة في ألبومات. |
 | ☐ | Captioned photographs in albums. | صور موثّقة بتعليقاتها في ألبومات. |
@@ -80,9 +75,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Chapter | الفصل |
 | ☐ | Chapter :numeral: | الفصل :numeral: |
 | ☐ | Chapters | الفصول |
-| ☐ | Citation copied to the clipboard | تم نسخ الاستشهاد إلى الحافظة |
-| ☐ | Citation format | صيغة الاستشهاد |
-| ☐ | Cite | استشهاد |
 | ☐ | Clear filters | مسح خيارات التصفية |
 | ☐ | Close the filters | إغلاق خيارات التصفية |
 | ☐ | Colleagues and students, in conversation. | زملاء وطلاب في حوار متصل. |
@@ -96,8 +88,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Contact | التواصل |
 | ☐ | Continue reading | تابع القراءة |
 | ☐ | Continue the story | تابع القصة |
-| ☐ | Copied | تم النسخ |
-| ☐ | Copy | نسخ |
 | ☐ | CV & Achievements | السيرة الذاتية والإنجازات |
 | ☐ | CV and Achievements | السيرة الذاتية والإنجازات |
 | ☐ | Dark | داكن |
@@ -121,7 +111,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | File | ملف |
 | ☐ | Fill in the form below. You will receive an email to confirm your address, and a second one once your application has been reviewed. | املأ النموذج أدناه. ستصلك رسالة بريد إلكتروني لتأكيد عنوانك، وأخرى بعد مراجعة طلبك. |
 | ☐ | For approved members of the circle. | للأعضاء المقبولين في الدائرة. |
-| ☐ | For LaTeX reference managers | لبرامج إدارة المراجع في LaTeX |
 | ☐ | From | من |
 | ☐ | From :year | منذ :year |
 | ☐ | Further information will be added here as it becomes available. | ستُضاف هنا معلومات أخرى حين تتوافر. |
@@ -174,7 +163,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | No tributes have been published yet. Yours could be the first. | لم تُنشر أي كلمة وفاء بعد. قد تكون كلمتك الأولى. |
 | ☐ | Not for these eyes | ليست لهذه العيون |
 | ☐ | Nothing has been catalogued under these filters yet. | لم يُفهرس شيء ضمن خيارات التصفية هذه بعد. |
-| ☐ | Nothing has been published in this section yet. | لم يُنشر شيء في هذا القسم بعد. |
 | ☐ | Nothing has been written under this topic yet. | لم يُكتب شيء في هذا الموضوع بعد. |
 | ☐ | Nothing in the archive answers to that. Try another word, or browse the chapters. | لا شيء في الأرشيف يطابق ما تبحث عنه. جرّب كلمة أخرى، أو تصفّح الفصول. |
 | ☐ | Open the chat | افتح المحادثة |
@@ -301,7 +289,7 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | {1} Showing :first–:last of :count record\|[2,*] Showing :first–:last of :count records | {1} عرض :first–:last من أصل سجل واحد\|{2} عرض :first–:last من أصل سجلين\|[3,10] عرض :first–:last من أصل :count سجلات\|[11,*] عرض :first–:last من أصل :count سجلًا |
 | ☐ | © :year Professor Mohamed Osman Khidir. All rights reserved. | © :year الأستاذ الدكتور محمد عثمان خضر. جميع الحقوق محفوظة. |
 
-## Public site: videos, pictures, teaching, commentary, other information, tributes, community, share cards (126)
+## Public site: videos, pictures, teaching, commentary, other information, tributes, community, share cards (124)
 
 | ✓ | English | Arabic |
 |---|---|---|
@@ -317,7 +305,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | anyone else | غيرهم |
 | ☐ | Apply | تطبيق |
 | ☐ | Approved | مقبول |
-| ☐ | Archive (evergreen duotone) | أرشيفية (ثنائية اللون بالأخضر الداكن) |
 | ☐ | As you would like it to appear beside your tribute. | كما تودّ أن يظهر بجانب كلمتك. |
 | ☐ | Back | رجوع |
 | ☐ | Captions | الترجمة النصية |
@@ -376,7 +363,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Play | تشغيل |
 | ☐ | Please choose one of the listed relationships. | يُرجى اختيار إحدى الصلات المدرجة. |
 | ☐ | Portrait | طولية |
-| ☐ | Portrait (warm monochrome) | صورة شخصية (أحادية اللون دافئة) |
 | ☐ | Previous | السابق |
 | ☐ | Previous photograph | الصورة السابقة |
 | ☐ | Public | عام |
@@ -432,7 +418,7 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | {1} :count item\|[2,*] :count items | {0} لا توجد عناصر\|{1} عنصر واحد\|{2} عنصران\|[3,10] :count عناصر\|[11,*] :count عنصرًا |
 | ☐ | {1} :count photograph in :albums\|[2,*] :count photographs in :albums | {0} لا توجد صور في :albums\|{1} صورة واحدة في :albums\|{2} صورتان في :albums\|[3,10] :count صور في :albums\|[11,*] :count صورة في :albums |
 
-## Scientific Community chat (154)
+## Scientific Community chat (146)
 
 | ✓ | English | Arabic |
 |---|---|---|
@@ -463,7 +449,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Attachments | المرفقات |
 | ☐ | Back to the community page | العودة إلى صفحة المجتمع |
 | ☐ | bold | خط عريض |
-| ☐ | Broadcasting (Reverb) | البث المباشر (Reverb) |
 | ☐ | Cancel | إلغاء |
 | ☐ | Cancel reply | إلغاء الرد |
 | ☐ | Choose a file to attach. | اختر ملفًا لإرفاقه. |
@@ -476,7 +461,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Delete | حذف |
 | ☐ | Delete message | حذف الرسالة |
 | ☐ | Delete this message permanently? | هل تريد حذف هذه الرسالة نهائيًا؟ |
-| ☐ | deleted | حُذفت |
 | ☐ | Describe the image (optional) | صِف الصورة (اختياري) |
 | ☐ | Do not upload material you do not have the right to share. | لا ترفع موادّ لا يحق لك مشاركتها. |
 | ☐ | Document | مستند |
@@ -499,10 +483,8 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Images in the conversation | الصور في المحادثة |
 | ☐ | inline code | شيفرة ضمن السطر |
 | ☐ | italic | خط مائل |
-| ☐ | Jump to the latest | الانتقال إلى أحدث الرسائل |
 | ☐ | Keep each image description to :max characters or fewer. | اجعل وصف كل صورة في حدود :max حرفًا أو أقل. |
 | ☐ | Link copied | نُسخ الرابط |
-| ☐ | Linked message | الرسالة المرتبطة |
 | ☐ | Loading… | جارٍ التحميل… |
 | ☐ | maths (KaTeX) | معادلات رياضية (KaTeX) |
 | ☐ | Member | عضو |
@@ -514,7 +496,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Name or affiliation… | الاسم أو جهة الانتساب… |
 | ☐ | New | جديد |
 | ☐ | No member answers to that. | لا يوجد عضو يطابق ما كتبت. |
-| ☐ | No one else has been here in the last five minutes. | لم يحضر أحد غيرك خلال الدقائق الخمس الأخيرة. |
 | ☐ | Not sent | لم تُرسَل |
 | ☐ | Nothing has been pinned yet. | لم يُثبَّت شيء بعد. |
 | ☐ | Nothing in the conversation answers to that. | لا يوجد في المحادثة ما يطابق ما كتبت. |
@@ -531,7 +512,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Pinned | المثبّتة |
 | ☐ | pinned | مثبّتة |
 | ☐ | Please say briefly why you are reporting this message. | يُرجى ذكر سبب إبلاغك عن هذه الرسالة باختصار. |
-| ☐ | Polling | الاستطلاع الدوري |
 | ☐ | Reason | السبب |
 | ☐ | Reconnecting… | جارٍ إعادة الاتصال… |
 | ☐ | Reload it | أعد تحميلها |
@@ -547,7 +527,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Send | إرسال |
 | ☐ | Send report | إرسال البلاغ |
 | ☐ | Sending | جارٍ الإرسال |
-| ☐ | sent | أُرسلت |
 | ☐ | Shorten the message to :max characters or fewer. | اختصر الرسالة إلى :max حرفًا أو أقل. |
 | ☐ | Shorten the reason to :max characters or fewer. | اختصر السبب إلى :max حرفًا أو أقل. |
 | ☐ | Sign in again | سجّل الدخول مجددًا |
@@ -573,7 +552,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Today | اليوم |
 | ☐ | Type a word or two to search. | اكتب كلمة أو كلمتين للبحث. |
 | ☐ | Unpin | إلغاء التثبيت |
-| ☐ | unpinned | أُلغي تثبيتها |
 | ☐ | Uploading | جارٍ الرفع |
 | ☐ | View profile | عرض الملف الشخصي |
 | ☐ | Wait for the files to finish uploading. | انتظر حتى يكتمل رفع الملفات. |
@@ -805,7 +783,7 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Your membership of the Scientific Community on :site has ended. | انتهت عضويتك في المجتمع العلمي على :site. |
 | ☐ | Your password has been changed. | تم تغيير كلمة المرور. |
 
-## Admin: content editing, lists, images (455)
+## Admin: content editing, lists, images (424)
 
 | ✓ | English | Arabic |
 |---|---|---|
@@ -821,7 +799,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | :file is used by :owner as the portrait. | :file مستخدم في :owner صورةً شخصية. |
 | ☐ | :file is used by :owner as the poster image. | :file مستخدم في :owner صورةَ غلاف. |
 | ☐ | :file is used by :owner. | :file مستخدم في :owner. |
-| ☐ | :formats. Every image needs alt text, a caption, a place and a year before it can be published. | :formats. تحتاج كل صورة إلى نص بديل وتعليق ومكان وسنة قبل نشرها. |
 | ☐ | :items in the trash | :items في سلة المحذوفات |
 | ☐ | :size MB | :size ميغابايت |
 | ☐ | :type created. | تم إنشاء :type. |
@@ -872,8 +849,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Arabic missing | العربية ناقصة |
 | ☐ | As printed, without a full stop at the end. | كما طُبع، بلا نقطة في آخره. |
 | ☐ | As the awarding body writes it, for example Order of Merit in Science. | كما تكتبه الجهة المانحة، مثل: وسام الاستحقاق في العلوم. |
-| ☐ | As they should appear in the citation, separated by commas, for example Khidir, M. O., Hassan, A. | كما ينبغي أن تظهر في الاستشهاد، مفصولة بفواصل، مثل: Khidir, M. O., Hassan, A. |
-| ☐ | Attribution | النسبة |
 | ☐ | attribution | النسبة |
 | ☐ | Authors | المؤلفون |
 | ☐ | authors | المؤلفون |
@@ -904,14 +879,8 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Choose the album the images belong to. | اختر الألبوم الذي تنتمي إليه الصور. |
 | ☐ | Choose the portrait or archive treatment. | اختر معالجة الصورة الشخصية أو معالجة الأرشيف. |
 | ☐ | Choose where the video is hosted. | اختر مكان استضافة الفيديو. |
-| ☐ | Choose who may download this material. | اختر من يحق له تنزيل هذه المادة. |
 | ☐ | citation | الاستشهاد |
-| ☐ | Citation as written | الاستشهاد كما كُتب |
-| ☐ | Citation details | تفاصيل الاستشهاد |
 | ☐ | City or hall. | المدينة أو القاعة. |
-| ☐ | Clear search and filters | امسح البحث والمرشحات |
-| ☐ | Clear selection | امسح التحديد |
-| ☐ | Clear the search, filters and sorting to change the display order. | امسح البحث والمرشحات والترتيب لتغيير ترتيب العرض. |
 | ☐ | Commentaries are essays and notes for the Commentary Corner, each on its own page. | المقالات نصوص وملاحظات لركن المقالات، لكلٍّ منها صفحتها الخاصة. |
 | ☐ | contact email public | البريد الإلكتروني العام للتواصل |
 | ☐ | Contact note | ملاحظة التواصل |
@@ -942,7 +911,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | DOI | DOI |
 | ☐ | doi | DOI |
 | ☐ | Draft | مسودة |
-| ☐ | Drag handle | مقبض السحب |
 | ☐ | Drag to reorder | اسحب لإعادة الترتيب |
 | ☐ | Each field of work as a short phrase, in the order they should appear. Press Enter after each one. | كل مجال عمل بعبارة قصيرة، بالترتيب الذي ينبغي أن يظهر به. اضغط Enter بعد كل واحد. |
 | ☐ | Each save keeps a copy. Load one to bring it back into the form; it is kept only when you save. | كل حفظ يحتفظ بنسخة. حمّل نسخة لإعادتها إلى النموذج، ولا تُعتمد إلا عند الحفظ. |
@@ -952,7 +920,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Edit award | تحرير الجائزة |
 | ☐ | Edit commentary | تحرير المقالة |
 | ☐ | Edit CV entry | تحرير بند في السيرة الذاتية |
-| ☐ | Edit home quote | تحرير اقتباس الصفحة الرئيسية |
 | ☐ | Edit item | تحرير العنصر |
 | ☐ | Edit publication | تحرير المنشور |
 | ☐ | Edit teaching material | تحرير المادة التعليمية |
@@ -983,7 +950,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | File name, alt text, caption or place | اسم الملف أو النص البديل أو التعليق أو المكان |
 | ☐ | Files can be at most :size. | لا يتجاوز حجم الملف :size. |
 | ☐ | Filing | الأرشفة |
-| ☐ | Fix these and save again: | صحّح ما يلي ثم احفظ مرة أخرى: |
 | ☐ | For example 2nd edition. | مثل: الطبعة الثانية. |
 | ☐ | For example Enquiries are answered by the family. | مثل: تتولى الأسرة الرد على الاستفسارات. |
 | ☐ | For example Field trials in Gezira, 1972. | مثل: تجارب حقلية في الجزيرة، 1972. |
@@ -992,7 +958,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | For example Journal of Agricultural Science. | مثل: مجلة العلوم الزراعية. |
 | ☐ | For example Lecture 3: Soil water. | مثل: المحاضرة 3: ماء التربة. |
 | ☐ | For example Professor of Agronomy. | مثل: أستاذ علم المحاصيل. |
-| ☐ | For example the lecture, essay or tribute it comes from. | مثل: المحاضرة أو المقالة أو كلمة الوفاء التي أُخذ منها. |
 | ☐ | Four digits. | أربعة أرقام. |
 | ☐ | from :date | من :date |
 | ☐ | From the date | من التاريخ |
@@ -1006,7 +971,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Hangs one size larger in the album. | تُعلَّق بحجم أكبر درجةً في الألبوم. |
 | ☐ | His full name, as it should appear on the site. | اسمه الكامل كما ينبغي أن يظهر على الموقع. |
 | ☐ | History | السجل |
-| ☐ | Home quotes are short lines in his words, shown between the chapters of the home page. | اقتباسات الصفحة الرئيسية أسطر قصيرة بكلماته، تظهر بين فصول الصفحة الرئيسية. |
 | ☐ | How he is named at the top of the About page and in search results. | كيف يُسمّى في أعلى صفحة التعريف وفي نتائج البحث. |
 | ☐ | Identity | الهوية |
 | ☐ | If the piece was first published elsewhere. | إن نُشر النص أولًا في مكان آخر. |
@@ -1024,8 +988,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Items with the same category are shown together. | تُعرض العناصر ذات الفئة الواحدة معًا. |
 | ☐ | Journal, venue or publisher | المجلة أو جهة النشر أو الناشر |
 | ☐ | JPEG, PNG or WebP up to :size | JPEG أو PNG أو WebP بحجم أقصاه :size |
-| ☐ | Keep the quotation short: :max characters at most, so it reads as an interlude. | اجعل الاقتباس قصيرًا: :max حرفًا على الأكثر، ليُقرأ فاصلًا. |
-| ☐ | Kept for the record. The public page writes APA, MLA, Chicago and BibTeX from the fields above. | يُحفظ للتوثيق. تكتب الصفحة العامة صيغ APA وMLA وChicago وBibTeX من الحقول أعلاه. |
 | ☐ | key fact :number | المعلومة الرئيسية :number |
 | ☐ | key fact label | تسمية المعلومة الرئيسية |
 | ☐ | key fact value | قيمة المعلومة الرئيسية |
@@ -1046,7 +1008,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | material date | التاريخ |
 | ☐ | Materials with the same course are shown together. | تُعرض مواد المقرر الواحد معًا. |
 | ☐ | media url | رابط الفيديو |
-| ☐ | Members-only files are kept private and opened through a link that expires. | تُحفظ الملفات المخصصة للأعضاء بصورة خاصة وتُفتح عبر رابط ينتهي أجله. |
 | ☐ | Missing alt text | بلا نص بديل |
 | ☐ | Missing details | تفاصيل ناقصة |
 | ☐ | Move down | انقل إلى الأسفل |
@@ -1062,7 +1023,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | New album | ألبوم جديد |
 | ☐ | New award | جائزة جديدة |
 | ☐ | New CV entry | بند جديد في السيرة الذاتية |
-| ☐ | New home quote | اقتباس جديد للصفحة الرئيسية |
 | ☐ | New item | عنصر جديد |
 | ☐ | New teaching material | مادة تعليمية جديدة |
 | ☐ | New video | فيديو جديد |
@@ -1070,7 +1030,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | No earlier versions yet. | لا توجد نسخ سابقة بعد. |
 | ☐ | No images yet. | لا توجد صور بعد. |
 | ☐ | No photographs yet | لا توجد صور بعد |
-| ☐ | No records match this search and these filters. | لا توجد سجلات تطابق هذا البحث وهذه المرشحات. |
 | ☐ | Not attached to any content | غير مرتبطة بأي محتوى |
 | ☐ | Not saved yet: :reason | لم يُحفظ بعد: :reason |
 | ☐ | Not saved: some fields need attention. They are listed at the top of the form. | لم يُحفظ: بعض الحقول تحتاج إلى مراجعة، وهي مدرجة في أعلى النموذج. |
@@ -1083,7 +1042,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | One line of the CV: a degree, a post, a membership. The CV page groups entries by section. | سطر واحد من السيرة الذاتية: درجة علمية أو منصب أو عضوية. تجمع صفحة السيرة الذاتية البنود حسب القسم. |
 | ☐ | One or two sentences for the list. | جملة أو جملتان للقائمة. |
 | ☐ | One or two sentences on what it recognised. Leave empty if the name says enough. | جملة أو جملتان عمّا كرّمته. اتركه فارغًا إن كان الاسم كافيًا. |
-| ☐ | One or two sentences, :max characters at most. Leave out the quotation marks; they are added on the page. | جملة أو جملتان، :max حرفًا على الأكثر. لا تضع علامات التنصيص، فهي تُضاف في الصفحة. |
 | ☐ | Only for long-running entries. | للبنود الممتدة فقط. |
 | ☐ | Only if the family or university has confirmed the number. It appears in the figures on the home page; leave it blank to leave it out. | فقط إن أكدت الأسرة أو الجامعة العدد. يظهر ضمن الأرقام في الصفحة الرئيسية، فاتركه فارغًا لإخفائه. |
 | ☐ | Only when there is no file to upload. | فقط عند عدم وجود ملف لرفعه. |
@@ -1100,16 +1058,13 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Photos | الصور |
 | ☐ | Photos can be added once the album has a title and has been saved once. | يمكن إضافة الصور بعد أن يكون للألبوم عنوان ويُحفظ مرة واحدة. |
 | ☐ | Place | المكان |
-| ☐ | Portraits go warm monochrome; archive photos take the evergreen duotone. | تُعالج الصور الشخصية بأحادية اللون الدافئة، وصور الأرشيف بالتدرج الثنائي الأخضر. |
 | ☐ | Poster image | صورة الغلاف |
-| ☐ | Press / to jump here. | اضغط / للانتقال إلى هنا. |
 | ☐ | Profile saved. | حُفظ الملف التعريفي. |
 | ☐ | provider | المصدر |
 | ☐ | public contact email | البريد الإلكتروني العام للتواصل |
 | ☐ | Publications are his papers, books and chapters. Each can carry a PDF of the full text, and readers can filter them by type and year. | المنشورات هي أبحاثه وكتبه وفصوله. يمكن أن يُرفق بكلٍّ منها ملف PDF للنص الكامل، ويستطيع القرّاء تصفيتها حسب النوع والسنة. |
 | ☐ | Publish | نشر |
 | ☐ | Published | منشور |
-| ☐ | Published quotes appear in order on the home page, one in each evergreen band between the chapters of his life. Use his own words or a line from an approved tribute, never a paraphrase. | تظهر الاقتباسات المنشورة بالترتيب في الصفحة الرئيسية، واحدًا في كل شريط أخضر بين فصول حياته. استخدم كلماته هو أو سطرًا من كلمة وفاء معتمدة، ولا تُعِد الصياغة أبدًا. |
 | ☐ | Published: press Update to put changes live | منشور: اضغط «تحديث» لنشر التغييرات |
 | ☐ | quote | الاقتباس |
 | ☐ | Readers can browse the corner by these topics. Press Enter after each one. | يتصفح القرّاء الركن حسب هذه الموضوعات. اضغط Enter بعد كل واحد. |
@@ -1118,7 +1073,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Remove image | أزل الصورة |
 | ☐ | Remove this image permanently? | إزالة هذه الصورة نهائيًا؟ |
 | ☐ | Replace the image | استبدل الصورة |
-| ☐ | Reset sorting | أعد الترتيب الافتراضي |
 | ☐ | Restore | استعادة |
 | ☐ | Restored an earlier version | استُعيدت نسخة سابقة |
 | ☐ | Role description | وصف الدور |
@@ -1129,11 +1083,9 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Save first, then add images. | احفظ أولًا، ثم أضف الصور. |
 | ☐ | Saved | حُفظ |
 | ☐ | Search :items | البحث في :items |
-| ☐ | Search images | البحث في الصور |
 | ☐ | section | القسم |
 | ☐ | Sections of this form | أقسام هذا النموذج |
 | ☐ | Select :item | تحديد «:item» |
-| ☐ | Select every :type on this page | تحديد كل :type في هذه الصفحة |
 | ☐ | Selected rows | الصفوف المحددة |
 | ☐ | selected works | الأعمال المختارة |
 | ☐ | Selected works open the publications page. Keep the selection to a handful. | تفتتح الأعمال المختارة صفحة المنشورات. اكتفِ بعدد قليل منها. |
@@ -1142,7 +1094,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Short biography | السيرة المختصرة |
 | ☐ | short biography | السيرة المختصرة |
 | ☐ | Show in Selected works | اعرضه ضمن الأعمال المختارة |
-| ☐ | Shown at the foot of the About page. Leave both empty to use the site's contact details from Site settings. | يظهر في أسفل صفحة التعريف. اترك الحقلين فارغين لاستخدام بيانات التواصل من إعدادات الموقع. |
 | ☐ | Shown on the item's own page. Not needed when the item links elsewhere. | يظهر في صفحة العنصر الخاصة. لا حاجة إليه إن كان العنصر يحيل إلى مكان آخر. |
 | ☐ | slug | عنوان الصفحة |
 | ☐ | Something that belongs on the record but fits no other section: an interview, a dedication, an event. Items are grouped by category. | ما يستحق التوثيق ولا يندرج في قسم آخر: مقابلة أو إهداء أو فعالية. تُجمع العناصر حسب الفئة. |
@@ -1182,7 +1133,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | The photograph that opens the About page and the sign-in screens. It needs alt text, a caption, a place and a year before the profile can be published. | الصورة التي تفتتح صفحة التعريف وشاشات تسجيل الدخول. تحتاج إلى نص بديل وتعليق ومكان وسنة قبل نشر الملف التعريفي. |
 | ☐ | The portrait can be added once the profile has a name and has been saved once. | يمكن إضافة الصورة الشخصية بعد إدخال الاسم وحفظ الملف التعريفي مرة واحدة. |
 | ☐ | The poster can be added once the video has a title and has been saved once. | يمكن إضافة صورة الغلاف بعد أن يكون للفيديو عنوان ويُحفظ مرة واحدة. |
-| ☐ | The quote | الاقتباس |
 | ☐ | The recording | التسجيل |
 | ☐ | The subject this work is filed under, used by the topic filter. Reuse an existing topic where one fits. | الموضوع الذي يُصنَّف تحته العمل، ويستخدمه مرشح الموضوعات. أعد استخدام موضوع قائم إن كان مناسبًا. |
 | ☐ | The summary from the paper, if there is one. | ملخص البحث، إن وُجد. |
@@ -1197,12 +1147,10 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Title | العنوان |
 | ☐ | title | العنوان |
 | ☐ | Title & summary | العنوان والملخص |
-| ☐ | Title or words in :items | عنوان أو كلمات في :items |
 | ☐ | topic | الموضوع |
 | ☐ | Topic tags | وسوم الموضوعات |
 | ☐ | Topics & links | الموضوعات والروابط |
 | ☐ | Trash | سلة المحذوفات |
-| ☐ | Treatment | المعالجة |
 | ☐ | Two or three sentences. They open the home page and appear when the site is shared. | جملتان أو ثلاث تفتتح الصفحة الرئيسية وتظهر عند مشاركة الموقع. |
 | ☐ | Two sentences shown in the list and in search results. | جملتان تظهران في القائمة وفي نتائج البحث. |
 | ☐ | type | النوع |
@@ -1251,7 +1199,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Who gave it. | من منحها. |
 | ☐ | Who may download | من يحق له التنزيل |
 | ☐ | Who said it. | قائله. |
-| ☐ | Who said or wrote it, if not the Professor. | من قاله أو كتبه، إن لم يكن الأستاذ الدكتور. |
 | ☐ | Who wrote it, if not the Professor. | كاتبه، إن لم يكن الأستاذ الدكتور. |
 | ☐ | Year | السنة |
 | ☐ | Year of publication. | سنة النشر. |
@@ -1265,7 +1212,7 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | {1} One field on this page still holds sample text from the site set-up. It is marked “:flag”.\|[2,*] :count fields on this page still hold sample text from the site set-up. They are marked “:flag”. | {1} ما زال حقل واحد في هذه الصفحة يحوي نصًا تجريبيًا من إعداد الموقع، وعليه علامة «:flag».\|{2} ما زال حقلان في هذه الصفحة يحويان نصًا تجريبيًا من إعداد الموقع، وعليهما علامة «:flag».\|[3,10] ما زالت :count حقول في هذه الصفحة تحوي نصًا تجريبيًا من إعداد الموقع، وعليها علامة «:flag».\|[11,*] ما زال :count حقلًا في هذه الصفحة يحوي نصًا تجريبيًا من إعداد الموقع، وعليها علامة «:flag». |
 | ☐ | “:title” will be removed from the trash for good, together with its files and images. | سيُحذف «:title» من سلة المحذوفات نهائيًا، مع ملفاته وصوره. |
 
-## Admin: dashboard, navigation, analytics, users, settings, moderation (477)
+## Admin: dashboard, navigation, analytics, users, settings, moderation (457)
 
 | ✓ | English | Arabic |
 |---|---|---|
@@ -1338,7 +1285,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Administrators manage users, settings and the community and must use two-factor authentication. Editors manage content and tributes. | يدير المديرون المستخدمين والإعدادات والمجتمع العلمي، ويلزمهم استخدام التحقق بخطوتين. ويدير المحررون المحتوى وكلمات الوفاء. |
 | ☐ | Affiliation | الجهة |
 | ☐ | Album | ألبوم |
-| ☐ | All roles | جميع الأدوار |
 | ☐ | All sections | جميع الأقسام |
 | ☐ | Alt text describes a photo for people who cannot see it. Each image needs a sentence before its page can be published. | النص البديل يصف الصورة لمن لا يستطيع رؤيتها. وتحتاج كل صورة إلى جملة وصفية قبل نشر صفحتها. |
 | ☐ | an :type | :type |
@@ -1357,7 +1303,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | applied to join the community | التقدّم بطلب للانضمام إلى المجتمع العلمي |
 | ☐ | Applies to counts and numbers in running text on Arabic pages. Years, citations, DOIs and data always stay in Western digits. | يسري على الأعداد والأرقام الواردة في سياق النص في الصفحات العربية. أما السنوات والإحالات المرجعية ومعرّفات DOI والبيانات فتبقى دائمًا بالأرقام الغربية. |
 | ☐ | Approve | قبول |
-| ☐ | Approve selected | اعتماد المحدَّد |
 | ☐ | Approve this application? | قبول هذا الطلب؟ |
 | ☐ | approved a community application | قبول طلب انضمام إلى المجتمع العلمي |
 | ☐ | approved a tribute | اعتماد كلمة وفاء |
@@ -1381,7 +1326,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Choose administrator or editor. | اختر مديرًا أو محررًا. |
 | ☐ | Choose administrator, editor or no dashboard access. | اختر مديرًا أو محررًا أو بلا وصول إلى لوحة التحكم. |
 | ☐ | Clear | لا شيء معلّق |
-| ☐ | Clear the search and filters | مسح البحث وعوامل التصفية |
 | ☐ | Close a menu, drawer or dialog | إغلاق قائمة أو درج أو نافذة حوار |
 | ☐ | Close menu | إغلاق القائمة |
 | ☐ | Collapse to icons | طيّ القائمة إلى أيقونات |
@@ -1389,7 +1333,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Community applications pending | طلبات انضمام بانتظار المراجعة |
 | ☐ | Community chat uploads | مرفقات محادثة المجتمع العلمي |
 | ☐ | Community member | عضو في المجتمع العلمي |
-| ☐ | Community status | حالة العضوية |
 | ☐ | Contact details are set | بيانات التواصل مضافة |
 | ☐ | content | محتوى |
 | ☐ | Content | المحتوى |
@@ -1408,7 +1351,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Deactivated | معطَّل |
 | ☐ | deactivated an account | تعطيل حساب |
 | ☐ | Decline | رفض |
-| ☐ | Decline selected | رفض المحدَّد |
 | ☐ | Decline undone. | أُلغي الرفض. |
 | ☐ | Declines undone for :count tributes. | أُلغي رفض كلمات الوفاء (العدد: :count). |
 | ☐ | Default: | القيمة الافتراضية: |
@@ -1451,8 +1393,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Good morning | صباح الخير |
 | ☐ | Headline figures | الأرقام الرئيسية |
 | ☐ | Home of the dashboard | الصفحة الرئيسية للوحة التحكم |
-| ☐ | Home quote | اقتباس للصفحة الرئيسية |
-| ☐ | Home quotes | اقتباسات الصفحة الرئيسية |
 | ☐ | Images without alt text | صور بلا نص بديل |
 | ☐ | in :channel | في :channel |
 | ☐ | Included in the email and kept in the audit log. | تُضمَّن في البريد الإلكتروني وتُحفظ في سجل التدقيق. |
@@ -1489,7 +1429,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | More visitors | زوار أكثر |
 | ☐ | Most engaging pages | أكثر الصفحات جذبًا للقراءة |
 | ☐ | move | تنقّل |
-| ☐ | Name or email | الاسم أو البريد الإلكتروني |
 | ☐ | Needs Arabic translation | يحتاج إلى ترجمة عربية |
 | ☐ | Needs attention | يحتاج إلى متابعة |
 | ☐ | Needs your attention | يحتاج إلى متابعتك |
@@ -1515,7 +1454,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | No tributes have been rejected. | لم تُرفض أي كلمة وفاء. |
 | ☐ | No visits have been recorded in the last 30 days yet. | لم تُسجَّل أي زيارات في آخر 30 يومًا بعد. |
 | ☐ | No visits were recorded in this period. | لم تُسجَّل أي زيارات في هذه الفترة. |
-| ☐ | Nobody matches your search. | لا يوجد أحد يطابق بحثك. |
 | ☐ | None | لا يوجد |
 | ☐ | Not given | غير مذكور |
 | ☐ | Not now | ليس الآن |
@@ -1562,11 +1500,8 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Portrait is set | الصورة الشخصية مضافة |
 | ☐ | Profile | الملف الشخصي |
 | ☐ | Protect your account with two-factor authentication | احمِ حسابك بالتحقق بخطوتين |
-| ☐ | Public contact details | بيانات التواصل العامة |
-| ☐ | Public contact details, where staff notifications go and how emails are signed. Leave a field blank to use the default. | بيانات التواصل العامة، والعنوان الذي تصل إليه إشعارات الفريق، وطريقة توقيع الرسائل. اترك الحقل فارغًا لاستخدام القيمة الافتراضية. |
 | ☐ | Public contact email | البريد الإلكتروني العام للتواصل |
 | ☐ | Public contact phone | هاتف التواصل العام |
-| ☐ | Public postal address | العنوان البريدي العام |
 | ☐ | Publish, or update what is already published | نشر، أو تحديث ما نُشر من قبل |
 | ☐ | published | منشور |
 | ☐ | published content | نشر محتوى |
@@ -1596,7 +1531,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Replace before launch | يُستبدل قبل الإطلاق |
 | ☐ | Replace the sample text in :section | استبدال النص التجريبي في :section |
 | ☐ | Report resolved. | أُغلق البلاغ. |
-| ☐ | Report state | حالة البلاغ |
 | ☐ | reported a chat message | الإبلاغ عن رسالة في المحادثة |
 | ☐ | Reported by :name | أبلغ عنها: :name |
 | ☐ | Resend invite | إعادة إرسال الدعوة |
@@ -1624,10 +1558,7 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Search or jump to | ابحث أو انتقل إلى |
 | ☐ | Search or jump to… | ابحث أو انتقل إلى… |
 | ☐ | Search this list, or open the command palette | البحث في هذه القائمة، أو فتح لوحة الأوامر |
-| ☐ | Search users | البحث في المستخدمين |
 | ☐ | Section | القسم |
-| ☐ | Select all on this page | تحديد الكل في هذه الصفحة |
-| ☐ | Select tribute from :name | تحديد كلمة الوفاء من :name |
 | ☐ | Send the invitation | إرسال الدعوة |
 | ☐ | Send the link | إرسال الرابط |
 | ☐ | Set up two-factor | إعداد التحقق بخطوتين |
@@ -1637,7 +1568,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Show the figures as a table | عرض الأرقام في جدول |
 | ☐ | Show them | عرضها |
 | ☐ | Show these shortcuts | عرض هذه الاختصارات |
-| ☐ | Shown in the Contact block of the About page when the profile has no contact email of its own. | تظهر في قسم التواصل بصفحة «عن الأستاذ الدكتور خضر» حين لا يتضمن الملف الشخصي بريدًا خاصًا به. |
 | ☐ | signed in | تسجيل الدخول |
 | ☐ | Site settings | إعدادات الموقع |
 | ☐ | Site settings saved. | حُفظت إعدادات الموقع. |
@@ -1691,7 +1621,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Tribute from :name approved. It is on the Tributes page now. | اعتُمدت كلمة الوفاء من :name، وهي الآن في صفحة كلمات الوفاء. |
 | ☐ | Tribute from :name declined. It will not appear on the site. | رُفضت كلمة الوفاء من :name، ولن تظهر على الموقع. |
 | ☐ | Tribute no longer featured. | أُلغي إبراز كلمة الوفاء. |
-| ☐ | Tribute status | حالة كلمة الوفاء |
 | ☐ | Tribute updated. The original wording is kept in the audit log. | حُدّثت كلمة الوفاء، ويُحفظ نصها الأصلي في سجل التدقيق. |
 | ☐ | Tributes appear on the site only after they are approved. One approved tribute can be featured to open the book of remembrance. Email addresses are shown here to moderators and never published. | لا تظهر كلمات الوفاء على الموقع إلا بعد اعتمادها. ويمكن إبراز كلمة وفاء معتمدة واحدة لتكون فاتحة كتاب الذكرى. وتظهر عناوين البريد الإلكتروني هنا للمشرفين فقط ولا تُنشر أبدًا. |
 | ☐ | Tributes pending review | كلمات وفاء بانتظار المراجعة |
@@ -1710,7 +1639,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | updated the wording of a page | تحديث نص صفحة |
 | ☐ | Upload photos | رفع صور |
 | ☐ | uploaded a file | رفع ملف |
-| ☐ | Use digits, spaces, brackets, dots, dashes and a leading + only. | استخدم الأرقام والمسافات والأقواس والنقاط والشرطات وعلامة + في البداية فقط. |
 | ☐ | Users | المستخدمون |
 | ☐ | Users & roles | المستخدمون والأدوار |
 | ☐ | Video | مرئي |
@@ -1724,7 +1652,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Visitors have an address to write to. | لدى الزوار عنوان يراسلونه. |
 | ☐ | Visitors have left tributes. Read each one, then approve it for the public page or decline it. | ترك الزوار كلمات وفاء. اقرأ كل واحدة منها، ثم اعتمدها للصفحة العامة أو ارفضها. |
 | ☐ | Visitors over time | الزوار عبر الزمن |
-| ☐ | Visitors over time, as a table | الزوار عبر الزمن، في جدول |
 | ☐ | waiting | بانتظار المراجعة |
 | ☐ | Western (0–9) | الأرقام الغربية (0–9) |
 | ☐ | What is not: no cookies, no IP addresses, no user agents, nothing that names a person. Visitors are told apart within one day by a hash whose salt is replaced every day. Signed-in staff, bots, and browsers that send Do Not Track or Global Privacy Control are never counted. Page views are deleted after :days days and daily totals after :months months. | ما لا يُسجَّل: لا ملفات تعريف ارتباط، ولا عناوين IP، ولا بيانات وكيل المستخدم، ولا أي شيء يحدد هوية شخص. ويُميَّز الزوار خلال اليوم الواحد ببصمة مشفّرة يتغير ملحها كل يوم. ولا يُحتسب أبدًا أعضاء الفريق المسجَّل دخولهم، ولا الروبوتات، ولا المتصفحات التي ترسل إشارة Do Not Track أو Global Privacy Control. وتُحذف مشاهدات الصفحات بعد :days يومًا، والمجاميع اليومية بعد :months شهرًا. |
@@ -1747,7 +1674,7 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | {1} :count view\|[2,*] :count views | {1} مشاهدة واحدة\|{2} مشاهدتان\|[3,10] :count مشاهدات\|[11,*] :count مشاهدة |
 | ☐ | {1} :count visitor\|[2,*] :count visitors | {1} زائر واحد\|{2} زائران\|[3,10] :count زوار\|[11,*] :count زائرًا |
 
-## Admin › Pages editor, durations and other shared strings (278)
+## Admin › Pages editor, durations and other shared strings (258)
 
 | ✓ | English | Arabic |
 |---|---|---|
@@ -1778,11 +1705,7 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Arabic :field | :field (بالعربية) |
 | ☐ | Arabic alt text | النص البديل بالعربية |
 | ☐ | Arabic caption | التعليق بالعربية |
-| ☐ | Arabic label: :block | التسمية بالعربية: :block |
 | ☐ | Arabic place | المكان بالعربية |
-| ☐ | Arabic search description | وصف البحث بالعربية |
-| ☐ | Arabic search title | عنوان البحث بالعربية |
-| ☐ | Arabic: :block | بالعربية: :block |
 | ☐ | Around the listing | حول القائمة |
 | ☐ | Button home | زر الرئيسية |
 | ☐ | Button: Back to tributes | زر: العودة إلى كلمات الوفاء |
@@ -1797,9 +1720,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Button: Your account | زر: حسابك |
 | ☐ | caption | التعليق |
 | ☐ | Card image | صورة البطاقة |
-| ☐ | Card line: About | سطر البطاقة: عن الأستاذ |
-| ☐ | Card line: Publications | سطر البطاقة: المنشورات |
-| ☐ | Card line: Tributes | سطر البطاقة: كلمات الوفاء |
 | ☐ | Changes published. They are on the public site now. | نُشرت التغييرات، وهي الآن على الموقع العام. |
 | ☐ | Chapter introduction | مقدمة الفصول |
 | ☐ | Chapter names and order, menu lines, footer links and the lines every page shares. | أسماء الفصول وترتيبها، وأسطر القوائم، وروابط التذييل، والأسطر المشتركة بين جميع الصفحات. |
@@ -1832,9 +1752,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Error page shown | صفحة الخطأ المعروضة |
 | ☐ | Error pages | صفحات الأخطاء |
 | ☐ | Essay page: button back | صفحة المقالة: زر العودة |
-| ☐ | Every photograph needs a caption. | كل صورة تحتاج إلى تعليق. |
-| ☐ | Every photograph needs the place it was taken. | كل صورة تحتاج إلى المكان الذي التُقطت فيه. |
-| ☐ | Every photograph needs the year it was taken. | كل صورة تحتاج إلى السنة التي التُقطت فيها. |
 | ☐ | Field | الحقل |
 | ☐ | Field labels and hints | تسميات الحقول وإرشاداتها |
 | ☐ | Filter: All topics | تصفية: جميع الموضوعات |
@@ -1907,12 +1824,9 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Line while no tribute is published | السطر المعروض حين لا توجد كلمة وفاء منشورة |
 | ☐ | Line while nothing is catalogued | السطر المعروض ما دام الفهرس فارغًا |
 | ☐ | Line while nothing is published | السطر المعروض ما دام لا يوجد شيء منشور |
-| ☐ | Line while the biography is not published | السطر المعروض ما دامت السيرة غير منشورة |
 | ☐ | Line while the CV is empty | السطر المعروض ما دامت السيرة الذاتية فارغة |
 | ☐ | Line while there are no albums | السطر المعروض حين لا توجد ألبومات |
 | ☐ | Line while there are no awards | السطر المعروض حين لا توجد جوائز |
-| ☐ | Line while there are no chapters | السطر المعروض حين لا توجد فصول |
-| ☐ | Line while there are no figures | السطر المعروض حين لا توجد أرقام |
 | ☐ | Line while there are no materials | السطر المعروض حين لا توجد مواد |
 | ☐ | Line while there are no recordings | السطر المعروض حين لا توجد تسجيلات |
 | ☐ | Link: Read more | رابط: اقرأ المزيد |
@@ -1938,9 +1852,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Only for a page outside this site, beginning with https://. It replaces the page chosen above. | لصفحة خارج هذا الموقع فقط، تبدأ بـ ‎https://‎. ويحل محل الصفحة المختارة أعلاه. |
 | ☐ | Only seen on paper: the CV itself is never printed. | لا تظهر إلا على الورق: السيرة الذاتية نفسها لا تُطبع أبدًا. |
 | ☐ | Opening | الافتتاح |
-| ☐ | Optional. Left empty, Arabic pages show the wording in the placeholder. | اختياري. إذا تُرك فارغًا، تعرض الصفحات العربية النص الظاهر في الحقل. |
-| ☐ | Optional. Shown as a narrow duotone strip on the cards that lead here from the home page and About. | اختيارية. تُعرض شريطًا ضيقًا ثنائي اللون على البطاقات المؤدية إلى هنا من الصفحة الرئيسية وصفحة «عن الأستاذ». |
-| ☐ | Optional. Up to :max characters. Left empty, Arabic pages show the original wording in Arabic. | اختياري. حتى :max حرفًا. إذا تُرك فارغًا، تعرض الصفحات العربية النص الأصلي بالعربية. |
 | ☐ | Or a web address | أو عنوان ويب |
 | ☐ | original wording | النص الأصلي |
 | ☐ | page | الصفحة |
@@ -1982,7 +1893,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Side-by-side preview | معاينة جنبًا إلى جنب |
 | ☐ | Signed in, not applied: heading | مسجّل الدخول دون طلب: العنوان |
 | ☐ | Signed in, not applied: message | مسجّل الدخول دون طلب: الرسالة |
-| ☐ | Some changes are saved as a draft and not yet on the site. Publish changes to put them live. | بعض التغييرات محفوظة مسودةً ولم تظهر بعد على الموقع. انشر التغييرات لتظهر للزوار. |
 | ☐ | Suspended: heading | موقوف: العنوان |
 | ☐ | Suspended: message | موقوف: الرسالة |
 | ☐ | Text | النص |
@@ -1991,7 +1901,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | the address of the CV page | عنوان صفحة السيرة الذاتية |
 | ☐ | The book of remembrance, the tribute form and the thank-you page. | سجلّ الذكرى، ونموذج كلمة الوفاء، وصفحة الشكر. |
 | ☐ | the current year | السنة الحالية |
-| ☐ | The destination is the one chosen in the English tab. | الوجهة هي المختارة في تبويب الإنجليزية. |
 | ☐ | The five words across the header, in this order. Keep each to one short word: the header has room for little more. | الكلمات الخمس في الترويسة بهذا الترتيب. اجعل كلًّا منها كلمة قصيرة واحدة، فالترويسة لا تتسع لأكثر من ذلك. |
 | ☐ | The fixed words and images of each public page: headings, introductions, buttons, empty-page lines, the community rules, the error pages, the header and footer, and how each page appears in search and when shared. Records such as publications and tributes have their own screens. | النصوص والصور الثابتة لكل صفحة عامة: العناوين، والمقدمات، والأزرار، وأسطر الصفحات الفارغة، وآداب المجتمع العلمي، وصفحات الأخطاء، والترويسة والتذييل، وطريقة ظهور كل صفحة في البحث وعند مشاركتها. أما السجلات مثل المنشورات وكلمات الوفاء فلها شاشاتها الخاصة. |
 | ☐ | The heading and intro of the roll of honour. | عنوان سجل التكريم ومقدمته. |
@@ -2014,8 +1923,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | the relationship, for example students | الصلة، مثل: الطلاب |
 | ☐ | The small label above his name. | التسمية الصغيرة فوق اسمه. |
 | ☐ | The tribute form | نموذج كلمة الوفاء |
-| ☐ | The year is the English tab’s. | السنة هي المحددة في تبويب الإنجليزية. |
-| ☐ | This page is a draft: visitors see its original wording. Publish to show these words. | هذه الصفحة مسودة: يرى الزوار نصها الأصلي. انشرها لتظهر هذه النصوص. |
 | ☐ | Under review: heading | قيد المراجعة: العنوان |
 | ☐ | Under review: message | قيد المراجعة: الرسالة |
 | ☐ | Under the heading. Also used in menus, cards and as the search description. | تحت العنوان، ويُستخدم أيضًا في القوائم والبطاقات ووصفًا للبحث. |

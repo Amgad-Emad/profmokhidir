@@ -74,7 +74,7 @@ final readonly class ListFilter
         }
 
         // Always in the options' order, so the same choice reads (and is stored) the same way.
-        return array_values(array_intersect(array_map('strval', array_keys($this->options)), explode(ListToolbar::VALUE_SEPARATOR, $raw)));
+        return array_values(array_intersect(array_map('strval', array_keys($this->options)), ListToolbar::splitValues($raw)));
     }
 
     /**
@@ -91,7 +91,7 @@ final readonly class ListFilter
         }
 
         // Keep the options' own order so the same choice always reads the same in the address.
-        return implode(ListToolbar::VALUE_SEPARATOR, array_values(array_intersect(array_map('strval', array_keys($this->options)), $known)));
+        return ListToolbar::joinValues(array_values(array_intersect(array_map('strval', array_keys($this->options)), $known)));
     }
 
     /**

@@ -10,12 +10,14 @@ use App\Constants\Locales;
 use App\Constants\Roles;
 use App\Exceptions\UserManagementException;
 use App\Models\User;
+use App\Notifications\EmailAddressChanged;
 use App\Notifications\StaffInvitation;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Auth\PasswordBrokerFactory;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
@@ -225,13 +227,24 @@ class UserService
     }
 
     /**
+     * Whether the address typed on the account page differs from the stored one,
+     * compared the way updateProfile() stores it (trimmed, lower case).
+     */
+    public function emailWouldChange(User $user, mixed $email): bool
+    {
+        return is_string($email) && mb_strtolower(trim($email)) !== $user->email;
+    }
+
+    /**
      * Change the user's own name and email. A new email address must be verified
-     * again before the account can be used.
+     * again before the account can be used, and the previous address is told
+     * about the change (in the account's language) in case it was not the owner.
      */
     public function updateProfile(User $user, string $name, string $email): User
     {
         $email = mb_strtolower(trim($email));
-        $emailChanged = $email !== $user->email;
+        $previousEmail = $user->email;
+        $emailChanged = $email !== $previousEmail;
 
         if ($emailChanged && $user instanceof MustVerifyEmail) {
             $user = $this->users->markEmailUnverified($user);
@@ -241,6 +254,11 @@ class UserService
 
         if ($emailChanged && $user instanceof MustVerifyEmail) {
             $user->sendEmailVerificationNotification();
+        }
+
+        if ($emailChanged && filled($previousEmail)) {
+            Notification::route('mail', $previousEmail)
+                ->notify((new EmailAddressChanged($user->name, $email))->locale($user->preferredLocale()));
         }
 
         return $user;

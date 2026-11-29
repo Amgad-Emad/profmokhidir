@@ -9,6 +9,7 @@ use App\Constants\VideoProvider;
 use App\Models\Album;
 use App\Models\Award;
 use App\Models\CvEntry;
+use App\Models\OtherItem;
 use App\Models\Profile;
 use App\Models\Publication;
 use App\Models\TeachingMaterial;
@@ -57,8 +58,11 @@ class StakeholderArchiveSeederTest extends TestCase
         $this->assertSame('الدكتوراه الفخرية من جامعة الأحفاد للبنات', $album->getTranslation('title', Locales::AR));
         $this->assertCount(count($manifest['albums'][0]['photos']), $album->photos());
         $this->assertSame('ahfad-2019-portrait.jpg', $album->cover()?->file_name);
-        $this->assertSame('Omdurman', $album->cover()->getCustomProperty(MediaProperties::PLACE));
-        $this->assertSame('أم درمان', $album->cover()->getCustomProperty(MediaProperties::translationPath(Locales::AR, MediaProperties::PLACE)));
+        // The portrait shows no place, so none is given; the letter that names Omdurman carries it.
+        $this->assertNull($album->cover()->getCustomProperty(MediaProperties::PLACE));
+        $letter = $album->photos()->first(fn ($photo): bool => $photo->file_name === 'ahfad-2019-letter.jpg');
+        $this->assertSame('Omdurman', $letter?->getCustomProperty(MediaProperties::PLACE));
+        $this->assertSame('أم درمان', $letter?->getCustomProperty(MediaProperties::translationPath(Locales::AR, MediaProperties::PLACE)));
 
         $portrait = Profile::query()->firstOrFail()->getFirstMedia(MediaCollections::PORTRAIT);
         $this->assertSame('ahfad-2019-portrait.jpg', $portrait?->file_name);
@@ -75,6 +79,13 @@ class StakeholderArchiveSeederTest extends TestCase
         $this->assertTrue($ceremony->is_featured);
         $this->assertNotNull($ceremony->videoFile());
         $this->assertNotNull($ceremony->thumbnail());
+
+        // Other Information: the notices on his passing, each image described in both languages.
+        $memoriam = OtherItem::query()->published()->get()->first(fn (OtherItem $item): bool => $item->getTranslation('title', 'en') === 'In memoriam');
+        $this->assertSame('في ذكراه', $memoriam?->getTranslation('title', Locales::AR));
+        $notices = $memoriam->getMedia(MediaCollections::MEDIA);
+        $this->assertSame(array_map(fn (array $image): string => basename($image['file']), $manifest['other_items'][0]['images']), $notices->pluck('file_name')->all());
+        $notices->each(fn ($notice) => $this->assertNotEmpty($notice->getCustomProperty(MediaProperties::translationPath(Locales::AR, MediaProperties::ALT_TEXT)), $notice->file_name));
 
         $this->assertFileExists(StakeholderArchiveSeeder::ARCHIVE_PATH.'/photos/ahfad-2019-portrait.jpg', 'The archive files are copied, never moved.');
     }
@@ -95,6 +106,7 @@ class StakeholderArchiveSeederTest extends TestCase
 
         $this->assertSame($awards, Award::query()->count());
         $this->assertSame($albums, Album::query()->count());
+        $this->assertSame(1, OtherItem::query()->count(), 'The In memoriam item is added once.');
     }
 
     #[Test]
@@ -181,7 +193,10 @@ class StakeholderArchiveSeederTest extends TestCase
         $this->seed(StakeholderArchiveSeeder::class);
 
         $this->assertSame(['honour-squ-medal.jpg', 'honour-squ-case.jpg'], $awards->images($medal->fresh())->pluck('file_name')->all());
-        $this->assertSame(15, \App\Models\Media::query()->where('collection_name', MediaCollections::AWARD_IMAGES)->count());
+        $this->assertSame(
+            collect(StakeholderArchiveSeeder::manifest()['awards'])->sum(fn (array $entry): int => count($entry['images'])),
+            \App\Models\Media::query()->where('collection_name', MediaCollections::AWARD_IMAGES)->count(),
+        );
     }
 
     #[Test]
@@ -211,5 +226,115 @@ class StakeholderArchiveSeederTest extends TestCase
 
         $this->assertSame(count($manifest['cv']) + count($manifest['awards']), CvEntry::query()->count());
         $this->assertSame(count($manifest['publications']) - 1, Publication::query()->count(), 'The trashed book is not brought back');
+    }
+
+    #[Test]
+    public function a_run_after_an_interrupted_one_adds_only_what_is_missing_and_respects_deletions(): void
+    {
+        Storage::fake('public');
+        Storage::fake('private');
+        Queue::fake();
+        $manifest = StakeholderArchiveSeeder::manifest();
+
+        $this->seed(StakeholderArchiveSeeder::class);
+        $photos = \App\Models\Media::query()->count();
+
+        // As if a run had stopped after the first album: the others, and an award, were never created.
+        $albums = Album::query()->orderBy('id')->get();
+        $albums->slice(1)->each(fn (Album $album) => $album->forceDelete());
+        Award::query()->orderBy('id')->firstOrFail()->forceDelete();
+        // And an editor deleted one album on purpose.
+        $deleted = Album::query()->firstOrFail();
+        app(\App\Services\AlbumService::class)->delete($deleted);
+
+        $this->seed(StakeholderArchiveSeeder::class);
+
+        $this->assertSame(count($manifest['albums']) - 1, Album::query()->count(), 'Missing albums are added back; the deleted one is not');
+        $this->assertSoftDeleted($deleted);
+        $this->assertSame(count($manifest['awards']), Award::query()->count());
+
+        // A third run changes nothing.
+        $counts = [Album::query()->count(), Award::query()->count(), CvEntry::query()->count(), \App\Models\Media::query()->count()];
+        $this->seed(StakeholderArchiveSeeder::class);
+        $this->assertSame($counts, [Album::query()->count(), Award::query()->count(), CvEntry::query()->count(), \App\Models\Media::query()->count()]);
+        $this->assertGreaterThan(0, $photos);
+    }
+
+    #[Test]
+    public function every_imported_image_is_recognised_as_untouched_so_later_archive_corrections_reach_it(): void
+    {
+        Storage::fake('public');
+        Storage::fake('private');
+        Queue::fake();
+
+        $this->seed(StakeholderArchiveSeeder::class);
+
+        $details = new \ReflectionMethod(StakeholderArchiveSeeder::class, 'details');
+        $fingerprint = new \ReflectionMethod(StakeholderArchiveSeeder::class, 'fingerprint');
+        $imported = \App\Models\Media::query()->get()->filter(fn ($media): bool => $media->hasCustomProperty(MediaProperties::ARCHIVE_DETAILS_HASH));
+
+        $this->assertGreaterThan(30, $imported->count());
+
+        // Details the site fills in itself on saving (such as the archive treatment) are not an editor's change.
+        foreach ($imported as $media) {
+            $this->assertSame(
+                $fingerprint->invoke(null, $details->invoke(null, $media->custom_properties)),
+                $media->getCustomProperty(MediaProperties::ARCHIVE_DETAILS_HASH),
+                $media->collection_name.' '.$media->file_name,
+            );
+        }
+    }
+
+    #[Test]
+    public function a_refined_file_and_corrected_wording_replace_what_was_imported_but_an_editors_wording_is_kept(): void
+    {
+        Storage::fake('public');
+        Storage::fake('private');
+        Queue::fake();
+
+        $this->seed(StakeholderArchiveSeeder::class);
+        $album = Album::query()->orderBy('sort_order')->firstOrFail();
+        [$first, $second] = $album->photos()->values()->all();
+        $archiveCaption = $first->getCustomProperty(MediaProperties::CAPTION);
+        $this->assertNotNull($first->getCustomProperty(MediaProperties::ARCHIVE_FILE_HASH));
+
+        $details = new \ReflectionMethod(StakeholderArchiveSeeder::class, 'details');
+        $fingerprint = new \ReflectionMethod(StakeholderArchiveSeeder::class, 'fingerprint');
+
+        // 1. The archive file was refined since: its fingerprint no longer matches what was imported.
+        $first->setCustomProperty(MediaProperties::ARCHIVE_FILE_HASH, 'an-older-file')->save();
+        // 2. The archive's wording was corrected since: what is stored is an older import's wording.
+        $first->setCustomProperty(MediaProperties::CAPTION, 'An older imported caption');
+        $first->setCustomProperty(MediaProperties::ARCHIVE_DETAILS_HASH, $fingerprint->invoke(null, $details->invoke(null, $first->custom_properties)))->save();
+        // 3. An editor rewrote the second photo's caption on the site.
+        $second->setCustomProperty(MediaProperties::CAPTION, 'An editor\'s own caption')->save();
+
+        $this->seed(StakeholderArchiveSeeder::class);
+
+        $first->refresh();
+        $this->assertNotSame('an-older-file', $first->getCustomProperty(MediaProperties::ARCHIVE_FILE_HASH), 'The refined file is put in place');
+        $this->assertSame($archiveCaption, $first->getCustomProperty(MediaProperties::CAPTION), 'The corrected wording replaces the older import');
+        $this->assertSame('An editor\'s own caption', $second->refresh()->getCustomProperty(MediaProperties::CAPTION), 'An editor\'s wording is kept');
+    }
+
+    #[Test]
+    public function the_home_page_sections_are_filled_from_the_imported_records(): void
+    {
+        Storage::fake('public');
+        Storage::fake('private');
+        Queue::fake();
+        app(\App\Services\PageService::class)->install();
+        $home = app(\App\Services\PageService::class)->findByKey(\App\Constants\Pages::HOME);
+        app(\App\Services\PageService::class)->publishBlocks($home, [
+            \App\Constants\PageDefinitions\HomeBlocks::CHAPTER_ITEMS => [],
+            \App\Constants\PageDefinitions\HomeBlocks::FIGURES => [],
+            \App\Constants\PageDefinitions\HomeBlocks::STORY_CARDS => [],
+        ]);
+
+        $this->seed(StakeholderArchiveSeeder::class);
+
+        $live = app(\App\Services\PageService::class)->liveValues($home->refresh());
+        $this->assertNotEmpty($live[\App\Constants\PageDefinitions\HomeBlocks::CHAPTER_ITEMS], 'His honours, by decade');
+        $this->assertNotEmpty($live[\App\Constants\PageDefinitions\HomeBlocks::FIGURES]);
     }
 }

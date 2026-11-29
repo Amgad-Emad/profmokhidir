@@ -44,7 +44,7 @@
                 @endphp
                 <li wire:key="media-{{ $id }}" class="library-tile" data-media="{{ $id }}">
                     <button type="button" class="library-tile__open" wire:click="edit({{ $id }})" aria-label="{{ __('Details of :image', ['image' => $caption]) }}">
-                        <img src="{{ $image->getUrl() }}?v={{ $image->updated_at?->timestamp }}" alt="" loading="lazy" decoding="async">
+                        <img src="{{ \App\Support\ResponsiveImage::versionedUrl($image) }}" alt="" loading="lazy" decoding="async">
                     </button>
                     <div class="library-tile__body">
                         <p class="library-tile__name" title="{{ $caption }}" dir="auto">{{ $caption }}</p>
@@ -72,7 +72,7 @@
         @if ($editing)
             @php $editingUsage = $usages[(int) $editing->getKey()] ?? app(\App\Services\MediaService::class)->usage($editing); @endphp
             <div data-details-dialog>
-                <img src="{{ $editing->getUrl() }}?v={{ $editing->updated_at?->timestamp }}" alt="" class="w-full rounded-card border border-rule object-contain" style="max-height: 16rem">
+                <img src="{{ \App\Support\ResponsiveImage::versionedUrl($editing) }}" alt="" class="w-full rounded-card border border-rule object-contain" style="max-height: 16rem">
                 <div class="mt-4" data-replace-file>
                     <x-form.upload model="replacement" id="replace-file" :label="__('Replace the file')" :hint="__('The new file takes this one’s place everywhere it is used. Alt text, caption, place, year and translations are kept.').' '.$uploadHint" :accept="app(\App\Services\MediaService::class)->replacementAccept($editing)" image />
                 </div>
@@ -109,6 +109,10 @@
                 };
             @endphp
             <p data-usage>{!! strtr(e(__($sentence)), [':file' => $file, ':owner' => $owner]) !!}</p>
+            @if ($confirmingPages !== [])
+                {{-- An album photo chosen for a chapter or card of an editable page leaves that page too. --}}
+                <p class="mt-2" data-usage-pages>{{ __('It is also shown on: :pages. It leaves those pages too, in English and Arabic.', ['pages' => implode(__(', '), $confirmingPages)]) }}</p>
+            @endif
             <p class="mt-2">{{ __('The file is removed from that page at once.') }} {{ __(\App\Constants\ConfirmDialog::IRREVERSIBLE) }}</p>
         @endif
     </x-admin.confirm-dialog>

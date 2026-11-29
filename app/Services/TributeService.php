@@ -245,31 +245,77 @@ class TributeService extends AbstractContentService
     }
 
     /**
-     * Return tributes to the statuses they had before a decline (the toast's Undo).
+     * What a tribute is before a decline, so its Undo can put it back exactly: its status, who
+     * approved it and when, when it was published, and whether it was the featured tribute.
      *
-     * @param  array<int|string, string>  $statuses  id => TributeStatus value
+     * @return array{status: string, approved_by: int|null, approved_at: string|null, published_at: string|null, is_featured: bool, featured_at: string|null}
+     */
+    public function snapshot(Tribute $tribute): array
+    {
+        return [
+            'status' => $tribute->status->value,
+            'approved_by' => $tribute->approved_by === null ? null : (int) $tribute->approved_by,
+            'approved_at' => $tribute->approved_at?->toIso8601String(),
+            'published_at' => $tribute->published_at?->toIso8601String(),
+            'is_featured' => (bool) $tribute->is_featured,
+            'featured_at' => $tribute->featured_at?->toIso8601String(),
+        ];
+    }
+
+    /**
+     * Return tributes to how they were before a decline (the toast's Undo): each as snapshot()
+     * took it. A bare status (an Undo offered before snapshots) still works, approving afresh.
+     *
+     * @param  array<int|string, string|array<string, mixed>>  $statuses  id => snapshot() or TributeStatus value
      */
     public function restoreStatuses(array $statuses, User $actor): int
     {
         $count = 0;
 
-        foreach ($statuses as $id => $status) {
+        foreach ($statuses as $id => $previous) {
             $tribute = $this->repository->find((int) $id);
-            $target = TributeStatus::tryFrom((string) $status);
+            $target = TributeStatus::tryFrom((string) (is_array($previous) ? ($previous['status'] ?? '') : $previous));
 
             if ($tribute === null || $target === null || $tribute->status === $target) {
                 continue;
             }
 
-            match ($target) {
-                TributeStatus::Approved => $this->approve($tribute, $actor),
-                TributeStatus::Rejected => $this->reject($tribute, $actor),
-                TributeStatus::Pending => $this->reopen($tribute, $actor),
+            match (true) {
+                $target === TributeStatus::Approved && is_array($previous) => $this->restoreApproval($tribute, $previous, $actor),
+                $target === TributeStatus::Approved => $this->approve($tribute, $actor),
+                $target === TributeStatus::Rejected => $this->reject($tribute, $actor),
+                $target === TributeStatus::Pending => $this->reopen($tribute, $actor),
             };
             $count++;
         }
 
         return $count;
+    }
+
+    /**
+     * Put a declined tribute back as it was approved: its approver and dates (so it keeps its
+     * place in the book) and, unless another has been featured since, the frontispiece.
+     *
+     * @param  array<string, mixed>  $previous  snapshot()
+     */
+    private function restoreApproval(Tribute $tribute, array $previous, User $actor): Tribute
+    {
+        $now = now();
+        $featured = (bool) ($previous['is_featured'] ?? false) && $this->tributes()->featured() === null;
+
+        $tribute = $this->repository->update($tribute, [
+            'status' => TributeStatus::Approved,
+            'approved_by' => $previous['approved_by'] ?? $actor->getKey(),
+            'approved_at' => $previous['approved_at'] ?? $now,
+            'published_at' => $previous['published_at'] ?? $now,
+            'is_featured' => $featured,
+            'featured_at' => $featured ? ($previous['featured_at'] ?? $now) : null,
+        ]);
+
+        $this->audit->record($actor, AuditAction::TRIBUTE_APPROVED, $tribute, ['name' => $tribute->name, 'undo' => true]);
+        $this->flushCache();
+
+        return $tribute;
     }
 
     public function rejectMany(array $ids, User $actor): int

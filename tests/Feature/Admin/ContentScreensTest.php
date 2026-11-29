@@ -93,14 +93,12 @@ class ContentScreensTest extends TestCase
     }
 
     #[Test]
-    public function built_sections_no_longer_use_the_placeholder(): void
+    public function every_dashboard_screen_opens_for_an_admin(): void
     {
         $admin = User::factory()->admin()->create();
 
-        foreach (AdminNavigation::built() as $key) {
-            $this->actingAs($admin)->get(route(AdminNavigation::routeFor($key)))->assertOk()->assertDontSee('This section is on its way.');
+        foreach (AdminNavigation::items() as $key => $item) {
+            $this->actingAs($admin)->get(route(AdminNavigation::routeFor($key)))->assertOk();
         }
-
-        $this->assertSame([], AdminNavigation::placeholders());
     }
 }

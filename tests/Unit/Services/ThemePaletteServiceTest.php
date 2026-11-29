@@ -83,7 +83,7 @@ class ThemePaletteServiceTest extends TestCase
         $before = $this->palette->resolve(['primary' => '#14213d'], []);
         $after = $this->palette->resolve(['primary' => '#4a1621'], []);
 
-        foreach (['fill', 'fill-deep', 'fill-pressed', 'band-surface', 'band-glass', 'footer-surface', 'surface-overlay', 'duotone-shadow'] as $token) {
+        foreach (['fill', 'fill-deep', 'fill-pressed', 'band-surface', 'band-glass', 'footer-surface', 'surface-overlay'] as $token) {
             $this->assertNotSame($before['light'][$token], $after['light'][$token], $token);
         }
 

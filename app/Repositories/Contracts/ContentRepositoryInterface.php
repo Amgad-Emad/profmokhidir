@@ -41,6 +41,21 @@ interface ContentRepositoryInterface extends BaseRepositoryInterface
     public function search(?string $term = null, array $filters = [], int $perPage = 20, ?string $sortBy = null, string $sortDirection = self::SORT_ASC): LengthAwarePaginator;
 
     /**
+     * The ids of every record search() would list (whatever page the list is on), at most $limit.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return list<int>
+     */
+    public function matchingIds(?string $term = null, array $filters = [], int $limit = 1000): array;
+
+    /**
+     * Every record, those in the trash included, whose column holds the value.
+     *
+     * @return Collection<int, TModel>
+     */
+    public function allWhereWithTrashed(string $column, mixed $value): Collection;
+
+    /**
      * How many records search() would find for the term and filters (a filter
      * value may be a list: any of them matches).
      *
@@ -124,7 +139,12 @@ interface ContentRepositoryInterface extends BaseRepositoryInterface
      * Records (trashed ones excluded) whose text still contains the given marker
      * in any searchable or placeholder column.
      */
-    public function countContaining(string $needle): int;
+    /**
+     * Records holding the text (or any of several, e.g. Placeholders::markers()) in a searched or placeholder column.
+     *
+     * @param  string|list<string>  $needle
+     */
+    public function countContaining(string|array $needle): int;
 
     /**
      * Records (published or draft, not trashed) with a column filled in

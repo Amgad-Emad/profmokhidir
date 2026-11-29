@@ -7,6 +7,10 @@
 RewriteCond %{HTTP_HOST} ^mokhidir\.holisticpathtechnologies\.com$ [NC,OR]
 RewriteCond %{HTTP_HOST} ^www\.profmokhidir\.com$ [NC]
 RewriteRule ^ https://profmokhidir.com%{REQUEST_URI} [L,R=301]
+    # Documents are never served from /storage: publication and teaching files live on the private
+    # disk and are read through the site (an old /storage address of one answers 404).
+    RewriteRule ^storage/.+\.(pdf|docx?|pptx?|zip)$ - [NC,R=404,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -30,6 +34,13 @@ RewriteRule ^ https://profmokhidir.com%{REQUEST_URI} [L,R=301]
 # fonts are versioned by file; both may be cached for a year. Everything else
 # is left to the application.
 <IfModule mod_headers.c>
+    # Files served straight from disk (uploads under /storage, built assets, fonts) never pass
+    # through the application, so they are marked nosniff here; pages, redirects and errors get
+    # it, with the other security headers, from App\Http\Middleware\SecurityHeaders.
+    Header set X-Content-Type-Options "nosniff"
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+
     <FilesMatch "\.(css|js|woff2)$">
         <If "%{REQUEST_URI} =~ m#^/(build|fonts)/#">
             Header set Cache-Control "public, max-age=31536000, immutable"

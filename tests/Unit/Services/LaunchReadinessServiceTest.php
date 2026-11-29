@@ -72,7 +72,7 @@ class LaunchReadinessServiceTest extends TestCase
         $this->assertArrayNotHasKey(LaunchChecklist::PLACEHOLDERS, $checks);
         $this->assertFalse($checks[LaunchChecklist::PLACEHOLDERS.'-award']['done']);
         $this->assertStringContainsString('2 awards still hold sample text', $checks[LaunchChecklist::PLACEHOLDERS.'-award']['detail']);
-        $this->assertStringContainsString('placeholder=1', (string) $checks[LaunchChecklist::PLACEHOLDERS.'-award']['url']);
+        $this->assertStringContainsString('filters%5Bplaceholder%5D=1', (string) $checks[LaunchChecklist::PLACEHOLDERS.'-award']['url']);
         $this->assertArrayNotHasKey(LaunchChecklist::PLACEHOLDERS.'-publication', $checks);
     }
 

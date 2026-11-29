@@ -9,6 +9,7 @@ use App\Constants\DataTable;
 use App\Constants\ListToolbar;
 use App\Constants\StatusTone;
 use App\Http\Requests\Admin\CommunityReviewRequest;
+use App\Livewire\Admin\Concerns\AuthorizesScreen;
 use App\Livewire\Admin\Concerns\ConfirmsActions;
 use App\Livewire\Admin\Concerns\NotifiesEditors;
 use App\Livewire\Admin\Concerns\WithDataTable;
@@ -39,7 +40,7 @@ use Livewire\WithPagination;
  */
 class Reports extends Component
 {
-    use AuthorizesRequests, ConfirmsActions, NotifiesEditors, WithDataTable, WithListToolbar, WithPagination;
+    use AuthorizesRequests, AuthorizesScreen, ConfirmsActions, NotifiesEditors, WithDataTable, WithListToolbar, WithPagination;
 
     public const string TAB_OPEN = ChatReportRepositoryInterface::STATE_OPEN;
 
@@ -54,6 +55,14 @@ class Reports extends Component
     public string $note = '';
 
     public function mount(): void
+    {
+        $this->authorizeScreen();
+    }
+
+    /**
+     * Who may see this screen: checked when it opens and again on every update (AuthorizesScreen).
+     */
+    protected function authorizeScreen(): void
     {
         $this->authorize('viewAny', ChatReport::class);
     }
@@ -120,6 +129,26 @@ class Reports extends Component
         $this->service()->deleteReportedMessage($report, auth()->user());
         $this->cancelConfirmation();
         $this->toast(__('Message removed and report resolved.'));
+    }
+
+    /**
+     * Opening a dialog starts with an empty note: a note typed for one report never carries
+     * into the next (it is emailed to the member and kept as the review note).
+     */
+    public function confirm(string $action, int $id): void
+    {
+        $this->note = '';
+        $this->resetErrorBag();
+        $this->confirmingAction = $action;
+        $this->confirmingId = $id;
+    }
+
+    public function cancelConfirmation(): void
+    {
+        $this->note = '';
+        $this->resetErrorBag();
+        $this->confirmingAction = null;
+        $this->confirmingId = null;
     }
 
     public function suspendAuthor(): void

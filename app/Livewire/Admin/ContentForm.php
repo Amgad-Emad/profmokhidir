@@ -12,6 +12,7 @@ use App\Constants\Placeholders;
 use App\Constants\RevisionKind;
 use App\Exceptions\ImagesNotReadyException;
 use App\Http\Requests\Admin\ContentRequest;
+use App\Livewire\Admin\Concerns\AuthorizesScreen;
 use App\Livewire\Admin\Concerns\EditsTranslations;
 use App\Livewire\Admin\Concerns\NotifiesEditors;
 use App\Models\Revision;
@@ -27,6 +28,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
@@ -38,13 +40,15 @@ use Livewire\Component;
  */
 abstract class ContentForm extends Component
 {
-    use AuthorizesRequests, EditsTranslations, NotifiesEditors;
+    use AuthorizesRequests, AuthorizesScreen, EditsTranslations, NotifiesEditors;
 
     public const string FIELD_PREFIX = 'form.';
 
     /** Key of $form holding the other languages' text: $form['translations']['ar']['title']. */
     public const string TRANSLATIONS = 'translations';
 
+    /** Set by the server only (on opening an existing record, or by its first save): never by the browser. */
+    #[Locked]
     public ?int $recordId = null;
 
     /** Whether the record existed when the screen opened (an autosave of a new one swaps the address once). */
@@ -97,6 +101,28 @@ abstract class ContentForm extends Component
     public function record(): ?Model
     {
         return $this->recordId === null ? null : $this->service()->find($this->recordId);
+    }
+
+    /**
+     * Who may use this form: checked when it opens and again on every update (AuthorizesScreen).
+     */
+    protected function authorizeScreen(): void
+    {
+        $this->authorizeRecord($this->record());
+    }
+
+    /**
+     * Create for a new record, update for an existing one. Every save checks again, not only the form's opening.
+     */
+    protected function authorizeRecord(?Model $record): void
+    {
+        if ($record === null) {
+            $this->authorize('create', ContentTypes::get($this->type())['model']);
+
+            return;
+        }
+
+        $this->authorize('update', $record);
     }
 
     /**
@@ -235,6 +261,7 @@ abstract class ContentForm extends Component
     public function autosave(): void
     {
         $record = $this->record();
+        $this->authorizeRecord($record);
 
         if ($record !== null && $record->getAttribute('status') === ContentStatus::Published) {
             $this->dispatch(AdminUx::EVENT_SAVED, autosave: false, blocked: __('Published: press Update to put changes live'));
@@ -319,6 +346,7 @@ abstract class ContentForm extends Component
      */
     protected function persist(?ContentStatus $status): void
     {
+        $this->authorizeRecord($this->record());
         $previousStatus = $this->form['status'] ?? ContentStatus::Draft->value;
 
         if ($status !== null) {
@@ -384,6 +412,7 @@ abstract class ContentForm extends Component
     protected function store(array $data): Model
     {
         $record = $this->record();
+        $this->authorizeRecord($record);
 
         if ($record === null) {
             $record = $this->service()->create($data, auth()->user());

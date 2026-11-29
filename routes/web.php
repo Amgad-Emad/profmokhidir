@@ -5,6 +5,7 @@ use App\Constants\Appearance;
 use App\Constants\AdminUx;
 use App\Constants\Analytics;
 use App\Constants\ContentTypes;
+use App\Constants\DocumentViewer;
 use App\Constants\ErrorPages;
 use App\Constants\Locales;
 use App\Constants\Pages;
@@ -16,7 +17,11 @@ use App\Constants\Sections;
 use App\Constants\Seo;
 use App\Constants\ThemeSettings;
 use App\Constants\TributeCards;
+use App\Constants\WithheldMedia;
 use App\Http\Controllers\AboutController;
+use App\Http\Controllers\DocumentReaderController;
+use App\Http\Controllers\DocumentStreamController;
+use App\Http\Controllers\PublicationFileController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AdminSearchController;
 use App\Http\Controllers\Admin\AnalyticsController;
@@ -39,13 +44,13 @@ use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\PublicationController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SearchController;
-use App\Http\Controllers\SectionPlaceholderController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StyleguideController;
 use App\Http\Controllers\TeachingMaterialController;
 use App\Http\Controllers\AppearancePreviewController;
 use App\Http\Controllers\ThemeController;
 use App\Http\Controllers\TributeController;
+use App\Http\Controllers\WithheldMediaController;
 use App\Http\Controllers\VideoController;
 use App\Http\Middleware\EnsureSectionVisible;
 use App\Http\Middleware\EnsureCommunityMember;
@@ -60,8 +65,6 @@ use App\Livewire\Admin\Community\Applications as CommunityApplications;
 use App\Livewire\Admin\Community\Reports as ChatReports;
 use App\Livewire\Admin\CvEntries\Form as CvEntryForm;
 use App\Livewire\Admin\CvEntries\Index as CvEntryIndex;
-use App\Livewire\Admin\HomeQuotes\Form as HomeQuoteForm;
-use App\Livewire\Admin\HomeQuotes\Index as HomeQuoteIndex;
 use App\Livewire\Admin\Terms\Index as TermIndex;
 use App\Livewire\Admin\Media\Library as MediaLibrary;
 use App\Livewire\Admin\OtherItems\Form as OtherItemForm;
@@ -100,6 +103,10 @@ $publicRoutes = function () use ($sections): void {
     Route::get($sections[Sections::ABOUT]['path'], AboutController::class)->name($sections[Sections::ABOUT]['route']);
     Route::get($sections[Sections::CV]['path'], CvController::class)->name($sections[Sections::CV]['route']);
     Route::get($sections[Sections::PUBLICATIONS]['path'], PublicationController::class)->name($sections[Sections::PUBLICATIONS]['route']);
+    // A full text read on the site only: the reader page (the bytes come from publications.stream, below).
+    Route::get($sections[Sections::PUBLICATIONS]['path'].'/{publication}/'.DocumentViewer::READ_SEGMENT, [DocumentReaderController::class, 'publication'])
+        ->where('publication', '[a-z0-9]+(?:-[a-z0-9]+)*')
+        ->name(DocumentViewer::PUBLICATION_READ_ROUTE);
     Route::get($sections[Sections::AWARDS]['path'], AwardController::class)->name($sections[Sections::AWARDS]['route']);
 
     Route::get($sections[Sections::VIDEOS]['path'], [VideoController::class, 'index'])->name($sections[Sections::VIDEOS]['route']);
@@ -109,6 +116,9 @@ $publicRoutes = function () use ($sections): void {
     Route::get($sections[Sections::PICTURES]['path'].'/{album}', [PictureController::class, 'show'])->name($sections[Sections::PICTURES]['route'].'.show');
 
     Route::get($sections[Sections::TEACHING]['path'], [TeachingMaterialController::class, 'index'])->name($sections[Sections::TEACHING]['route']);
+    Route::get($sections[Sections::TEACHING]['path'].'/{material}/'.DocumentViewer::READ_SEGMENT, [DocumentReaderController::class, 'teaching'])
+        ->whereNumber('material')
+        ->name(DocumentViewer::TEACHING_READ_ROUTE);
 
     Route::get($sections[Sections::COMMENTARY]['path'], [CommentaryController::class, 'index'])->name($sections[Sections::COMMENTARY]['route']);
     Route::get($sections[Sections::COMMENTARY]['path'].'/{slug}', [CommentaryController::class, 'show'])->name($sections[Sections::COMMENTARY]['route'].'.show');
@@ -140,16 +150,6 @@ $publicRoutes = function () use ($sections): void {
         ->where('channel', '[a-z0-9-]+')
         ->name($sections[Sections::COMMUNITY]['route'].'.chat.legacy');
 
-    $built = [Sections::ABOUT, Sections::CV, Sections::PUBLICATIONS, Sections::AWARDS, Sections::VIDEOS, Sections::PICTURES, Sections::TEACHING, Sections::COMMENTARY, Sections::COMMUNITY, Sections::OTHER, Sections::TRIBUTES];
-
-    // One placeholder page per remaining public section, named after the section, until its
-    // own controller exists.
-    foreach (array_diff_key($sections, array_flip($built)) as $key => $section) {
-        Route::get($section['path'], SectionPlaceholderController::class)
-            ->defaults('section', $key)
-            ->name($section['route']);
-    }
-
     // The privacy page that explains analytics (served only while analytics is on).
     Route::get(Analytics::PRIVACY_PATH, PrivacyController::class)->name(Analytics::PRIVACY_ROUTE);
 };
@@ -175,6 +175,30 @@ Route::get($sections[Sections::TEACHING]['path'].'/{material}/download', [Teachi
     ->whereNumber('material')
     ->middleware(EnsureSectionVisible::class)
     ->name($sections[Sections::TEACHING]['route'].'.download');
+
+// The documents read on the site only: the bytes behind the reader (signed, short-lived, bound to the
+// session, refused when opened as a page) and the checked download of publications that allow one.
+// Named under their section, so a hidden section hides them too.
+Route::get($sections[Sections::PUBLICATIONS]['path'].'/{publication}/'.DocumentViewer::STREAM_SEGMENT, [DocumentStreamController::class, 'publication'])
+    ->whereNumber('publication')
+    ->middleware(['signed', 'throttle:'.RateLimits::DOCUMENT_VIEW, EnsureSectionVisible::class])
+    ->name(DocumentViewer::PUBLICATION_STREAM_ROUTE);
+Route::get($sections[Sections::TEACHING]['path'].'/{material}/'.DocumentViewer::STREAM_SEGMENT, [DocumentStreamController::class, 'teaching'])
+    ->whereNumber('material')
+    ->middleware(['signed', 'throttle:'.RateLimits::DOCUMENT_VIEW, EnsureSectionVisible::class])
+    ->name(DocumentViewer::TEACHING_STREAM_ROUTE);
+Route::get($sections[Sections::PUBLICATIONS]['path'].'/{publication}/'.DocumentViewer::DOWNLOAD_SEGMENT, [PublicationFileController::class, 'download'])
+    ->whereNumber('publication')
+    ->middleware(EnsureSectionVisible::class)
+    ->name(DocumentViewer::PUBLICATION_DOWNLOAD_ROUTE);
+
+// The pictures and video files of drafts and trashed records: short-lived signed addresses only
+// (App\Support\MediaUrlGenerator), the same in every language.
+Route::get(WithheldMedia::PATH.'/{media}/{path}', WithheldMediaController::class)
+    ->whereNumber('media')
+    ->where('path', '.+')
+    ->middleware('signed:relative')
+    ->name(WithheldMedia::ROUTE);
 
 // One room: /community/chat. Attachments are staged in a temporary area first and
 // served only through signed links that check membership again.
@@ -252,7 +276,6 @@ Route::middleware(['auth', 'verified', 'role:'.implode('|', Roles::staff())])
                 ContentTypes::COMMENTARY => [CommentaryIndex::class, CommentaryForm::class],
                 ContentTypes::TEACHING_MATERIAL => [TeachingMaterialIndex::class, TeachingMaterialForm::class],
                 ContentTypes::OTHER_ITEM => [OtherItemIndex::class, OtherItemForm::class],
-                ContentTypes::HOME_QUOTE => [HomeQuoteIndex::class, HomeQuoteForm::class],
                 ContentTypes::VIDEO => [VideoIndex::class, VideoForm::class],
                 ContentTypes::ALBUM => [AlbumIndex::class, AlbumForm::class],
             ];

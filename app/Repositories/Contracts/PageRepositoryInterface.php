@@ -49,6 +49,14 @@ interface PageRepositoryInterface
     public function block(Page $page, string $key): ?PageBlock;
 
     /**
+     * Every block, of any page, whose published or draft value names the media
+     * item (its own image, or a photo chosen for a list item), with its page.
+     *
+     * @return Collection<int, PageBlock>
+     */
+    public function blocksNamingMedia(int $mediaId): Collection;
+
+    /**
      * Create the block or update the given attributes of it.
      *
      * @param  array<string, mixed>  $attributes

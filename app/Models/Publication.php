@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Constants\Catalogue;
 use App\Constants\Disks;
+use App\Constants\DocumentDelivery;
 use App\Constants\MediaCollections;
 use App\Constants\PublicationType;
 use App\Models\Concerns\HasTranslatableContent;
@@ -20,11 +21,13 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
- * The optional full-text file is the single-file `file` media collection.
+ * The optional full-text file is the single-file `file` media collection, kept
+ * on the private disk: visitors reach it only through the routes that check it
+ * (the on-site reader, or the download when `delivery` allows it).
  */
 #[Fillable([
     'title', 'slug', 'type', 'authors', 'year', 'venue_publisher', 'doi', 'citation', 'abstract', 'url',
-    'is_featured', 'topic', 'status', 'published_at', 'sort_order',
+    'is_featured', 'topic', 'delivery', 'status', 'published_at', 'sort_order',
 ])]
 class Publication extends Model implements HasMedia
 {
@@ -56,12 +59,13 @@ class Publication extends Model implements HasMedia
             'type' => PublicationType::class,
             'year' => 'integer',
             'is_featured' => 'boolean',
+            'delivery' => DocumentDelivery::class,
         ];
     }
 
     public function registerMediaCollections(): void
     {
-        $this->addMediaCollection(MediaCollections::FILE)->useDisk(Disks::PUBLIC)->singleFile();
+        $this->addMediaCollection(MediaCollections::FILE)->useDisk(Disks::PRIVATE)->singleFile();
     }
 
     public function registerMediaConversions(?Media $media = null): void
@@ -131,6 +135,18 @@ class Publication extends Model implements HasMedia
     public function file(): ?Media
     {
         return $this->getFirstMedia(MediaCollections::FILE);
+    }
+
+    /** Visitors read the file on the site and are never offered it to download. */
+    public function isViewOnly(): bool
+    {
+        return ($this->delivery ?? DocumentDelivery::Download) === DocumentDelivery::ViewOnly;
+    }
+
+    /** Documents are never on the public disk: no /storage address reaches them. */
+    public function fileDisk(): string
+    {
+        return Disks::PRIVATE;
     }
 
     public function doiUrl(): ?string

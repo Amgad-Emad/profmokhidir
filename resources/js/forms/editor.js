@@ -17,6 +17,9 @@ export default function formEditor(config = {}) {
     // proxy and ProseMirror then rejects its own transactions ("Applying a mismatched
     // transaction"). It stays in this closure.
     let editor = null;
+    // What the server last held for the bound field, and the hook that watches for it changing.
+    let serverValue = '';
+    let unhook = null;
 
     return {
         ready: false,
@@ -95,11 +98,34 @@ export default function formEditor(config = {}) {
 
             this.ready = true;
             this.refresh();
+
+            // The editor sits in wire:ignore, so Livewire never redraws it. When the server changes
+            // the field itself (Discard the draft, an earlier version loaded, a save that cleans the
+            // text), show that instead of what was typed.
+            serverValue = content || '';
+            if (config.model && window.Livewire?.hook) {
+                unhook = window.Livewire.hook('commit', ({ succeed }) => succeed(() => queueMicrotask(() => this.syncFromServer())));
+            }
         },
 
         destroy() {
+            if (typeof unhook === 'function') unhook();
+            unhook = null;
             editor?.destroy();
             editor = null;
+        },
+
+        /** Take the field's value from the server when it changed there and nobody is typing here. */
+        syncFromServer() {
+            if (!editor || !config.model) return;
+            const value = this.$wire?.get(config.model) ?? '';
+            if (value === serverValue) return;
+            serverValue = value;
+            const shown = editor.isEmpty ? '' : editor.getHTML();
+            if (value !== shown && !editor.isFocused) {
+                editor.commands.setContent(value || '', false);
+                this.refresh();
+            }
         },
 
         /** The raw Tiptap instance (for tests and debugging); never store it on `this`. */

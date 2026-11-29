@@ -24,13 +24,13 @@
     @if ($media->isEmpty())
         <x-empty-state :message="__('No images yet.')" class="py-8" />
     @else
-        <ul class="mt-8 space-y-6" @if ($orderable) x-data="sortableRows" @endif>
+        <ul class="mt-8 space-y-6" @if ($orderable) x-data="sortableRows({ rows: 'li[data-id]', method: 'reorderPhotos' })" @endif>
             @foreach ($media as $id => $image)
                 @php $needs = $missing[$id] ?? []; @endphp
                 <li wire:key="image-{{ $id }}" data-id="{{ $id }}" class="grid gap-6 rounded-card border border-rule bg-surface-panel p-5 lg:grid-cols-[14rem_1fr]"
                     @if ($orderable) draggable="true" x-on:dragstart="start($event, {{ $id }})" x-on:dragover.prevent="over($event)" x-on:dragend="end($event)" @endif>
                     <div>
-                        <img src="{{ $image->getUrl() }}?v={{ $image->updated_at?->timestamp }}" alt="{{ $image->getCustomProperty(\App\Constants\MediaProperties::ALT_TEXT) ?: '' }}" class="photo-grid__thumb" loading="lazy" width="{{ $image->getCustomProperty(\App\Constants\MediaProperties::WIDTH) }}" height="{{ $image->getCustomProperty(\App\Constants\MediaProperties::HEIGHT) }}">
+                        <img src="{{ \App\Support\ResponsiveImage::versionedUrl($image) }}" alt="{{ $image->getCustomProperty(\App\Constants\MediaProperties::ALT_TEXT) ?: '' }}" class="photo-grid__thumb" loading="lazy" width="{{ $image->getCustomProperty(\App\Constants\MediaProperties::WIDTH) }}" height="{{ $image->getCustomProperty(\App\Constants\MediaProperties::HEIGHT) }}">
                         <p class="mt-2 truncate font-mono text-sm text-ink-muted" title="{{ $image->file_name }}">{{ $image->file_name }} · {{ \App\Support\FileSize::format((int) $image->size) }}</p>
                         <div class="mt-3 flex flex-wrap items-center gap-2">
                             @if ($needs === [])
@@ -97,5 +97,12 @@
 
     <x-admin.confirm-dialog :show="$confirmingId !== null" danger :title="__('Remove this image permanently?')" action="removeImage" cancel="cancelRemoveImage" :confirm-label="__('Remove image')">
         {{ __('The file is deleted from the site.') }} {{ __(\App\Constants\ConfirmDialog::IRREVERSIBLE) }}
+        @php
+            // An album photo chosen for a chapter or card of an editable page leaves that page too.
+            $alsoShownOn = $confirmingId !== null && $media->has($confirmingId) ? app(\App\Services\MediaService::class)->shownOnPages($media[$confirmingId]) : [];
+        @endphp
+        @if ($alsoShownOn !== [])
+            <p class="mt-2" data-usage-pages>{{ __('It is also shown on: :pages. It leaves those pages too, in English and Arabic.', ['pages' => implode(__(', '), $alsoShownOn)]) }}</p>
+        @endif
     </x-admin.confirm-dialog>
 </section>

@@ -40,7 +40,7 @@ class HomeTimelineService
      *     decade: int,
      *     years: string,
      *     id: string,
-     *     milestones: list<array{year: int, years: string, title: string, detail: ?string, kind: string, label: string}>,
+     *     milestones: list<array{year: int, years: string, title: string, detail: ?string, kind: string, label: string, photo: Media|null}>,
      *     photo: Media|null
      * }>
      */
@@ -80,7 +80,7 @@ class HomeTimelineService
      * Every dated award, unsorted, by the year given. Undated awards wait for
      * an editor to record their year.
      *
-     * @return list<array{year: int, years: string, title: string, detail: ?string, kind: string, label: string}>
+     * @return list<array{year: int, years: string, title: string, detail: ?string, kind: string, label: string, photo: Media|null}>
      */
     public function milestones(): array
     {
@@ -92,7 +92,7 @@ class HomeTimelineService
                 continue;
             }
 
-            $milestones[] = $this->milestone($award->year, (string) $award->year, $award->name, $award->organisation, HomeTimeline::KIND_AWARD, (string) Locales::attributesFor($award));
+            $milestones[] = $this->milestone($award->year, (string) $award->year, $award->name, $award->organisation, HomeTimeline::KIND_AWARD, (string) Locales::attributesFor($award), $this->awards->images($award)->first());
         }
 
         return $milestones;
@@ -200,11 +200,12 @@ class HomeTimelineService
     }
 
     /**
-     * `lang` marks a title shown in its English fallback on an Arabic page (Locales::attributesFor).
+     * `lang` marks a title shown in its English fallback on an Arabic page (Locales::attributesFor);
+     * `photo` is the award's own first photograph (its medal, shield or certificate), if it has one.
      *
-     * @return array{year: int, years: string, title: string, detail: ?string, kind: string, label: string, lang: string}
+     * @return array{year: int, years: string, title: string, detail: ?string, kind: string, label: string, lang: string, photo: Media|null}
      */
-    private function milestone(int $year, string $years, string $title, ?string $detail, string $kind, string $lang = ''): array
+    private function milestone(int $year, string $years, string $title, ?string $detail, string $kind, string $lang = '', ?Media $photo = null): array
     {
         return [
             'year' => $year,
@@ -214,6 +215,7 @@ class HomeTimelineService
             'kind' => $kind,
             'label' => HomeTimeline::kindLabel($kind),
             'lang' => $lang,
+            'photo' => $photo,
         ];
     }
 }

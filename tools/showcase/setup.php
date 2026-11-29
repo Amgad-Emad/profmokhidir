@@ -12,7 +12,7 @@
  |
  | With SHOWCASE_TEARDOWN=1 it removes everything the capture run created (showcase
  | users, the showcase tribute, chat messages and reports made during the run, the
- | showcase publication, the admin's two-factor set-up, the contact phone change)
+ | showcase publication, the admin's two-factor set-up)
  | and restores the original passwords.
  |
  | Chat messages left by earlier manual testing (anything not seeded as
@@ -77,10 +77,6 @@ if (getenv('SHOWCASE_TEARDOWN') === '1') {
     DB::table('revisions')->where('created_at', '>=', $since)->delete();
     DB::table('audit_logs')->where('created_at', '>=', $since)->delete();
 
-    if (array_key_exists('contactPhone', $state)) {
-        app(SettingService::class)->update([SettingKeys::CONTACT_PHONE => $state['contactPhone']]);
-    }
-
     Artisan::call('cache:clear');
     @unlink($statePath);
     echo json_encode(['teardown' => true]), PHP_EOL;
@@ -96,7 +92,6 @@ $state = [
     'startedAt' => now()->toDateTimeString(),
     'passwords' => User::query()->whereIn('email', $seeded)->pluck('password', 'email')->all(),
     'themes' => DB::table('users')->whereIn('email', $seeded)->pluck('theme', 'email')->all(),
-    'contactPhone' => app(SettingService::class)->get(SettingKeys::CONTACT_PHONE),
 ];
 
 if (is_file($statePath)) {
@@ -104,7 +99,6 @@ if (is_file($statePath)) {
     $previous = json_decode((string) file_get_contents($statePath), true) ?: [];
     $state['passwords'] = $previous['passwords'] ?? $state['passwords'];
     $state['themes'] = $previous['themes'] ?? $state['themes'];
-    $state['contactPhone'] = array_key_exists('contactPhone', $previous) ? $previous['contactPhone'] : $state['contactPhone'];
     $state['startedAt'] = $previous['startedAt'] ?? $state['startedAt'];
     $state['lastMessageId'] = array_key_exists('lastMessageId', $previous) ? $previous['lastMessageId'] : $state['lastMessageId'];
 }

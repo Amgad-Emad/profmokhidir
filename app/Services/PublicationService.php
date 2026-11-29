@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Constants\DocumentDelivery;
+use App\Constants\DocumentViewer;
 use App\Constants\CacheKeys;
 use App\Constants\Catalogue;
 use App\Constants\MediaCollections;
+use App\Constants\Uploads;
 use App\Constants\PublicationType;
 use App\Models\Publication;
 use App\Models\User;
 use App\Repositories\Contracts\PublicationRepositoryInterface;
+use App\Services\Concerns\KeepsDocumentsPrivate;
 use App\Services\Concerns\GeneratesSlugs;
 use App\Support\PublicationFilters;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
@@ -24,7 +28,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  */
 class PublicationService extends AbstractContentService
 {
-    use GeneratesSlugs;
+    use GeneratesSlugs, KeepsDocumentsPrivate;
 
     public function __construct(
         PublicationRepositoryInterface $publications,
@@ -48,6 +52,14 @@ class PublicationService extends AbstractContentService
     public function findPublishedBySlug(string $slug): ?Publication
     {
         return $this->publications()->findPublishedBySlug($slug);
+    }
+
+    /**
+     * A publication by its address whether or not it is published (staff previews).
+     */
+    public function findBySlug(string $slug): ?Publication
+    {
+        return $this->publications()->findBySlug($slug);
     }
 
     /**
@@ -104,10 +116,60 @@ class PublicationService extends AbstractContentService
 
     public function attachFile(Publication $publication, string|UploadedFile $file): Media
     {
-        $media = $this->media->attach($publication, $file, MediaCollections::FILE);
+        // Kept on the private disk: visitors reach it only through the reader or the checked download.
+        $media = $this->media->attach($publication, $file, MediaCollections::FILE, [], $publication->fileDisk());
         $this->flushCache();
 
         return $media;
+    }
+
+    /**
+     * Whether the viewer may open the publication's file at all (on the site, or as a
+     * download): a published publication's; a draft's or a trashed one's for staff only.
+     */
+    public function canRead(Publication $publication, ?User $viewer): bool
+    {
+        if (! $publication->isPublished() || $publication->trashed()) {
+            return $viewer?->canAccessAdmin() ?? false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Whether the viewer may download the file: only when it is not read on the site only.
+     */
+    public function canDownload(Publication $publication, ?User $viewer): bool
+    {
+        return ($publication->delivery ?? DocumentDelivery::Download)->allowsDownload() && $this->canRead($publication, $viewer);
+    }
+
+    /**
+     * The checked download of the file, or null when there is none or it is read on the site only.
+     */
+    public function downloadUrl(Publication $publication): ?string
+    {
+        if ($publication->isViewOnly() || $this->media->first($publication, MediaCollections::FILE) === null) {
+            return null;
+        }
+
+        return route(DocumentViewer::PUBLICATION_DOWNLOAD_ROUTE, ['publication' => $publication->getKey()]);
+    }
+
+    /**
+     * The on-site reader page of a file read on the site only (in the page's language).
+     */
+    public function readUrl(Publication $publication): ?string
+    {
+        $file = $this->media->first($publication, MediaCollections::FILE);
+
+        // Only a PDF can be read on the site. A record read on the site whose file is something else
+        // (a Word file attached before the choice was saved) offers it neither way until it is fixed.
+        if (! $publication->isViewOnly() || $file === null || ! in_array(strtolower(pathinfo((string) $file->file_name, PATHINFO_EXTENSION)), Uploads::VIEW_ONLY_EXTENSIONS, true)) {
+            return null;
+        }
+
+        return route(DocumentViewer::PUBLICATION_READ_ROUTE, ['publication' => $publication->slug]);
     }
 
     public function removeFile(Publication $publication, ?User $actor = null): void

@@ -106,6 +106,10 @@ class BrandStylesheetTest extends TestCase
         $this->assertStringContainsString('{ passive: true }', $js);
         $this->assertDoesNotMatchRegularExpression('/^import\s+[^\n]*from\s+[\'"](gsap|framer-motion|motion|animejs|anime)/m', $js);
 
+        // A group's children are watched one by one too: a group taller than the screen (an album wall)
+        // is never 15% in view at once, so watching only the group would leave it hidden (npm run qa:reveal).
+        $this->assertStringContainsString("Array.from(group.children).forEach((child) => targets.add(child))", $js);
+
         $this->assertStringContainsString("import './motion'", file_get_contents(resource_path('js/app.js')));
     }
 }

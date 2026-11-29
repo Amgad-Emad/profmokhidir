@@ -191,4 +191,29 @@ class TeachingPageTest extends TestCase
 
         $this->assertSame([route('teaching')], array_values(array_unique($matches[1])));
     }
+
+    #[Test]
+    public function a_course_shows_the_description_written_in_the_pages_language_whichever_material_holds_it(): void
+    {
+        // The first material of the course has an English description only; a later one has the Arabic.
+        TeachingMaterial::factory()->published()->course('AGR 301 Crop Physiology')->create([
+            'title' => 'First material', 'course_description' => ['en' => 'How crops capture light.'], 'sort_order' => 1,
+        ]);
+        TeachingMaterial::factory()->published()->course('AGR 301 Crop Physiology')->create([
+            'title' => 'Second material', 'course_description' => ['en' => 'A later English description.', 'ar' => 'كيف تلتقط المحاصيل الضوء.'], 'sort_order' => 2,
+        ]);
+        // A course with no Arabic description at all still shows its English one on the Arabic page.
+        TeachingMaterial::factory()->published()->course('AGR 205 Principles of Agronomy')->create([
+            'title' => 'Third material', 'course_description' => ['en' => 'The foundations of agronomy.'], 'sort_order' => 3,
+        ]);
+
+        $this->get('/ar/teaching')->assertOk()
+            ->assertSee('كيف تلتقط المحاصيل الضوء.')
+            ->assertDontSee('How crops capture light.')
+            ->assertSee('The foundations of agronomy.');
+
+        $this->get('/teaching')->assertOk()
+            ->assertSee('How crops capture light.')
+            ->assertDontSee('كيف تلتقط المحاصيل الضوء.');
+    }
 }

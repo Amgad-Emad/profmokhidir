@@ -139,7 +139,11 @@ class CommunityService
     /**
      * Take the member role away; the next chat request is refused.
      */
-    public function suspend(User $member, User $actor, ?string $note = null): User
+    /**
+     * @param  string|null  $note  the reviewer's own words: emailed to the member and kept as the review note
+     * @param  string|null  $reason  where the suspension came from (a chat report, the chat's members panel): the audit log only
+     */
+    public function suspend(User $member, User $actor, ?string $note = null, ?string $reason = null): User
     {
         $this->guardTransition($member->community_status, CommunityStatus::Suspended, [
             CommunityStatus::Approved,
@@ -151,7 +155,7 @@ class CommunityService
             $this->roles->remove($member, Roles::MEMBER, $actor);
         }
 
-        $this->audit->record($actor, AuditAction::COMMUNITY_SUSPENDED, $member, array_filter(['note' => $note]));
+        $this->audit->record($actor, AuditAction::COMMUNITY_SUSPENDED, $member, array_filter(['note' => $note, 'reason' => $reason]));
         $member->notify(new CommunityApplicationReviewed(CommunityStatus::Suspended, $this->clean($note)));
 
         return $member->refresh();
@@ -170,7 +174,8 @@ class CommunityService
         $this->grantMembership($member, $actor);
 
         $this->audit->record($actor, AuditAction::COMMUNITY_REINSTATED, $member, array_filter(['note' => $note]));
-        $member->notify(new CommunityApplicationReviewed(CommunityStatus::Approved, $this->clean($note)));
+        // A restored membership, not an approved application: the member never applied again.
+        $member->notify(new CommunityApplicationReviewed(CommunityStatus::Approved, $this->clean($note), reinstated: true));
 
         return $member->refresh();
     }

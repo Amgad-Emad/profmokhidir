@@ -7,8 +7,8 @@ namespace App\Constants;
 /**
  * The admin sidebar: groups in display order, each with its items. Every item
  * names the route it links to and the permission required to see it, so the
- * sidebar, the placeholder routes and the "Needs attention" queue links are all
- * derived from this one definition.
+ * sidebar and the "Needs attention" queue links are both derived from this one
+ * definition.
  */
 final class AdminNavigation
 {
@@ -54,8 +54,6 @@ final class AdminNavigation
     public const string TEACHING = 'teaching';
 
     public const string OTHER = 'other';
-
-    public const string HOME_QUOTES = 'home-quotes';
 
     /** Arabic names of categories, types, courses, topics and tags. */
     public const string TERMS = 'terms';
@@ -118,7 +116,6 @@ final class AdminNavigation
             self::COMMENTARY => self::item('Commentary', self::GROUP_CONTENT, 'content.commentary', 'content/commentary', Permissions::MANAGE_CONTENT),
             self::TEACHING => self::item('Teaching materials', self::GROUP_CONTENT, 'content.teaching', 'content/teaching', Permissions::MANAGE_CONTENT),
             self::OTHER => self::item('Other information', self::GROUP_CONTENT, 'content.other', 'content/other', Permissions::MANAGE_CONTENT),
-            self::HOME_QUOTES => self::item('Home quotes', self::GROUP_CONTENT, 'content.home-quotes', 'content/home-quotes', Permissions::MANAGE_CONTENT),
             self::TERMS => self::item('Arabic names', self::GROUP_CONTENT, 'content.terms', 'content/terms', Permissions::MANAGE_CONTENT),
             self::VIDEOS => self::item('Videos', self::GROUP_MEDIA, 'media.videos', 'media/videos', Permissions::MANAGE_CONTENT),
             self::ALBUMS => self::item('Pictures & albums', self::GROUP_MEDIA, 'media.albums', 'media/albums', Permissions::MANAGE_CONTENT),
@@ -176,41 +173,6 @@ final class AdminNavigation
     public static function itemsIn(string $group): array
     {
         return array_filter(self::items(), fn (array $item): bool => $item['group'] === $group);
-    }
-
-    /**
-     * Items whose screens exist (routes/web.php registers them explicitly).
-     *
-     * @return list<string>
-     */
-    public static function built(): array
-    {
-        return [
-            self::PAGES, self::PROFILE, self::CV, self::PUBLICATIONS, self::AWARDS, self::COMMENTARY, self::TEACHING, self::OTHER, self::HOME_QUOTES, self::TERMS,
-            self::VIDEOS, self::ALBUMS, self::MEDIA_LIBRARY, self::TRIBUTES,
-            self::APPLICATIONS, self::MEMBERS, self::CHAT_REPORTS, self::ANALYTICS, self::USERS, self::SITE_SETTINGS, self::APPEARANCE,
-        ];
-    }
-
-    public static function isBuilt(string $key): bool
-    {
-        return in_array($key, self::built(), true);
-    }
-
-    /**
-     * Items whose page lives under /admin and has no screens of its own yet.
-     * Every section is built now, so this is empty; it stays so a future
-     * section can be listed before its screens exist.
-     *
-     * @return array<string, array{label: string, group: string, route: string, path: string, permission: string}>
-     */
-    public static function placeholders(): array
-    {
-        return array_filter(
-            self::items(),
-            fn (array $item, string $key): bool => ! str_starts_with($item['path'], '/') && ! self::isBuilt($key),
-            ARRAY_FILTER_USE_BOTH,
-        );
     }
 
     public static function isValidGroup(string $group): bool

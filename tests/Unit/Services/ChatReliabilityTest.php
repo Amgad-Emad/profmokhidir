@@ -2,10 +2,7 @@
 
 namespace Tests\Unit\Services;
 
-use App\Constants\ChatChange;
 use App\Constants\ChatSettings;
-use App\Constants\ChatTransport;
-use App\Events\ChatMessageChanged;
 use App\Exceptions\ChatMessageConflictException;
 use App\Exceptions\ChatMessageRemovedException;
 use App\Exceptions\ChatRateLimitException;
@@ -16,12 +13,8 @@ use App\Models\User;
 use App\Services\ChatService;
 use App\Services\CommunityService;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
-use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -303,43 +296,29 @@ class ChatReliabilityTest extends TestCase
     }
 
     #[Test]
-    public function every_change_dispatches_a_broadcast_after_commit_event_gated_by_the_transport_flag(): void
+    public function the_chat_runs_on_polling_alone_with_no_broadcast_transport(): void
     {
-        Event::fake([ChatMessageChanged::class]);
+        $config = ChatSettings::clientConfig();
 
+        $this->assertArrayNotHasKey('transport', $config);
+        $this->assertSame(ChatSettings::POLL_INTERVAL_SECONDS, $config['pollInterval']);
+        $this->assertNull(config('community.chat.transport'));
+        $this->assertFalse(class_exists('App\\Events\\ChatMessageChanged'));
+
+        // Another member picks up a send, an edit and a delete through the poll alone.
+        Carbon::setTestNow('2026-10-19 10:00:00');
         $message = $this->service->send($this->channel, $this->amina, 'hi', (string) Str::uuid());
+        $this->assertSame([$message->id], $this->service->since($this->channel, $this->yusuf, 0)->pluck('id')->all());
+
+        Carbon::setTestNow('2026-10-19 10:00:05');
         $this->service->edit($message, $this->amina, 'hi!', 1);
-        $this->service->delete($message, $this->amina);
+        $edited = $this->service->changedSince($this->channel, $this->yusuf, Carbon::parse('2026-10-19 10:00:05'), $message->id);
+        $this->assertSame(['hi!'], $edited->pluck('body')->all());
 
-        Event::assertDispatched(ChatMessageChanged::class, fn (ChatMessageChanged $event): bool => $event->change === ChatChange::Sent && $event->messageId === $message->id && $event->channelId === $this->channel->id);
-        Event::assertDispatched(ChatMessageChanged::class, fn (ChatMessageChanged $event): bool => $event->change === ChatChange::Edited);
-        Event::assertDispatched(ChatMessageChanged::class, fn (ChatMessageChanged $event): bool => $event->change === ChatChange::Deleted);
-        Event::assertDispatchedTimes(ChatMessageChanged::class, 3);
-
-        $event = ChatMessageChanged::for($message, ChatChange::Sent);
-        $this->assertInstanceOf(ShouldBroadcast::class, $event);
-        $this->assertInstanceOf(ShouldDispatchAfterCommit::class, $event);
-        $this->assertEquals([new PrivateChannel(ChatSettings::broadcastChannel($this->channel->id))], $event->broadcastOn());
-        $this->assertSame('message.sent', $event->broadcastAs());
-        $this->assertSame(['channel_id' => $this->channel->id, 'message_id' => $message->id, 'change' => 'sent'], $event->broadcastWith());
-
-        $this->assertSame(ChatTransport::Poll, ChatSettings::transport());
-        $this->assertFalse($event->broadcastWhen());
-
-        config()->set('community.chat.transport', ChatTransport::Broadcast->value);
-        $this->assertTrue($event->broadcastWhen());
-        $this->assertSame('broadcast', ChatSettings::clientConfig()['transport']);
-    }
-
-    #[Test]
-    public function a_retried_send_does_not_dispatch_a_second_event(): void
-    {
-        Event::fake([ChatMessageChanged::class]);
-        $uuid = (string) Str::uuid();
-
-        $this->service->send($this->channel, $this->amina, 'once', $uuid);
-        $this->service->send($this->channel, $this->amina, 'once', $uuid);
-
-        Event::assertDispatchedTimes(ChatMessageChanged::class, 1);
+        Carbon::setTestNow('2026-10-19 10:00:10');
+        $this->assertTrue($this->service->delete($message, $this->amina));
+        $deleted = $this->service->changedSince($this->channel, $this->yusuf, Carbon::parse('2026-10-19 10:00:10'), $message->id);
+        $this->assertSame([$message->id], $deleted->pluck('id')->all());
+        $this->assertTrue($deleted->first()->trashed());
     }
 }

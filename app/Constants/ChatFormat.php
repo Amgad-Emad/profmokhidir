@@ -16,19 +16,10 @@ final class ChatFormat
     /** Inline markers. */
     public const string BOLD = '**';
 
-    public const string ITALIC = '*';
-
-    public const string ITALIC_ALT = '_';
-
     public const string CODE = '`';
 
     /** Maths delimiters: $$…$$ for a displayed formula, $…$ inline. */
-    public const string MATH_DISPLAY = '$$';
-
     public const string MATH_INLINE = '$';
-
-    /** Lines starting with one of these (then a space) form a bulleted list. */
-    public const array BULLETS = ['-', '*', '•'];
 
     /** Attribute and class on the span that carries TeX for the browser. */
     public const string MATH_ATTRIBUTE = 'data-math';

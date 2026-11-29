@@ -75,6 +75,16 @@ class CommentaryService extends AbstractContentService
         return $this->remember(CacheKeys::COMMENTARIES.'.tags', fn (): array => $this->commentaries()->publishedTags());
     }
 
+    /**
+     * Every tag in use, drafts included (Admin › Arabic names). Not cached: read by editors only.
+     *
+     * @return list<string>
+     */
+    public function allTags(): array
+    {
+        return $this->commentaries()->allTags();
+    }
+
     protected function prepare(array $data, $existing): array
     {
         if (array_key_exists('body', $data)) {

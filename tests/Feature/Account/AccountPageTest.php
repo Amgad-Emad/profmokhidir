@@ -5,6 +5,7 @@ namespace Tests\Feature\Account;
 use App\Constants\AdminNavigation;
 use App\Constants\AuthStatus;
 use App\Models\User;
+use App\Notifications\EmailAddressChanged;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -56,8 +57,9 @@ class AccountPageTest extends TestCase
 
         $this->actingAs($user)
             ->from(route(AdminNavigation::ACCOUNT_ROUTE))
-            ->put(route('user-profile-information.update'), ['name' => '  New Name ', 'email' => 'New@Example.com'])
+            ->put(route('user-profile-information.update'), ['name' => '  New Name ', 'email' => 'New@Example.com', 'current_password' => 'password'])
             ->assertRedirect(route(AdminNavigation::ACCOUNT_ROUTE))
+            ->assertSessionHasNoErrors()
             ->assertSessionHas('status', AuthStatus::PROFILE_UPDATED);
 
         $user->refresh();
@@ -65,6 +67,110 @@ class AccountPageTest extends TestCase
         $this->assertSame('new@example.com', $user->email);
         $this->assertNull($user->email_verified_at);
         Notification::assertSentTo($user, VerifyEmail::class);
+    }
+
+    #[Test]
+    public function changing_the_email_without_the_current_password_is_refused_on_that_field(): void
+    {
+        Notification::fake();
+        $user = User::factory()->editor()->create(['email' => 'owner@example.com']);
+
+        $this->actingAs($user)
+            ->from(route(AdminNavigation::ACCOUNT_ROUTE))
+            ->put(route('user-profile-information.update'), ['name' => $user->name, 'email' => 'attacker@example.net'])
+            ->assertRedirect(route(AdminNavigation::ACCOUNT_ROUTE))
+            ->assertSessionHasErrorsIn('updateProfileInformation', ['current_password' => 'Enter your current password to change your email address.']);
+
+        $this->assertSame('owner@example.com', $user->fresh()->email);
+        $this->assertNotNull($user->fresh()->email_verified_at);
+        Notification::assertNothingSent();
+
+        // The message renders next to the profile form's own password field.
+        $this->actingAs($user)
+            ->followingRedirects()
+            ->from(route(AdminNavigation::ACCOUNT_ROUTE))
+            ->put(route('user-profile-information.update'), ['name' => $user->name, 'email' => 'attacker@example.net'])
+            ->assertOk()
+            ->assertSee('id="profile-current-password"', false)
+            ->assertSee('Enter your current password to change your email address.');
+    }
+
+    #[Test]
+    public function changing_the_email_with_a_wrong_password_is_refused(): void
+    {
+        Notification::fake();
+        $user = User::factory()->editor()->create(['email' => 'owner@example.com']);
+
+        $this->actingAs($user)
+            ->from(route(AdminNavigation::ACCOUNT_ROUTE))
+            ->put(route('user-profile-information.update'), ['name' => $user->name, 'email' => 'attacker@example.net', 'current_password' => 'not-the-password'])
+            ->assertRedirect(route(AdminNavigation::ACCOUNT_ROUTE))
+            ->assertSessionHasErrorsIn('updateProfileInformation', ['current_password' => 'The provided password does not match your current password.']);
+
+        $this->assertSame('owner@example.com', $user->fresh()->email);
+        Notification::assertNothingSent();
+    }
+
+    #[Test]
+    public function the_previous_address_is_told_when_the_email_changes(): void
+    {
+        Notification::fake();
+        $user = User::factory()->editor()->arabic()->create(['name' => 'Owner', 'email' => 'owner@example.com']);
+
+        $this->actingAs($user)
+            ->from(route(AdminNavigation::ACCOUNT_ROUTE))
+            ->put(route('user-profile-information.update'), ['name' => 'Owner', 'email' => 'Someone.New@Example.net', 'current_password' => 'password'])
+            ->assertSessionHasNoErrors();
+        app()->setLocale('en');
+
+        Notification::assertSentOnDemand(EmailAddressChanged::class, function (EmailAddressChanged $notification, array $channels, object $notifiable) {
+            return $notifiable->routeNotificationFor('mail') === 'owner@example.com'
+                && $notification->newEmail === 'someone.new@example.net'
+                && $notification->name === 'Owner'
+                && $notification->locale === 'ar';
+        });
+        Notification::assertSentOnDemandTimes(EmailAddressChanged::class, 1);
+        // The new address still has to be verified.
+        Notification::assertSentTo($user, VerifyEmail::class);
+    }
+
+    #[Test]
+    public function a_name_only_change_needs_no_password(): void
+    {
+        Notification::fake();
+        $user = User::factory()->editor()->create(['email' => 'owner@example.com']);
+
+        // The same address typed with other case and spaces is not a change.
+        $this->actingAs($user)
+            ->from(route(AdminNavigation::ACCOUNT_ROUTE))
+            ->put(route('user-profile-information.update'), ['name' => 'Renamed Only', 'email' => ' Owner@Example.com '])
+            ->assertRedirect(route(AdminNavigation::ACCOUNT_ROUTE))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', AuthStatus::PROFILE_UPDATED);
+
+        $this->assertSame('Renamed Only', $user->fresh()->name);
+        $this->assertNotNull($user->fresh()->email_verified_at);
+        Notification::assertNothingSent();
+    }
+
+    #[Test]
+    public function the_profile_form_explains_the_password_field_in_both_languages(): void
+    {
+        $this->actingAs(User::factory()->editor()->create())
+            ->get(route(AdminNavigation::ACCOUNT_ROUTE))
+            ->assertOk()
+            ->assertSee('data-profile-current-password', false)
+            ->assertSee('Needed only to change your email address.');
+
+        $this->actingAs(User::factory()->editor()->arabic()->create())
+            ->get(route(AdminNavigation::ACCOUNT_ROUTE))
+            ->assertOk()
+            ->assertSee('lang="ar" dir="rtl"', false)
+            ->assertSee('data-profile-current-password', false)
+            ->assertSee('مطلوبة فقط لتغيير بريدك الإلكتروني.')
+            ->assertSee('كلمة المرور الحالية')
+            ->assertDontSee('Needed only to change your email address.');
+        app()->setLocale('en');
     }
 
     #[Test]

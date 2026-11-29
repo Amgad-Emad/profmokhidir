@@ -21,6 +21,12 @@ final class SiteScripts
         return [
             // resources/js/search.js: the live status while the dialog fetches results.
             'Searching…',
+            // resources/js/document-reader.js: the page count, page labels and what it announces.
+            ':current of :total',
+            'Document ready, :count pages',
+            'Page :number',
+            'Zoom :level',
+            'This document can be read on the site only.',
         ];
     }
 }

@@ -58,7 +58,7 @@ class SectionCardTest extends TestCase
     }
 
     #[Test]
-    public function an_image_is_a_decorative_lazy_duotone_strip(): void
+    public function an_image_is_a_decorative_lazy_strip(): void
     {
         $photo = $this->app->make(AlbumService::class)->addPhoto(Album::factory()->published()->create(), PlaceholderImage::grey(90, 30), []);
         $html = $this->render($this->app->make(SectionCardService::class)->card(Sections::PUBLICATIONS, null, $photo));

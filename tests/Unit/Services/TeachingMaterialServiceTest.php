@@ -115,7 +115,7 @@ class TeachingMaterialServiceTest extends TestCase
     }
 
     #[Test]
-    public function files_land_on_the_disk_matching_the_access_level(): void
+    public function files_land_on_the_private_disk_whatever_the_access_level(): void
     {
         $public = TeachingMaterial::factory()->create();
         $members = TeachingMaterial::factory()->membersOnly()->create();
@@ -123,14 +123,14 @@ class TeachingMaterialServiceTest extends TestCase
         $publicFile = $this->service->attachFile($public, UploadedFile::fake()->create('a.pdf', 5, 'application/pdf'));
         $membersFile = $this->service->attachFile($members, UploadedFile::fake()->create('b.pdf', 5, 'application/pdf'));
 
-        $this->assertSame(Disks::PUBLIC, $publicFile->disk);
+        $this->assertSame(Disks::PRIVATE, $publicFile->disk);
         $this->assertSame(Disks::PRIVATE, $membersFile->disk);
         Storage::disk(Disks::PRIVATE)->assertExists($membersFile->getPathRelativeToRoot());
         Storage::disk(Disks::PUBLIC)->assertMissing($membersFile->getPathRelativeToRoot());
     }
 
     #[Test]
-    public function changing_access_moves_an_existing_file(): void
+    public function changing_access_keeps_the_file_on_the_private_disk(): void
     {
         $material = TeachingMaterial::factory()->create();
         $this->service->attachFile($material, UploadedFile::fake()->create('a.pdf', 5, 'application/pdf'));
@@ -144,7 +144,7 @@ class TeachingMaterialServiceTest extends TestCase
         Storage::disk(Disks::PRIVATE)->assertExists($file->getPathRelativeToRoot());
 
         $material = $this->service->update($material, ['access' => TeachingAccess::Public]);
-        $this->assertSame(Disks::PUBLIC, $material->fresh()->file()->disk);
+        $this->assertSame(Disks::PRIVATE, $material->fresh()->file()->disk);
 
         $this->service->removeFile($material);
         $this->assertNull($material->fresh()->file());

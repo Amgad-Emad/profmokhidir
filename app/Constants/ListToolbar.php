@@ -31,6 +31,35 @@ final class ListToolbar
     /** Multi-choice filters keep their values in one parameter, joined by this. */
     public const string VALUE_SEPARATOR = ',';
 
+    /** How the separator is written inside one value ("Physics, Chemistry" stays one course). */
+    public const string ESCAPED_SEPARATOR = '%2C';
+
+    /**
+     * Several values as one filter state value: a separator inside a value is escaped.
+     *
+     * @param  iterable<string>  $values
+     */
+    public static function joinValues(iterable $values): string
+    {
+        $escaped = [];
+
+        foreach ($values as $value) {
+            $escaped[] = str_replace(self::VALUE_SEPARATOR, self::ESCAPED_SEPARATOR, (string) $value);
+        }
+
+        return implode(self::VALUE_SEPARATOR, $escaped);
+    }
+
+    /**
+     * The values of a filter state value (joinValues() undone).
+     *
+     * @return list<string>
+     */
+    public static function splitValues(string $joined): array
+    {
+        return array_map(fn (string $value): string => str_replace(self::ESCAPED_SEPARATOR, self::VALUE_SEPARATOR, $value), explode(self::VALUE_SEPARATOR, $joined));
+    }
+
     /** The value of an on/off filter that is on. */
     public const string FLAG_ON = '1';
 

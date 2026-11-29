@@ -61,7 +61,6 @@ final class LaunchChecklist
             ContentTypes::TEACHING_MATERIAL,
             ContentTypes::COMMENTARY,
             ContentTypes::OTHER_ITEM,
-            ContentTypes::HOME_QUOTE,
         ];
     }
 

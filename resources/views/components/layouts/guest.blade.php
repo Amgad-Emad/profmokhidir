@@ -1,7 +1,7 @@
 {{--
     The sign-in screens (Fortify) and the other signed-out pages: a private reading room.
-    From 1024px the left half is evergreen with the brass glow, an archive portrait in the
-    duotone (decorative, lazy), the epigraph in champagne and its place and year; the right
+    From 1024px the left half is evergreen with the brass glow, an archive portrait in its
+    original colours (decorative, lazy), the epigraph in champagne and its place and year; the right
     half is the page surface with the theme toggle at its top right, the stacked lockup and the form in a 400px column, no card,
     hierarchy from space and hairlines. Below that the evergreen panel is a short band with the mark
     and the epigraph, and the form follows. `screen` is an App\Constants\AuthScreens key,
@@ -39,7 +39,6 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="auth min-h-screen bg-surface text-ink" data-auth-screen="{{ $screen }}">
-    <x-duotone-filter />
     <a href="#main" class="skip-link">{{ __('Skip to content') }}</a>
 
     <div class="auth__split">

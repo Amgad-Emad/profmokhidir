@@ -47,6 +47,15 @@ final class MediaProperties
     public const string TRANSLATIONS = 'translations';
 
     /**
+     * Set on a file imported from the stakeholders' archive (StakeholderArchiveSeeder): the
+     * fingerprint of the archive file and of the details it was given, so a later import can
+     * replace a refined file or corrected wording, and leave alone what an editor changed since.
+     */
+    public const string ARCHIVE_FILE_HASH = 'archive_file_hash';
+
+    public const string ARCHIVE_DETAILS_HASH = 'archive_details_hash';
+
+    /**
      * Properties written in each language (the rest are the same in every language).
      *
      * @return list<string>
@@ -84,6 +93,7 @@ final class MediaProperties
             self::ALT_TEXT, self::CAPTION, self::PLACE, self::YEAR, self::NOTE,
             self::CREDIT, self::PERMISSIONS_NOTE, self::TREATMENT, self::IS_COVER, self::ON_TIMELINE,
             self::WIDTH, self::HEIGHT, self::FOCUS_X, self::FOCUS_Y,
+            self::ARCHIVE_FILE_HASH, self::ARCHIVE_DETAILS_HASH,
         ];
     }
 

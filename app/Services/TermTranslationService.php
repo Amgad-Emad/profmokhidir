@@ -102,7 +102,8 @@ class TermTranslationService
             TermVocabulary::OtherType => $this->otherItems->distinct('item_type'),
             TermVocabulary::TeachingCourse => $this->materials->distinct('course'),
             TermVocabulary::TeachingTopic => $this->materials->distinct('topic'),
-            TermVocabulary::CommentaryTag => $this->commentaries->tags(),
+            // Every tag in use, drafts included, like the other vocabularies: named before the essay goes live.
+            TermVocabulary::CommentaryTag => $this->commentaries->allTags(),
             TermVocabulary::PublicationTopic => $this->publications->distinct('topic'),
         };
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Admin;
 
+use App\Constants\DocumentDelivery;
 use App\Constants\Catalogue;
 use App\Constants\PublicationType;
 use Illuminate\Validation\Rules\Enum;
@@ -32,6 +33,8 @@ class PublicationRequest extends ContentRequest
             'url' => self::urlRule(),
             'topic' => ['nullable', 'string', 'max:'.Catalogue::TOPIC_MAX],
             'is_featured' => ['boolean'],
+            // Always sent by the admin form; left out, a record keeps how its file is offered.
+            'delivery' => ['sometimes', 'required', new Enum(DocumentDelivery::class)],
             'status' => self::statusRule(),
         ];
     }
@@ -43,6 +46,7 @@ class PublicationRequest extends ContentRequest
     {
         return parent::messages() + [
             'type.Illuminate\Validation\Rules\Enum' => __('Choose one of the publication types.'),
+            'delivery.Illuminate\Validation\Rules\Enum' => __('Choose how visitors get the file.'),
         ];
     }
 

@@ -4,11 +4,16 @@
     Expects $collapsed and the profile form's view data.
 --}}
 @use('App\Constants\Locales')
+@php
+    // The About page shows only what was entered in each language: an empty Arabic field is left off
+    // the Arabic page (it does not fall back to the English), so the Arabic tabs say that.
+    $emptyArabicNote = __('Leave a field empty to leave it off the Arabic About page.');
+@endphp
 <x-admin.form-section id="identity" :collapsed="$collapsed" :title="__('Identity')" :intro="__('How he is named at the top of the About page and in search results.')">
     <x-admin.locale-tabs id="identity-text" :label="__('Identity')" :fields="['name', 'title', 'affiliation']">
         @foreach (Locales::all() as $locale)
             @php $field = $locale === Locales::DEFAULT ? 'form.' : 'form.translations.'.$locale.'.'; @endphp
-            <x-admin.locale-panel tabs="identity-text" :locale="$locale">
+            <x-admin.locale-panel tabs="identity-text" :locale="$locale" :note="$emptyArabicNote">
                 <x-form.input :model="$field.'name'" :label="__('Name')" :required="$locale === Locales::DEFAULT" :hint="__('His full name, as it should appear on the site.')" />
                 <div class="form-row">
                     <x-form.input class="form-col--half" :model="$field.'title'" :label="__('Title')" :hint="__('For example Professor of Agronomy.')" />
@@ -23,7 +28,7 @@
     <x-admin.locale-tabs id="biography-text" :label="__('Biography')" :fields="['short_bio', 'full_bio']">
         @foreach (Locales::all() as $locale)
             @php $field = $locale === Locales::DEFAULT ? 'form.' : 'form.translations.'.$locale.'.'; @endphp
-            <x-admin.locale-panel tabs="biography-text" :locale="$locale">
+            <x-admin.locale-panel tabs="biography-text" :locale="$locale" :note="$emptyArabicNote">
                 <x-form.textarea :model="$field.'short_bio'" :label="__('Short biography')" rows="3" :hint="__('Two or three sentences. They open the home page and appear when the site is shared.')" />
                 <x-form.editor :model="$field.'full_bio'" :label="__('Full biography')" :placeholder="__('Start writing…')" :hint="__('The life story on the About page. Use the toolbar for headings, bold, italic, links, lists and quotes.')" />
             </x-admin.locale-panel>
@@ -40,7 +45,7 @@
                 $facts = $isDefault ? ($form['key_facts'] ?? []) : ($form['translations'][$locale]['key_facts'] ?? []);
                 $localeArgument = $isDefault ? '' : ", '".$locale."'";
             @endphp
-            <x-admin.locale-panel tabs="expertise-text" :locale="$locale">
+            <x-admin.locale-panel tabs="expertise-text" :locale="$locale" :note="$emptyArabicNote">
                 <x-form.tags :model="$field.'expertise'" :label="__('Expertise')" :hint="__('Each field of work as a short phrase, in the order they should appear. Press Enter after each one.')" :data-expertise="$locale" />
 
                 <fieldset class="form-fieldset" data-key-facts="{{ $locale }}">
@@ -81,7 +86,7 @@
     <x-admin.locale-tabs id="contact-text" :label="__('Contact')" :fields="['contact_address', 'contact_note']">
         @foreach (Locales::all() as $locale)
             @php $field = $locale === Locales::DEFAULT ? 'form.' : 'form.translations.'.$locale.'.'; @endphp
-            <x-admin.locale-panel tabs="contact-text" :locale="$locale">
+            <x-admin.locale-panel tabs="contact-text" :locale="$locale" :note="$emptyArabicNote">
                 <x-form.textarea :model="$field.'contact_address'" :label="__('Postal address')" rows="3" :hint="__('One line per line of the address.')" />
                 <x-form.input :model="$field.'contact_note'" :label="__('Contact note')" :hint="__('For example Enquiries are answered by the family.')" />
             </x-admin.locale-panel>

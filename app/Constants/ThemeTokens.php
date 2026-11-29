@@ -50,6 +50,15 @@ final class ThemeTokens
     public const string MARK_RING = 'mark-ring';
 
     /**
+     * Tokens that no longer exist (the archive photo duotone, removed when photos kept their
+     * original colours). Themes saved or exported before then may still hold them: they are
+     * ignored, never refused.
+     *
+     * @var list<string>
+     */
+    public const array RETIRED = ['duotone-shadow', 'duotone-highlight'];
+
+    /**
      * Group key => [label, intro], in display order.
      *
      * @return array<string, array{label: string, intro: string}>
@@ -68,7 +77,7 @@ final class ThemeTokens
             self::GROUP_CHAT => ['label' => 'Community chat', 'intro' => 'Your own messages and the unread line.'],
             self::GROUP_STATUS => ['label' => 'Status tones', 'intro' => 'Pending, approved and rejected badges. Each also carries an icon and a word.'],
             self::GROUP_CHARTS => ['label' => 'Charts', 'intro' => 'The analytics report: series, grid, labels and the map.'],
-            self::GROUP_IMAGERY => ['label' => 'Glow, photographs and the mark', 'intro' => 'The hero glow, the archive photo duotone and the MK mark ring.'],
+            self::GROUP_IMAGERY => ['label' => 'Glow and the mark', 'intro' => 'The hero glow and the MK mark ring.'],
         ];
     }
 
@@ -206,10 +215,8 @@ final class ThemeTokens
             'map-land' => self::token(self::GROUP_CHARTS, 'Map land', 'Countries without visitors.', $l, Colour::alpha($i, 7)),
             'map-edge' => self::token(self::GROUP_CHARTS, 'Map borders', 'The lines between countries.', $i, $c),
 
-            // Glow, photographs and the mark.
+            // Glow and the mark.
             'accent-glow' => self::token(self::GROUP_IMAGERY, 'Glow', 'The soft radial glow on the home page opening.', Colour::alpha($b, 22), Colour::alpha($b, 22)),
-            'duotone-shadow' => self::token(self::GROUP_IMAGERY, 'Duotone shadows', 'The dark end of the archive photo duotone.', $e, $e),
-            'duotone-highlight' => self::token(self::GROUP_IMAGERY, 'Duotone highlights', 'The light end of the archive photo duotone.', $i, $i),
             self::MARK_RING => self::token(self::GROUP_IMAGERY, 'Mark ring', 'The hairline ring of the MK mark. Only brass-like tones of the active palette are allowed.', $b, $b),
         ]);
     }
@@ -225,6 +232,14 @@ final class ThemeTokens
     public static function isToken(mixed $key): bool
     {
         return is_string($key) && array_key_exists($key, self::all());
+    }
+
+    /**
+     * A token a theme may still hold from before it was removed (see RETIRED).
+     */
+    public static function isRetired(mixed $key): bool
+    {
+        return is_string($key) && in_array($key, self::RETIRED, true);
     }
 
     /**

@@ -49,7 +49,7 @@ class VideoPlayerTest extends TestCase
     #[Test]
     public function the_file_player_uses_native_controls_without_preloading(): void
     {
-        $video = Video::factory()->provider(VideoProvider::File)->create(['media_url' => null, 'captions_url' => 'https://cdn.example.org/talk.vtt', 'title' => 'Talk']);
+        $video = Video::factory()->published()->provider(VideoProvider::File)->create(['media_url' => null, 'captions_url' => 'https://cdn.example.org/talk.vtt', 'title' => 'Talk']);
         $file = $this->app->make(VideoService::class)->setVideoFile($video, UploadedFile::fake()->create('talk.webm', 20, 'video/webm'));
 
         $html = $this->render($video->fresh());

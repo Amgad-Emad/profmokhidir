@@ -99,9 +99,9 @@ class PhotoTest extends TestCase
     }
 
     #[Test]
-    public function archive_photos_get_the_duotone_treatment(): void
+    public function archive_photos_get_the_archive_frame_class(): void
     {
-        $album = Album::factory()->create();
+        $album = Album::factory()->published()->create();
         $media = $this->app->make(MediaService::class)->attach($album, PlaceholderImage::grey(64, 64), MediaCollections::PHOTOS, [
             MediaProperties::ALT_TEXT => 'Archive',
             MediaProperties::TREATMENT => MediaTreatment::Archive,
@@ -158,7 +158,7 @@ class PhotoTest extends TestCase
      */
     private function portrait(array $properties): Media
     {
-        $profile = Profile::factory()->create();
+        $profile = Profile::factory()->published()->create();
 
         // The sync conversion job records its results on its own instance, so re-read the row.
         return $this->app->make(ProfileService::class)->setPortrait($profile, PlaceholderImage::grey(64, 64), $properties)->refresh();
@@ -167,7 +167,7 @@ class PhotoTest extends TestCase
     #[Test]
     public function a_wall_photo_sets_a_museum_label_and_shows_one_untreated_image(): void
     {
-        $album = Album::factory()->create();
+        $album = Album::factory()->published()->create();
         $media = $this->app->make(AlbumService::class)->addPhoto($album, PlaceholderImage::grey(64, 48), [
             MediaProperties::ALT_TEXT => 'Standing in a field', MediaProperties::CAPTION => 'Gezira research station', MediaProperties::PLACE => 'Wad Madani',
             MediaProperties::YEAR => 1972, MediaProperties::NOTE => 'With the first cohort.', MediaProperties::CREDIT => 'Family archive',

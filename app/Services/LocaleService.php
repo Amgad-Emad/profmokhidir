@@ -108,10 +108,12 @@ class LocaleService
         $name = $route?->getName();
 
         if ($route === null || $name === null || $this->routeLocale($route) === null || ! $this->url()->hasRouteIn($locale, $name)) {
-            return $request->fullUrl();
+            // The same address, built on APP_URL rather than the request's host.
+            $url = $this->url()->to($request->getPathInfo());
+        } else {
+            $url = $this->url()->routeIn($locale, $name, $route->parameters());
         }
 
-        $url = $this->url()->routeIn($locale, $name, $route->parameters());
         $query = $request->getQueryString();
 
         return $query === null ? $url : $url.'?'.$query;

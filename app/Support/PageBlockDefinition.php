@@ -320,30 +320,34 @@ final readonly class PageBlockDefinition
     private const array UNTRANSLATED_KEYS = ['key', 'route', 'url', 'media_id', 'focus_x', 'focus_y', 'year'];
 
     /**
-     * The same block with its built-in copy in the current language (each
-     * default string through the JSON translations; English as it is).
+     * The same block with its built-in copy in a language (each default string
+     * through the JSON translations; English as it is). Without a locale, the
+     * request's language: what visitors see. Admin code that writes or shows
+     * the Arabic version passes Locales::AR, so an English dashboard still
+     * gets the Arabic built-in copy.
      */
-    public function localized(): self
+    public function localized(?string $locale = null): self
     {
-        if (app()->getLocale() === Locales::DEFAULT) {
+        if (($locale ?? app()->getLocale()) === Locales::DEFAULT) {
             return $this;
         }
 
         return new self(
-            $this->key, $this->type, $this->label, $this->section, $this->translate($this->default), $this->max, $this->required,
+            $this->key, $this->type, $this->label, $this->section, $this->translate($this->default, $locale), $this->max, $this->required,
             $this->hint, $this->inline, $this->tokens, $this->fields, $this->fixedItems, $this->sortable, $this->maxItems, $this->itemLabel,
         );
     }
 
     /**
-     * Every word of a value in the current language where a translation of
-     * it exists (the built-in copy has one; text an editor changed in English
-     * has none and stays as written). Destinations, ids and years are left alone.
+     * Every word of a value in a language (the request's when none is given)
+     * where a translation of it exists (the built-in copy has one; text an
+     * editor changed in English has none and stays as written). Destinations,
+     * ids and years are left alone.
      */
-    public function translate(mixed $value): mixed
+    public function translate(mixed $value, ?string $locale = null): mixed
     {
         if (is_string($value)) {
-            return $value === '' ? $value : __($value);
+            return $value === '' ? $value : __($value, [], $locale);
         }
 
         if (! is_array($value)) {
@@ -354,7 +358,7 @@ final readonly class PageBlockDefinition
         $translated = [];
 
         foreach ($value as $key => $item) {
-            $translated[$key] = is_string($key) && in_array($key, $skip, true) ? $item : $this->translate($item);
+            $translated[$key] = is_string($key) && in_array($key, $skip, true) ? $item : $this->translate($item, $locale);
         }
 
         return $translated;

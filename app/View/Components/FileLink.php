@@ -12,7 +12,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * A link to a file. The text shows the file type and size ("PDF · 2.1 MB")
- * and, since it is a file, the link opens in a new tab.
+ * and, since it is a file, the link opens in a new tab, except a document read
+ * on the site (newTab false: its reader page opens like any page).
  */
 class FileLink extends Component
 {
@@ -24,6 +25,7 @@ class FileLink extends Component
         public Media $media,
         public string $href,
         public string $label = 'Download',
+        public bool $newTab = true,
     ) {
         $this->type = self::typeOf($media);
         $this->size = FileSize::format((int) $media->size);

@@ -18,6 +18,16 @@
                 <div class="prose-bio mt-10" data-rise{!! $bodyLang->isEmpty() ? '' : ' '.$bodyLang !!}>{!! $body !!}</div>
             @endif
 
+            @if ($images->isNotEmpty())
+                {{-- The item's own images (a notice, a document), each with its caption; they open in the lightbox. --}}
+                <div class="mt-12 grid gap-10" x-data="lightbox" data-other-images>
+                    @foreach ($images as $image)
+                        <x-photo :media="$image" :lightbox="true" :show-caption="true" sizes="(min-width: 768px) 42rem, calc(100vw - 2rem)" />
+                    @endforeach
+                    <x-lightbox :label="$item->title" />
+                </div>
+            @endif
+
             <nav class="mt-16" aria-label="{{ __('Back') }}" data-rise>
                 <hr class="rule-brass" data-rule>
                 <x-button :href="$section['url']" class="mt-10">{{ $pageCopy->text('other', 'back_label') }}</x-button>

@@ -62,7 +62,6 @@
     <x-analytics.script />
 </head>
 <body class="bg-surface text-ink">
-    <x-duotone-filter />
     <a href="#main" class="skip-link">{{ __('Skip to content') }}</a>
     <x-site.preview-banner />
 

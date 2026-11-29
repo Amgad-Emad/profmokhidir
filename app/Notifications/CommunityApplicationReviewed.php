@@ -20,9 +20,13 @@ class CommunityApplicationReviewed extends Notification implements ShouldQueue
 {
     use Queueable;
 
+    /**
+     * @param  bool  $reinstated  an approval that restores a suspended membership (not a new application)
+     */
     public function __construct(
         public readonly CommunityStatus $status,
         public readonly ?string $note = null,
+        public readonly bool $reinstated = false,
     ) {}
 
     /**
@@ -53,6 +57,10 @@ class CommunityApplicationReviewed extends Notification implements ShouldQueue
 
     public function subject(): string
     {
+        if ($this->reinstated) {
+            return __('Your community membership has been restored');
+        }
+
         return match ($this->status) {
             CommunityStatus::Approved => __('Your community application has been approved'),
             CommunityStatus::Rejected => __('About your community application'),
@@ -68,6 +76,13 @@ class CommunityApplicationReviewed extends Notification implements ShouldQueue
     public function lines(): array
     {
         $site = ['site' => config('app.name')];
+
+        if ($this->reinstated) {
+            return [
+                __('Your membership of the Scientific Community on :site has been restored by an administrator.', $site),
+                __('You can sign in and take part in the members\' chat again.'),
+            ];
+        }
 
         return match ($this->status) {
             CommunityStatus::Approved => [
@@ -96,6 +111,6 @@ class CommunityApplicationReviewed extends Notification implements ShouldQueue
      */
     public function toArray(object $notifiable): array
     {
-        return ['status' => $this->status->value, 'note' => $this->note];
+        return ['status' => $this->status->value, 'note' => $this->note, 'reinstated' => $this->reinstated];
     }
 }

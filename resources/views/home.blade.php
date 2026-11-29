@@ -60,7 +60,8 @@
 
     {{-- 2. A life in chapters: one chapter per decade, a brass hairline down the left, quote interludes between. --}}
     @if ($showChapters)
-    <section class="life bg-surface text-ink" {!! $copy['chapters'] !== '' ? 'aria-labelledby="'.e($anchor).'"' : 'id="'.e($anchor).'"' !!}>
+    {{-- Every photo in the chapters (each milestone's and each chapter's) opens full size in the lightbox, browsable in turn. --}}
+    <section class="life bg-surface text-ink" {!! $copy['chapters'] !== '' ? 'aria-labelledby="'.e($anchor).'"' : 'id="'.e($anchor).'"' !!} x-data="lightbox">
         <div class="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:pt-28">
             @if ($copy['chapters'] !== '')
                 <x-chapter-opening :title="$copy['chapters']" :id="$anchor">{{ $copy['chaptersIntro'] }}</x-chapter-opening>
@@ -88,28 +89,36 @@
                         <div class="life-chapter__body">
                             <ol class="life-chapter__milestones" data-rise-group>
                                 @foreach ($chapter['milestones'] as $milestone)
-                                    <li class="milestone">
-                                        <p class="milestone__year">{{ $milestone['years'] }}</p>
-                                        <p class="milestone__title">@typeset($milestone['title'])</p>
-                                        @if (filled($milestone['label']) || $milestone['detail'])
-                                            <p class="milestone__meta">
-                                                @if (filled($milestone['label']))
-                                                    <span class="smallcaps text-accent-text">{{ $milestone['label'] }}</span>
-                                                @endif
-                                                @if (filled($milestone['label']) && $milestone['detail'])
-                                                    <span aria-hidden="true" class="text-rule">·</span>
-                                                @endif
-                                                @if ($milestone['detail'])
-                                                    <span>{{ $milestone['detail'] }}</span>
-                                                @endif
-                                            </p>
+                                    {{-- A milestone's own photo (its medal, shield or certificate) stands beside its words. --}}
+                                    <li @class(['milestone', 'milestone--with-photo' => $milestone['photo']])>
+                                        @if ($milestone['photo'])
+                                            <div class="milestone__photo">
+                                                <x-photo :media="$milestone['photo']" :captioned="false" :lightbox="true" sizes="(min-width: 768px) 9rem, 6rem" />
+                                            </div>
                                         @endif
+                                        <div class="milestone__text">
+                                            <p class="milestone__year">{{ $milestone['years'] }}</p>
+                                            <p class="milestone__title">@typeset($milestone['title'])</p>
+                                            @if (filled($milestone['label']) || $milestone['detail'])
+                                                <p class="milestone__meta">
+                                                    @if (filled($milestone['label']))
+                                                        <span class="smallcaps text-accent-text">{{ $milestone['label'] }}</span>
+                                                    @endif
+                                                    @if (filled($milestone['label']) && $milestone['detail'])
+                                                        <span aria-hidden="true" class="text-rule">·</span>
+                                                    @endif
+                                                    @if ($milestone['detail'])
+                                                        <span>{{ $milestone['detail'] }}</span>
+                                                    @endif
+                                                </p>
+                                            @endif
+                                        </div>
                                     </li>
                                 @endforeach
                             </ol>
                             @if ($chapter['photo'])
                                 <div class="life-chapter__photo" data-rise>
-                                    <x-photo :media="$chapter['photo']" sizes="(min-width: 1024px) 20rem, (min-width: 768px) 40vw, 100vw" />
+                                    <x-photo :media="$chapter['photo']" :lightbox="true" sizes="(min-width: 1024px) 20rem, (min-width: 768px) 40vw, 100vw" />
                                 </div>
                             @endif
                         </div>
@@ -135,6 +144,7 @@
         @endforeach
 
         <div class="pb-20 lg:pb-28" aria-hidden="true"></div>
+        <x-lightbox :label="$copy['chapters'] !== '' ? $copy['chapters'] : null" />
     </section>
     @endif
 

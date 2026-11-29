@@ -38,7 +38,10 @@
                                     @endif
                                 </a>
                                 <div class="flex flex-col gap-2">
-                                    <x-video-label :video="$other" />
+                                    {{-- The event line of the recording above is not repeated on its other parts. --}}
+                                    @unless (in_array($other->getKey(), $repeatedLabels, true))
+                                        <x-video-label :video="$other" />
+                                    @endunless
                                     <h3 class="font-display text-2xl font-light leading-snug text-ink" @contentLang($other)>
                                         <a href="{{ $url }}" class="text-ink">{{ $other->title }}</a>
                                     </h3>

@@ -7,16 +7,20 @@ namespace App\Services;
 use App\Constants\Archive;
 use App\Constants\AuditAction;
 use App\Constants\ContentTypes;
+use App\Constants\Disks;
 use App\Constants\Locales;
 use App\Constants\MediaCollections;
 use App\Constants\MediaConversions;
 use App\Constants\MediaProperties;
 use App\Constants\MediaTreatment;
+use App\Constants\Pages;
 use App\Constants\Uploads;
 use App\Models\Media as LocalizedMedia;
+use App\Models\Page;
 use App\Models\PageBlock;
 use App\Models\User;
 use App\Repositories\Contracts\MediaRepositoryInterface;
+use App\Repositories\Contracts\PageRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
@@ -34,16 +38,23 @@ class MediaService
     public function __construct(
         private readonly MediaRepositoryInterface $media,
         private readonly AuditLogService $audit,
+        private readonly PageRepositoryInterface $pages,
+        private readonly MediaVisibilityService $visibility,
     ) {}
 
     /**
+     * A file added to a record that is not on the site (a draft, or in the trash) goes straight
+     * to the withheld disk (MediaVisibilityService), unless a disk is given. A withheld file's
+     * conversions go there too, whatever MEDIA_CONVERSIONS_DISK says.
+     *
      * @param  array<string, mixed>  $properties  keyed by MediaProperties
      */
     public function attach(HasMedia $model, string|UploadedFile $file, string $collection, array $properties = [], ?string $disk = null, bool $preserveOriginal = false, ?User $actor = null): Media
     {
         $properties = $this->normaliseProperties($properties) + $this->dimensions($file);
+        $disk ??= $model instanceof Model ? $this->visibility->diskFor($model, $collection) : null;
 
-        $media = $this->media->attach($model, $file, $collection, $properties, $disk, $preserveOriginal);
+        $media = $this->media->attach($model, $file, $collection, $properties, $disk, $preserveOriginal, $disk === Disks::WITHHELD ? Disks::WITHHELD : null);
 
         if ($actor !== null) {
             $this->audit->record($actor, AuditAction::MEDIA_UPLOADED, $model instanceof Model ? $model : null, $this->auditMeta($media));
@@ -63,6 +74,9 @@ class MediaService
             $this->audit->record($actor, AuditAction::MEDIA_UPDATED, $media->model, $this->auditMeta($media));
         }
 
+        // The alt text, caption and place show on cached public pages, in both languages.
+        $this->flushOwnerCache($media);
+
         return $media;
     }
 
@@ -80,6 +94,8 @@ class MediaService
         if ($actor !== null) {
             $this->audit->record($actor, AuditAction::MEDIA_UPDATED, $media->model, $this->auditMeta($media) + [Archive::DECADE => $decade, Archive::FEATURED => $featured]);
         }
+
+        $this->flushOwnerCache($media);
 
         return $media;
     }
@@ -140,8 +156,59 @@ class MediaService
     public function remove(Media $media, ?User $actor = null): bool
     {
         $this->audit->record($actor, AuditAction::MEDIA_DELETED, null, $this->auditMeta($media));
+        // Read the owner while the file still names it: its cached pages must stop showing the file.
+        $media->loadMissing('model');
+        $pages = $this->pagesNaming($media);
+        $deleted = $this->media->delete($media);
+        $this->flushOwnerCache($media);
 
-        return $this->media->delete($media);
+        foreach ($pages as $page) {
+            app(PageContentService::class)->flush($page->key);
+        }
+
+        return $deleted;
+    }
+
+    /**
+     * The record whose screen and permissions govern a file: its owner, or for
+     * an image uploaded in Admin › Pages the page its block belongs to.
+     */
+    public function ownerFor(Media $media): ?Model
+    {
+        $owner = $media->model;
+
+        return $owner instanceof PageBlock ? $owner->page : $owner;
+    }
+
+    /**
+     * The editable pages that show a file they do not own (an album photo
+     * chosen for a home page chapter or card), by their admin titles, so a
+     * deletion can say what else it takes the photo from.
+     *
+     * @return list<string>
+     */
+    public function shownOnPages(Media $media): array
+    {
+        return array_values(array_map(fn (Page $page): string => __(Pages::get($page->key)['title']), $this->pagesNaming($media)));
+    }
+
+    /**
+     * @return array<string, Page> keyed by page key
+     */
+    private function pagesNaming(Media $media): array
+    {
+        $pages = [];
+
+        foreach ($this->pages->blocksNamingMedia((int) $media->getKey()) as $block) {
+            $page = $block->page;
+
+            // The block that owns the file is the file's own page, named as its owner already.
+            if ($page !== null && Pages::isValid($page->key) && ! ($media->model instanceof PageBlock && $media->model->is($block))) {
+                $pages[$page->key] = $page;
+            }
+        }
+
+        return $pages;
     }
 
     public function clear(HasMedia $model, string $collection): void
@@ -163,12 +230,24 @@ class MediaService
     }
 
     /**
+     * What makes two media items the same picture, whichever record holds it: an archive file's
+     * fingerprint (an album photo and its award copy share it), else the file's name and size.
+     */
+    public static function pictureKey(Media $media): string
+    {
+        $fingerprint = $media->getCustomProperty(MediaProperties::ARCHIVE_FILE_HASH);
+
+        return is_string($fingerprint) && $fingerprint !== '' ? 'archive:'.$fingerprint : 'file:'.$media->file_name.'|'.$media->size;
+    }
+
+    /**
      * A small image of a collection's first file for an admin table (the 480px
      * WebP once generated, else the original), or null when it holds no image.
+     * Give the file itself where the record has a chosen one (an album's cover).
      */
-    public function thumbnailUrl(HasMedia $model, string $collection): ?string
+    public function thumbnailUrl(HasMedia $model, string $collection, ?Media $media = null): ?string
     {
-        $media = $this->first($model, $collection);
+        $media ??= $this->first($model, $collection);
 
         if ($media === null || ! str_starts_with((string) $media->mime_type, 'image/')) {
             return null;
@@ -182,7 +261,16 @@ class MediaService
      */
     public function copyAll(HasMedia $from, HasMedia $to): int
     {
-        return $this->media->copyAll($from, $to);
+        // Each copy goes straight to the disk the duplicate's own status calls for (a draft's
+        // files to the withheld disk), so they and their conversions are never public.
+        $copied = $this->media->copyAll($from, $to, $to instanceof Model ? $this->visibility->disksFor($to) : []);
+
+        // A safety net: anything still on the wrong disk is moved.
+        if ($to instanceof Model) {
+            $this->visibility->sync($to);
+        }
+
+        return $copied;
     }
 
     public function find(int $id): ?Media
@@ -206,6 +294,60 @@ class MediaService
     public function moveToDisk(Media $media, HasMedia $model, string $collection, string $disk): Media
     {
         return $this->media->moveToDisk($media, $model, $collection, $disk);
+    }
+
+    /**
+     * Move a file (with its conversions and responsive images) to another disk in place: the
+     * media id stays, so the page blocks and home chapters that name it keep showing it.
+     */
+    public function relocate(Media $media, string $disk): Media
+    {
+        return $this->media->relocate($media, $disk);
+    }
+
+    /**
+     * One of a media item's own files (the original, or conversions/… or responsive-images/…)
+     * as its disk and absolute path, or null for any other path.
+     *
+     * @return array{disk: string, path: string}|null
+     */
+    public function resolveFile(Media $media, string $path): ?array
+    {
+        return $this->media->resolveFile($media, $path);
+    }
+
+    /**
+     * The file's bytes as a response shown in the page, never offered as a download and never
+     * cached (the document reader's stream). The given headers replace the media library's own.
+     *
+     * @param  array<string, string>  $headers
+     */
+    public function inlineResponse(Media $media, array $headers): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        $response = new \Symfony\Component\HttpFoundation\StreamedResponse(function () use ($media): void {
+            $stream = $this->media->readStream($media);
+            fpassthru($stream);
+
+            if (is_resource($stream)) {
+                fclose($stream);
+            }
+        }, 200, ['Content-Length' => (string) $media->size]);
+
+        foreach ($headers as $name => $value) {
+            $response->headers->set($name, $value);
+        }
+
+        return $response;
+    }
+
+    /**
+     * The files of a collection still kept on another disk than the given one.
+     *
+     * @return \Illuminate\Support\Collection<int, Media>
+     */
+    public function filesNotOnDisk(string $collection, string $disk): \Illuminate\Support\Collection
+    {
+        return $this->media->filesNotOnDisk($collection, $disk);
     }
 
     /**
@@ -330,6 +472,13 @@ class MediaService
         $trashed = $owner !== null && method_exists($owner, 'trashed') && $owner->trashed();
 
         $url = null;
+
+        // An image uploaded in Admin › Pages belongs to that page.
+        if ($owner instanceof PageBlock && $owner->page !== null && Pages::isValid($owner->page->key)) {
+            $typeLabel = __('Page');
+            $label = __(Pages::get($owner->page->key)['title']);
+            $url = route(Pages::EDIT_ROUTE, [Pages::ROUTE_PARAMETER => $owner->page->key]);
+        }
 
         if ($type !== null && $owner !== null && ! $trashed) {
             $url = $type === ContentTypes::PROFILE

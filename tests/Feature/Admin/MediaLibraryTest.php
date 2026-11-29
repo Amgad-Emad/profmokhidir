@@ -146,6 +146,24 @@ class MediaLibraryTest extends TestCase
     }
 
     #[Test]
+    public function the_toolbar_has_no_treatment_filter_and_an_old_treatment_link_is_ignored(): void
+    {
+        $album = Album::factory()->create(['title' => 'Field days']);
+        $this->app->make(AlbumService::class)->addPhoto($album, PlaceholderImage::grey(40, 30), [MediaProperties::CAPTION => 'Harvest time']);
+        $this->app->make(ProfileService::class)->setPortrait(Profile::factory()->create(['name' => 'Prof']), PlaceholderImage::grey(40, 50));
+
+        Livewire::withQueryParams(['filters' => ['treatment' => 'portrait']])
+            ->actingAs($this->editor)
+            ->test(Library::class)
+            ->assertSet('filters', [])
+            ->assertDontSee('Treatment')
+            ->assertDontSee('warm monochrome')
+            ->assertDontSee('duotone')
+            ->assertSee('Harvest time')
+            ->assertSee('Profile · Prof');
+    }
+
+    #[Test]
     public function members_cannot_open_the_library(): void
     {
         Livewire::actingAs(User::factory()->member()->create())->test(Library::class)->assertForbidden();

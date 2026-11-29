@@ -31,12 +31,30 @@ final class RateLimits
 
     public const int ANALYTICS_COLLECT_PER_MINUTE = 60;
 
+    /** The on-site document reader's byte streams: a page or two of reading per visitor. */
+    public const string DOCUMENT_VIEW = 'document-view';
+
+    public const int DOCUMENT_VIEW_PER_MINUTE = 30;
+
+    /**
+     * The account page's two forms (Fortify's profile-information and password routes),
+     * which check the current password: a few tries per account and address per minute,
+     * shared by both forms, so a borrowed session cannot guess the password there.
+     * Registered in FortifyServiceProvider.
+     */
+    public const string ACCOUNT_UPDATE = 'account-update';
+
+    public const int ACCOUNT_UPDATE_PER_MINUTE = 5;
+
+    /** The Fortify route names ACCOUNT_UPDATE is added to. */
+    public const array ACCOUNT_UPDATE_ROUTES = ['user-profile-information.update', 'user-password.update', 'password.confirm.store'];
+
     /**
      * @return list<string>
      */
     public static function all(): array
     {
-        return [self::COMMUNITY_SIGNUP, self::CHAT_SEND, self::CHAT_UPLOAD, self::ANALYTICS_COLLECT];
+        return [self::COMMUNITY_SIGNUP, self::CHAT_SEND, self::CHAT_UPLOAD, self::ANALYTICS_COLLECT, self::DOCUMENT_VIEW, self::ACCOUNT_UPDATE];
     }
 
     public static function chatSendKey(int $userId): string

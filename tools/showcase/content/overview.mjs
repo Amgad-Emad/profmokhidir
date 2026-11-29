@@ -34,7 +34,7 @@ const FEATURES = [
     ['Media archive', [
         ['Photo albums', 'Albums with a cover, captioned photos with alt text, place, year and credit; a view by decade.', PLACEHOLDER],
         ['Photo viewer', 'Full-screen viewer with captions, keyboard and swipe navigation.', DONE],
-        ['Photo treatment', 'Portraits in warm monochrome and archive photos in the evergreen-to-ivory duotone, applied by the site.', DONE],
+        ['Original colours', 'Every photo shows in its original colours, with no filter applied by the site.', DONE],
         ['Videos', 'YouTube, Vimeo, an uploaded file or a plain link, with thumbnail, captions, event, place and date.', PLACEHOLDER],
         ['Media library', 'Every uploaded file in one place, where it is used, and a filter for images missing alt text.', DONE],
         ['Responsive images', 'Each photo is prepared in three sizes and loaded only when needed.', DONE],

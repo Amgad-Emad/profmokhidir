@@ -6,7 +6,6 @@ use App\Constants\Appearance;
 use App\Models\ColourTheme;
 use App\Models\User;
 use App\Services\ColourThemeService;
-use App\Support\Colour;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\URL;
@@ -16,8 +15,8 @@ use Tests\TestCase;
 /**
  * How the active colour theme reaches every page: one cached <style> block in
  * <head> on the public site, the sign-in screens, the dashboard and the chat;
- * nothing at all while the brand applies; the browser chrome colour, the
- * archive duotone and the emails follow it; a draft is previewed on the live
+ * nothing at all while the brand applies; the browser chrome colour and the
+ * emails follow it; a draft is previewed on the live
  * site only by the admin who opened the signed link.
  */
 class ColourThemeRenderingTest extends TestCase
@@ -66,16 +65,14 @@ class ColourThemeRenderingTest extends TestCase
     }
 
     #[Test]
-    public function the_browser_chrome_colour_and_the_duotone_follow_the_theme(): void
+    public function the_browser_chrome_colour_follows_the_theme_and_no_duotone_filter_is_drawn(): void
     {
         $this->publish(ColourTheme::factory()->create());
 
         $html = $this->get('/')->assertOk()->getContent();
 
         $this->assertStringContainsString('data-light="#14213D"', $html, 'the masthead colour of the light mode');
-        $navy = Colour::parse('#14213d');
-        $this->assertStringContainsString(sprintf('tableValues="%.4f %.4f"', $navy[0], Colour::parse('#f4efe3')[0]), $html);
-        $this->assertStringContainsString('id="duotone-archive-dark"', $html);
+        $this->assertStringNotContainsString('duotone', $html, 'Photos keep their original colours: no duotone filter or tokens');
     }
 
     #[Test]

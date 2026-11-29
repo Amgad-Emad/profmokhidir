@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Constants\ListToolbar;
 use App\Constants\AdminNavigation;
 use App\Constants\AdminUx;
 use App\Constants\ContentTypes;
@@ -160,7 +161,7 @@ class DashboardService
         if ($missingAlt > 0) {
             $cards[] = $this->card('missing-alt', __('Images without alt text'), $missingAlt,
                 __('Alt text describes a photo for people who cannot see it. Each image needs a sentence before its page can be published.'),
-                __('Add alt text'), route(AdminNavigation::routeFor(AdminNavigation::MEDIA_LIBRARY), [MediaRepositoryInterface::FILTER_MISSING_ALT => 1]));
+                __('Add alt text'), route(AdminNavigation::routeFor(AdminNavigation::MEDIA_LIBRARY), ['filters' => [MediaRepositoryInterface::FILTER_MISSING_ALT => ListToolbar::FLAG_ON]]));
         }
 
         $drafts = $this->staleDrafts($now);

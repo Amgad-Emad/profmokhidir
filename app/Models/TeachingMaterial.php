@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Constants\Disks;
+use App\Constants\DocumentDelivery;
 use App\Constants\MediaCollections;
 use App\Constants\TeachingAccess;
 use App\Constants\TeachingMaterialType;
@@ -20,12 +21,13 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
- * The optional `file` collection. Members-only materials keep their file on the
- * private disk; the disk is chosen by the service from `access` when attaching.
+ * The optional `file` collection, kept on the private disk for every material:
+ * visitors reach it only through the routes that check it (the on-site reader,
+ * or the download when `delivery` allows it; members-only files for members).
  */
 #[Fillable([
     'title', 'course', 'course_description', 'topic', 'type', 'description', 'version', 'material_date', 'external_url', 'access',
-    'status', 'published_at', 'sort_order',
+    'delivery', 'status', 'published_at', 'sort_order',
 ])]
 class TeachingMaterial extends Model implements HasMedia
 {
@@ -56,14 +58,14 @@ class TeachingMaterial extends Model implements HasMedia
         return [
             'type' => TeachingMaterialType::class,
             'access' => TeachingAccess::class,
+            'delivery' => DocumentDelivery::class,
             'material_date' => 'date',
         ];
     }
 
     public function registerMediaCollections(): void
     {
-        // Default disk is public; the service passes Disks::PRIVATE for members-only files.
-        $this->addMediaCollection(MediaCollections::FILE)->useDisk(Disks::PUBLIC)->singleFile();
+        $this->addMediaCollection(MediaCollections::FILE)->useDisk(Disks::PRIVATE)->singleFile();
     }
 
     public function registerMediaConversions(?Media $media = null): void
@@ -88,6 +90,12 @@ class TeachingMaterial extends Model implements HasMedia
     public function isMembersOnly(): bool
     {
         return $this->access === TeachingAccess::Members;
+    }
+
+    /** Visitors read the file on the site and are never offered it to download. */
+    public function isViewOnly(): bool
+    {
+        return ($this->delivery ?? DocumentDelivery::Download) === DocumentDelivery::ViewOnly;
     }
 
     public function fileDisk(): string

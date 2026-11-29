@@ -72,8 +72,9 @@ class TributeModerationTest extends TestCase
             ->assertDontSee('data-confirm-dialog', false)
             ->call('decline', $tribute->getKey())
             ->assertSee('Tribute from Amna declined.')
+            // Undo carries the tribute as it was (status, approver, dates, featured), not only its status.
             ->assertDispatched(AdminUx::EVENT_TOAST, fn (string $name, array $params): bool => $params['undo']['method'] === 'restoreStatuses'
-                && $params['undo']['args'] === [[$tribute->getKey() => TributeStatus::Approved->value]]);
+                && ($params['undo']['args'][0][$tribute->getKey()]['status'] ?? null) === TributeStatus::Approved->value);
 
         $this->assertSame(TributeStatus::Rejected, $tribute->fresh()->status);
 
@@ -105,7 +106,7 @@ class TributeModerationTest extends TestCase
             ->set('selected', [$tributes[2]->getKey()])
             ->call('rejectSelected')
             ->assertSee('1 tribute declined.')
-            ->assertDispatched(AdminUx::EVENT_TOAST, fn (string $name, array $params): bool => $params['undo']['args'] === [[$tributes[2]->getKey() => TributeStatus::Pending->value]]);
+            ->assertDispatched(AdminUx::EVENT_TOAST, fn (string $name, array $params): bool => ($params['undo']['args'][0][$tributes[2]->getKey()]['status'] ?? null) === TributeStatus::Pending->value);
 
         $this->assertSame(2, Tribute::query()->withStatus(TributeStatus::Approved)->count());
         $this->assertSame(1, Tribute::query()->withStatus(TributeStatus::Rejected)->count());

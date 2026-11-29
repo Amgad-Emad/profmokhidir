@@ -29,11 +29,6 @@ class SettingFactory extends Factory
         return $this->state(fn (array $attributes) => ['key' => $key, 'value' => $value]);
     }
 
-    public function contactEmail(string $value = 'contact@example.com'): static
-    {
-        return $this->key(SettingKeys::CONTACT_EMAIL, $value);
-    }
-
     public function notificationEmail(string $value = 'notices@example.com'): static
     {
         return $this->key(SettingKeys::NOTIFICATION_EMAIL, $value);

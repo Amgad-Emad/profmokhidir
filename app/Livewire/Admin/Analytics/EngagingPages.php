@@ -8,6 +8,7 @@ use App\Constants\AdminNavigation;
 use App\Constants\Analytics;
 use App\Constants\DataTable;
 use App\Constants\ListToolbar;
+use App\Livewire\Admin\Concerns\AuthorizesScreen;
 use App\Livewire\Admin\Concerns\WithDataTable;
 use App\Livewire\Admin\Concerns\WithListToolbar;
 use App\Models\AnalyticsDailyTotal;
@@ -37,7 +38,7 @@ use Livewire\WithPagination;
  */
 class EngagingPages extends Component
 {
-    use AuthorizesRequests, WithListToolbar, WithPagination;
+    use AuthorizesRequests, AuthorizesScreen, WithListToolbar, WithPagination;
     use WithDataTable {
         WithDataTable::sortBy as sortByColumn;
     }
@@ -63,7 +64,7 @@ class EngagingPages extends Component
      */
     public function mount(string $from, string $to, array $exportQuery = [], ?string $section = null): void
     {
-        $this->authorize('viewAny', AnalyticsDailyTotal::class);
+        $this->authorizeScreen();
 
         $this->from = $from;
         $this->to = $to;
@@ -73,6 +74,14 @@ class EngagingPages extends Component
         if ($section !== null && $this->filters === []) {
             $this->filters = [AnalyticsPagesListService::FILTER_SECTION => $section];
         }
+    }
+
+    /**
+     * Who may see this screen: checked when it opens and again on every update (AuthorizesScreen).
+     */
+    protected function authorizeScreen(): void
+    {
+        $this->authorize('viewAny', AnalyticsDailyTotal::class);
     }
 
     protected function listScreen(): string

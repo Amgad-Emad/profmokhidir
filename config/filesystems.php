@@ -33,7 +33,9 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Never served by an address of its own: the private media under it (documents, members-only
+            // and chat files) is reached only through the routes that check who is asking.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
@@ -42,6 +44,17 @@ return [
         'private' => [
             'driver' => 'local',
             'root' => storage_path('app/private/media'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => false,
+            'report' => false,
+        ],
+
+        // The pictures and video files of drafts and trashed records (App\Constants\WithheldMedia):
+        // never linked from public/storage, served only through short-lived signed links.
+        'withheld' => [
+            'driver' => 'local',
+            'root' => storage_path('app/withheld'),
             'visibility' => 'private',
             'serve' => false,
             'throw' => false,

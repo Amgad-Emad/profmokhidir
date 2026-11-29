@@ -45,7 +45,10 @@ class EloquentPublicationRepository extends BaseContentRepository implements Pub
 
     public function slugExists(string $slug, ?int $ignoreId = null): bool
     {
+        // Records in the trash keep their address (the slug is unique in the database across them
+        // too), so a restored record still answers at it and a new one takes the next free slug.
         return $this->query()
+            ->withTrashed()
             ->where('slug', $slug)
             ->when($ignoreId !== null, fn ($query) => $query->whereKeyNot($ignoreId))
             ->exists();

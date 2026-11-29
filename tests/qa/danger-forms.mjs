@@ -152,7 +152,6 @@ const ADMIN_FORMS = [
     '/admin/content/cv/create',
     '/admin/content/teaching/create',
     '/admin/content/other/create',
-    '/admin/content/home-quotes/create',
     '/admin/media/videos/create',
     '/admin/media/albums/create',
     '/admin/media/library',

@@ -8,6 +8,7 @@ use App\Constants\AdminNavigation;
 use App\Constants\ContentStatus;
 use App\Constants\ListToolbar;
 use App\Constants\StatusTone;
+use App\Livewire\Admin\Concerns\AuthorizesScreen;
 use App\Livewire\Admin\Concerns\WithDataTable;
 use App\Livewire\Admin\Concerns\WithListToolbar;
 use App\Models\Page;
@@ -35,7 +36,7 @@ use Livewire\WithPagination;
  */
 class Index extends Component
 {
-    use AuthorizesRequests, WithDataTable, WithListToolbar, WithPagination;
+    use AuthorizesRequests, AuthorizesScreen, WithDataTable, WithListToolbar, WithPagination;
 
     public const string VIEW_CHANGES = 'changes';
 
@@ -44,6 +45,14 @@ class Index extends Component
     public const string VIEW_DRAFTS = 'drafts';
 
     public function mount(): void
+    {
+        $this->authorizeScreen();
+    }
+
+    /**
+     * Who may see this screen: checked when it opens and again on every update (AuthorizesScreen).
+     */
+    protected function authorizeScreen(): void
     {
         $this->authorize('viewAny', Page::class);
     }

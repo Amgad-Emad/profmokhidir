@@ -2,7 +2,9 @@
 
 namespace Tests\Unit\Support;
 
+use App\Constants\Locales;
 use App\Constants\PageBlocks;
+use App\Constants\PageDefinitions\HomeBlocks;
 use App\Constants\Pages;
 use App\Support\PageBlockDefinition;
 use App\Support\PageBlockValue;
@@ -11,6 +13,17 @@ use Tests\TestCase;
 
 class PageBlockValueTest extends TestCase
 {
+    #[Test]
+    public function every_image_a_list_names_is_found_a_chapter_photo_and_each_milestones(): void
+    {
+        $value = ['en' => [
+            ['years' => '1980–1989', 'media_id' => 4, 'm1_media_id' => 7, 'm2_media_id' => null, 'm3_media_id' => '9', 'm1_title' => 'Medal'],
+            ['media_id' => null, 'year' => 1986],
+        ]];
+
+        $this->assertSame([4, 7, 9], PageBlockValue::mediaIds($value));
+    }
+
     #[Test]
     public function missing_and_emptied_required_text_takes_the_default_and_optional_text_may_be_empty(): void
     {
@@ -88,5 +101,62 @@ class PageBlockValueTest extends TestCase
 
         $this->assertTrue(PageBlockValue::isDefault($block, ''));
         $this->assertFalse(PageBlockValue::isDefault($block, 'Other'));
+    }
+
+    #[Test]
+    public function the_arabic_tab_reads_back_the_arabic_of_every_list_item(): void
+    {
+        $chapters = PageBlocks::get(Pages::HOME, HomeBlocks::CHAPTER_ITEMS);
+        $english = [['years' => '1960', 'm1_title' => 'First'], ['years' => '1970', 'm1_title' => 'Second'], ['years' => '1980', 'm1_title' => 'Third']];
+        $stored = [['years' => '1960', 'm1_title' => 'الأول'], ['years' => '1970', 'm1_title' => 'الثاني'], ['years' => '1980', 'm1_title' => 'Third']];
+
+        $arabic = PageBlockValue::arabicForm($chapters, $stored, $english);
+
+        // The third holds only the English words (not translated yet), so it shows empty.
+        $this->assertSame(['الأول', 'الثاني', ''], array_column($arabic, 'm1_title'));
+    }
+
+    #[Test]
+    public function paired_lists_drop_only_items_that_are_blank_in_both_languages(): void
+    {
+        $chapters = PageBlocks::get(Pages::HOME, HomeBlocks::CHAPTER_ITEMS);
+        $blank = $chapters->blankItem();
+        $english = [['years' => '1960', 'm1_title' => 'First'], $blank, $blank, ['years' => '1970', 'm1_title' => 'Second']];
+        $arabic = [['m1_title' => ''], ['m1_title' => 'عربي فقط'], ['m1_title' => '  '], ['m1_title' => 'الثاني']];
+
+        $pairs = PageBlockValue::pairedLists($chapters, $english, $arabic);
+
+        $this->assertSame([2], $pairs['dropped']);
+        $this->assertSame(['First', '', 'Second'], array_column($pairs['english'], 'm1_title'));
+        $this->assertSame(['', 'عربي فقط', 'الثاني'], array_column($pairs['arabic'], 'm1_title'));
+
+        // Stored, the Arabic-only item keeps its place in English (for the editor) and holds its Arabic.
+        $value = PageBlockValue::normalise($chapters, $pairs['english'], keepBlank: true);
+        $this->assertCount(3, $value);
+        $this->assertSame(['First', 'عربي فقط', 'الثاني'], array_column(PageBlockValue::fromArabicForm($chapters, $pairs['arabic'], $value), 'm1_title'));
+        // Visitors' English pages leave the item with no English out.
+        $this->assertCount(2, PageBlockValue::normalise($chapters, $value));
+
+        // Lists whose items are set by the design are matched by key and pass through untouched.
+        $fixed = PageBlocks::get(Pages::NAVIGATION, 'chapters');
+        $this->assertSame([], PageBlockValue::pairedLists($fixed, (array) $fixed->default, [])['dropped']);
+    }
+
+    #[Test]
+    public function the_arabic_version_is_built_in_arabic_whatever_the_request_language(): void
+    {
+        app()->setLocale(Locales::EN);
+        $conduct = PageBlocks::get(Pages::COMMUNITY, 'conduct');
+        $english = PageBlockValue::normalise($conduct, null);
+        $form = PageBlockValue::arabicForm($conduct, null, $english);
+        $form[0]['text'] = 'قاعدة مترجمة';
+
+        $stored = PageBlockValue::fromArabicForm($conduct, $form, $english);
+
+        $this->assertSame('قاعدة مترجمة', $stored[0]['text']);
+        $this->assertSame(__($english[1]['text'], [], Locales::AR), $stored[1]['text']);
+        $this->assertNotSame($english[1]['text'], $stored[1]['text']);
+        $this->assertSame(__('Awards', [], Locales::AR), PageBlocks::get(Pages::AWARDS, 'title')->localized(Locales::AR)->default);
+        $this->assertSame('Awards', PageBlocks::get(Pages::AWARDS, 'title')->localized()->default);
     }
 }

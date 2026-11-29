@@ -3,13 +3,14 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "node scripts/copy-katex.mjs && vite build",
+        "build": "node scripts/copy-katex.mjs && node scripts/copy-pdfjs.mjs && vite build",
         "dev": "vite",
         "a11y": "node tests/a11y/axe.mjs",
         "perf": "node tests/perf/lighthouse.mjs",
         "qa:smoke": "node tests/qa/smoke.mjs",
         "qa:admin": "node tests/qa/admin-walkthrough.mjs",
         "katex": "node scripts/copy-katex.mjs",
+        "pdfjs": "node scripts/copy-pdfjs.mjs",
         "world-map": "node scripts/build-world-map.mjs",
         "qa:chat": "node tests/qa/chat-fixes.mjs",
         "qa:chat-width": "node tests/qa/chat-width.mjs",
@@ -25,7 +26,8 @@
         "perf:arabic": "PERF_PAGES=/ar PERF_OUT=storage/app/lighthouse-arabic node tests/perf/lighthouse.mjs",
         "qa:appearance": "node tests/qa/appearance.mjs",
         "qa:admin-filters": "node tests/qa/admin-filters.mjs",
-        "qa:admin-tables": "node tests/qa/admin-tables.mjs"
+        "qa:admin-tables": "node tests/qa/admin-tables.mjs",
+        "qa:reveal": "node tests/qa/reveal.mjs"
     },
     "devDependencies": {
         "@axe-core/playwright": "^4.11.1",
@@ -37,7 +39,6 @@
         "alpinejs": "^3.17.4",
         "chart.js": "^4.6.1",
         "concurrently": "^10.0.3",
-        "fontaine": "^0.8.2",
         "katex": "^0.16.22",
         "laravel-vite-plugin": "^3.1",
         "lighthouse": "^13.0.1",
@@ -47,5 +48,8 @@
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.1"
+    },
+    "dependencies": {
+        "pdfjs-dist": "6.5.438"
     }
 }

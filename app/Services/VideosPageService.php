@@ -48,19 +48,22 @@ class VideosPageService
      *     chapter: int,
      *     featured: Video|null,
      *     player: Player|null,
-     *     videos: Collection<int, Video>
+     *     videos: Collection<int, Video>,
+     *     repeatedLabels: list<int>
      * }
      */
     public function index(): array
     {
         $featured = $this->videos->featured();
+        $videos = $this->videos->published()->reject(fn (Video $video): bool => $video->is($featured))->values();
 
         return [
             'section' => $this->navigation->section(Sections::VIDEOS, Sections::VIDEOS),
             'chapter' => $this->navigation->chapter(Sections::VIDEOS),
             'featured' => $featured,
             'player' => $featured === null ? null : $this->player($featured),
-            'videos' => $this->videos->published()->reject(fn (Video $video): bool => $video->is($featured))->values(),
+            'videos' => $videos,
+            'repeatedLabels' => $this->repeatedLabels(array_filter([$featured, ...$videos->all()])),
         ];
     }
 
@@ -76,7 +79,8 @@ class VideosPageService
      *     video: Video,
      *     player: Player,
      *     description: string|null,
-     *     related: Collection<int, Video>
+     *     related: Collection<int, Video>,
+     *     repeatedLabels: list<int>
      * }
      */
     public function show(Video $video): array
@@ -87,8 +91,41 @@ class VideosPageService
             'video' => $video,
             'player' => $this->player($video),
             'description' => filled($video->description) ? Str::limit(trim((string) $video->description), self::DESCRIPTION_LIMIT) : null,
-            'related' => $this->videos->fromSameEvent($video),
+            'related' => $related = $this->videos->fromSameEvent($video),
+            'repeatedLabels' => $this->repeatedLabels([$video, ...$related->all()]),
         ];
+    }
+
+    /**
+     * The recordings whose label line (event, place and date) repeats one shown higher on the
+     * page, in page order: each line is shown once (two parts of one ceremony share it).
+     *
+     * @param  iterable<Video>  $inPageOrder
+     * @return list<int> their ids
+     */
+    public function repeatedLabels(iterable $inPageOrder): array
+    {
+        $shown = [];
+        $repeated = [];
+
+        foreach ($inPageOrder as $video) {
+            $date = $video->date instanceof \DateTimeInterface ? $video->date->format('Y-m-d') : null;
+            $parts = $this->labelParts($video);
+
+            if ($parts === [] && $date === null) {
+                continue;
+            }
+
+            $key = json_encode([$parts, $date]);
+
+            if (isset($shown[$key])) {
+                $repeated[] = (int) $video->getKey();
+            }
+
+            $shown[$key] = true;
+        }
+
+        return $repeated;
     }
 
     /**

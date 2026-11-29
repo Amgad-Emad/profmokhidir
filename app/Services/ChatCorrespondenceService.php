@@ -6,10 +6,8 @@ namespace App\Services;
 
 use App\Constants\AdminNavigation;
 use App\Constants\AuditAction;
-use App\Constants\ChatChange;
 use App\Constants\ChatSettings;
 use App\Constants\Permissions;
-use App\Events\ChatMessageChanged;
 use App\Exceptions\ChatMessageRemovedException;
 use App\Models\ChatChannel;
 use App\Models\ChatMessage;
@@ -76,8 +74,6 @@ class ChatCorrespondenceService
         $this->audit->record($moderator, $pinned ? AuditAction::CHAT_MESSAGE_PINNED : AuditAction::CHAT_MESSAGE_UNPINNED, $current, [
             'channel_id' => (int) $current->channel_id,
         ]);
-
-        ChatMessageChanged::dispatch((int) $current->channel_id, (int) $current->getKey(), $pinned ? ChatChange::Pinned : ChatChange::Unpinned);
 
         return $current;
     }

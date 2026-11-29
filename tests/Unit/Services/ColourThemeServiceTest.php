@@ -255,6 +255,67 @@ class ColourThemeServiceTest extends TestCase
     }
 
     #[Test]
+    public function the_retired_duotone_tokens_are_no_longer_theme_tokens(): void
+    {
+        $this->assertSame(['duotone-shadow', 'duotone-highlight'], ThemeTokens::RETIRED);
+        $this->assertSame([], array_values(array_intersect(ThemeTokens::RETIRED, ThemeTokens::keys())));
+        $this->assertTrue(ThemeTokens::isRetired('duotone-shadow'));
+        $this->assertFalse(ThemeTokens::isRetired('surface'));
+        $this->assertFalse(ThemeTokens::isRetired(42));
+    }
+
+    #[Test]
+    public function a_stored_theme_still_holding_the_retired_duotone_tokens_stays_live_and_resolves_without_them(): void
+    {
+        $clean = ColourTheme::factory()->create();
+        $retired = ['duotone-shadow' => '#14213d', 'duotone-highlight' => '#f4efe3'];
+        $old = ColourTheme::factory()->active()->create([
+            'light' => [...$clean->light, ...$retired],
+            'dark' => [...$clean->dark, ...$retired],
+            'draft_light' => [...$clean->light, ...$retired],
+        ]);
+
+        $resolved = $this->service->resolve($old);
+        $this->assertSame($this->service->resolve($clean), $resolved, 'the retired keys change nothing');
+        $this->assertSame(ThemeTokens::keys(), array_keys($resolved['light']));
+        $this->assertSame($this->service->resolve($clean, published: true), $this->service->resolve($old, published: true));
+
+        $palette = $this->service->activePalette();
+
+        $this->assertSame($old->id, $palette['id'], 'the theme is not thrown back to the brand');
+        $this->assertNotNull($palette['css']);
+        $this->assertStringNotContainsString('duotone', $palette['css']);
+        $this->assertSame($resolved['light'], $palette['light']);
+    }
+
+    #[Test]
+    public function an_older_export_holding_the_retired_duotone_tokens_still_imports(): void
+    {
+        $theme = ColourTheme::factory()->create(['name' => 'Before the change']);
+        $data = json_decode(json_encode($this->service->export($theme, $this->admin)), true);
+        $data['name'] = 'Imported from an old file';
+        $data['light'] += ['duotone-shadow' => '#13221c', 'duotone-highlight' => '#f3f1ea'];
+        $data['dark'] += ['duotone-shadow' => '#13221c', 'duotone-highlight' => '#f3f1ea'];
+
+        $imported = $this->service->import($data, $this->admin);
+
+        $this->assertSame('Imported from an old file', $imported->name);
+        $this->assertEquals($this->service->resolve($theme), $this->service->resolve($imported));
+
+        foreach ([$imported->light, $imported->dark] as $stored) {
+            $this->assertArrayNotHasKey('duotone-shadow', (array) $stored);
+            $this->assertArrayNotHasKey('duotone-highlight', (array) $stored);
+        }
+
+        try {
+            $this->service->import([...$data, 'light' => [...$data['light'], 'duotone-midtone' => '#000000']], $this->admin);
+            $this->fail('Imported a theme with an unknown token');
+        } catch (ValidationException $exception) {
+            $this->assertStringContainsString('duotone-midtone', implode(' ', $exception->errors()['import']), 'only the retired keys are let through');
+        }
+    }
+
+    #[Test]
     public function every_change_is_audited_with_its_author(): void
     {
         $theme = $this->service->create('Mine', [], [], $this->admin);

@@ -38,11 +38,13 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('collapsible', collapsible);
 
     /*
-     | Drag-and-drop reordering of table rows (native HTML5 drag events). Rows are
-     | moved in the DOM while dragging; on drop the new id order is sent to the
-     | component's reorder() method. Move up/down buttons remain the keyboard path.
+     | Drag-and-drop reordering (native HTML5 drag events) of table rows, or of the
+     | items of a grid (an album's photos). Items are moved in the DOM while dragging;
+     | on drop the new id order is sent to the component: `rows` selects the items
+     | (each with data-id) and `method` names the Livewire method that takes the ids.
+     | Move up/down buttons remain the keyboard path.
      */
-    Alpine.data('sortableRows', () => ({
+    Alpine.data('sortableRows', ({ rows = 'tr[data-id]', method = 'reorder' } = {}) => ({
         draggingId: null,
         dragged: null,
         moved: false,
@@ -60,15 +62,20 @@ document.addEventListener('alpine:init', () => {
             const target = event.currentTarget;
             if (!this.dragged || target === this.dragged || target.parentNode !== this.dragged.parentNode) return;
             const rect = target.getBoundingClientRect();
-            const after = event.clientY > rect.top + rect.height / 2;
+            // In a grid, items on the same line are told apart by where the pointer is across the
+            // item (from the right on right-to-left pages); otherwise by how far down it is.
+            const sameLine = Math.abs(rect.top - this.dragged.getBoundingClientRect().top) < rect.height / 2;
+            const rtl = getComputedStyle(target.parentNode).direction === 'rtl';
+            const across = event.clientX > rect.left + rect.width / 2;
+            const after = sameLine ? (rtl ? !across : across) : event.clientY > rect.top + rect.height / 2;
             target.parentNode.insertBefore(this.dragged, after ? target.nextSibling : target);
             this.moved = true;
         },
 
         ids() {
-            // $root is the <tbody> carrying x-data; $el would be the row whose
-            // dragend handler is running, which contains no rows at all.
-            return Array.from(this.$root.querySelectorAll('tr[data-id]')).map((row) => Number(row.dataset.id));
+            // $root is the element carrying x-data (the <tbody> or the list); $el would be the item
+            // whose dragend handler is running, which contains no items at all.
+            return Array.from(this.$root.querySelectorAll(rows)).map((row) => Number(row.dataset.id));
         },
 
         finish(event) {
@@ -78,7 +85,7 @@ document.addEventListener('alpine:init', () => {
         end(event) {
             event.currentTarget.classList.remove('is-dragging');
             if (this.moved && this.draggingId !== null) {
-                this.$wire.reorder(this.ids());
+                this.$wire.call(method, this.ids());
             }
             this.draggingId = null;
             this.dragged = null;

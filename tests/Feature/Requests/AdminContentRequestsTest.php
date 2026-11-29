@@ -66,15 +66,18 @@ class AdminContentRequestsTest extends TestCase
     }
 
     #[Test]
-    public function slugs_must_be_unique_ignoring_the_record_itself_and_trashed_records(): void
+    public function slugs_must_be_unique_ignoring_the_record_itself_and_counting_records_in_the_trash(): void
     {
         $existing = Publication::factory()->create(['slug' => 'taken']);
-        $trashed = Publication::factory()->create(['slug' => 'freed']);
+        $trashed = Publication::factory()->create(['slug' => 'in-the-trash']);
         $trashed->delete();
 
         $this->assertFails(new PublicationRequest, ['title' => 'T', 'type' => 'book', 'status' => 'draft', 'slug' => 'taken'], ['slug']);
         $this->assertPasses(new PublicationRequest($existing->getKey()), ['title' => 'T', 'type' => 'book', 'status' => 'draft', 'slug' => 'taken']);
-        $this->assertPasses(new PublicationRequest, ['title' => 'T', 'type' => 'book', 'status' => 'draft', 'slug' => 'freed']);
+        // The database keeps slugs unique across trashed records too, so a slug held by one cannot be
+        // stored: it is refused here with a message instead of failing on save.
+        $this->assertFails(new PublicationRequest, ['title' => 'T', 'type' => 'book', 'status' => 'draft', 'slug' => 'in-the-trash'], ['slug']);
+        $this->assertPasses(new PublicationRequest($trashed->getKey()), ['title' => 'T', 'type' => 'book', 'status' => 'draft', 'slug' => 'in-the-trash']);
     }
 
     #[Test]

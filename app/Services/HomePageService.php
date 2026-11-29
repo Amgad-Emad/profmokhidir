@@ -28,13 +28,14 @@ class HomePageService
         private readonly ProfileService $profiles,
         private readonly PageContentService $pages,
         private readonly MediaService $media,
+        private readonly SectionVisibilityService $visibility,
     ) {}
 
     /**
      * @return array{
      *     profile: Profile|null,
      *     portrait: Media|null,
-     *     chapters: list<array{number: int, numeral: string, years: string, id: string, milestones: list<array{years: string, title: string, label: string, detail: ?string}>, photo: Media|null, interlude: array{quote: string, credit: ?string}|null}>,
+     *     chapters: list<array{number: int, numeral: string, years: string, id: string, milestones: list<array{years: string, title: string, label: string, detail: ?string, photo: Media|null}>, photo: Media|null, interlude: array{quote: string, credit: ?string}|null}>,
      *     stats: list<array{key: string, value: string, label: string}>,
      *     description: string,
      *     stories: list<array{key: string, numeral: string, title: string, summary: string, url: string, image: Media|null}>,
@@ -45,17 +46,18 @@ class HomePageService
     public function data(): array
     {
         $profile = $this->profiles->get();
-        $chapters = $this->chapters();
-
         $home = Pages::HOME;
+        $hidden = array_combine(HomeBlocks::HIDEABLE, array_map(fn (string $section): bool => $this->pages->isHidden($home, $section), HomeBlocks::HIDEABLE));
+
+        // Only the image set in Admin › Pages › Home: no fallback to the profile portrait.
+        [$portrait, $chapters, $stories] = $this->withoutRepeatedPictures($this->pages->image($home, 'hero_image'), $this->chapters(), $this->stories(), $hidden);
 
         return [
             'profile' => $profile,
-            // Only the image set in Admin › Pages › Home: no fallback to the profile portrait.
-            'portrait' => $this->pages->image($home, 'hero_image'),
+            'portrait' => $portrait,
             'chapters' => $chapters,
             'stats' => $this->stats(),
-            'stories' => $this->stories(),
+            'stories' => $stories,
             // The head's description only (never shown on the page): the tagline, or its built-in copy when none is entered.
             'description' => $this->pages->text($home, 'hero_tagline'),
             'copy' => [
@@ -75,13 +77,61 @@ class HomePageService
             ],
             'anchor' => HomeTimeline::ANCHOR,
             // Sections an editor took off the page (Admin › Pages › Home, "Show on the page").
-            'hidden' => array_combine(HomeBlocks::HIDEABLE, array_map(fn (string $section): bool => $this->pages->isHidden($home, $section), HomeBlocks::HIDEABLE)),
+            'hidden' => $hidden,
         ];
     }
 
     /**
+     * No picture shows twice on the page: a photo already shown higher up (the hero, a milestone,
+     * an earlier chapter) is left out where it would appear again, so a chapter whose photo is
+     * one of its milestones' honours shows it once, beside the milestone. The same picture is
+     * recognised whichever copy is used (an album photo and its award copy are one picture).
+     * Sections taken off the page do not count.
+     *
+     * @param  list<array<string, mixed>>  $chapters
+     * @param  list<array<string, mixed>>  $stories
+     * @param  array<string, bool>  $hidden
+     * @return array{0: Media|null, 1: list<array<string, mixed>>, 2: list<array<string, mixed>>}
+     */
+    private function withoutRepeatedPictures(?Media $portrait, array $chapters, array $stories, array $hidden): array
+    {
+        $shown = [];
+        $once = function (?Media $photo, bool $onPage) use (&$shown): ?Media {
+            if ($photo === null || ! $onPage) {
+                return $photo;
+            }
+
+            $key = MediaService::pictureKey($photo);
+
+            if (isset($shown[$key])) {
+                return null;
+            }
+
+            $shown[$key] = true;
+
+            return $photo;
+        };
+
+        $portrait = $once($portrait, ! $hidden[HomeBlocks::SECTION_HERO]);
+
+        foreach ($chapters as $c => $chapter) {
+            foreach ($chapter['milestones'] as $m => $milestone) {
+                $chapters[$c]['milestones'][$m]['photo'] = $once($milestone['photo'], ! $hidden[HomeBlocks::SECTION_CHAPTERS]);
+            }
+
+            $chapters[$c]['photo'] = $once($chapter['photo'], ! $hidden[HomeBlocks::SECTION_CHAPTERS]);
+        }
+
+        foreach ($stories as $s => $story) {
+            $stories[$s]['image'] = $once($story['image'], ! $hidden[HomeBlocks::SECTION_CONTINUE]);
+        }
+
+        return [$portrait, $chapters, $stories];
+    }
+
+    /**
      * "A life in chapters" as set in Admin › Pages › Home: each chapter's years,
-     * milestones, photo (with the chapter's own alt text, caption, place and
+     * milestones (each with its own photo), photo (with the chapter's own alt text, caption, place and
      * year) and the quote that follows it.
      *
      * @return list<array{number: int, numeral: string, years: string, id: string, milestones: list<array{years: string, title: string, label: string, detail: ?string}>, photo: Media|null, interlude: array{quote: string, credit: ?string}|null}>
@@ -105,6 +155,8 @@ class HomePageService
                     'title' => (string) $title,
                     'label' => (string) ($item['m'.$n.'_label'] ?? ''),
                     'detail' => filled($item['m'.$n.'_detail'] ?? null) ? (string) $item['m'.$n.'_detail'] : null,
+                    // The milestone's own photo (its medal, shield or certificate), described as it is in the media library.
+                    'photo' => $this->media->find((int) ($item['m'.$n.'_media_id'] ?? 0)),
                 ];
             }
 
@@ -150,6 +202,11 @@ class HomePageService
         $cards = [];
 
         foreach (PageBlockDefinition::visibleItems($this->pages->items(Pages::HOME, HomeBlocks::STORY_CARDS)) as $index => $item) {
+            // A card to a section hidden in Site settings would lead visitors to a page that is not there.
+            if ($this->leadsToHiddenSection($item['route'] ?? null)) {
+                continue;
+            }
+
             $cards[] = [
                 'key' => 'card-'.($index + 1),
                 'numeral' => (string) ($item['numeral'] ?? ''),
@@ -186,7 +243,28 @@ class HomePageService
      */
     private function link(string $key): ?array
     {
-        return $this->pages->entered(Pages::HOME, $key) ? $this->pages->link(Pages::HOME, $key) : null;
+        if (! $this->pages->entered(Pages::HOME, $key)) {
+            return null;
+        }
+
+        // The destination is read before it becomes an address: a button to a hidden section is left out.
+        $value = $this->pages->values(Pages::HOME)[$key] ?? null;
+
+        if (is_array($value) && blank($value['url'] ?? null) && $this->leadsToHiddenSection($value['route'] ?? null)) {
+            return null;
+        }
+
+        return $this->pages->link(Pages::HOME, $key);
+    }
+
+    /**
+     * Whether a destination (a route name from PageLinks) is a page of a section hidden in Site settings.
+     */
+    private function leadsToHiddenSection(mixed $route): bool
+    {
+        $section = is_string($route) ? $this->visibility->sectionForRoute($route) : null;
+
+        return $section !== null && ! $this->visibility->isVisible($section);
     }
 
     /**
