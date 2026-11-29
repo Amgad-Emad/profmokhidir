@@ -20,9 +20,6 @@ class SettingSeeder extends Seeder
     public function run(SettingService $settings): void
     {
         $defaults = [
-            SettingKeys::CONTACT_EMAIL => 'contact@example.com',
-            SettingKeys::CONTACT_PHONE => null,
-            SettingKeys::CONTACT_ADDRESS => '[Placeholder] Faculty of Agriculture, University of Khartoum, Sudan',
             SettingKeys::NOTIFICATION_EMAIL => 'admin@example.com',
             SettingKeys::MAIL_FROM_NAME => (string) config('app.name'),
             SettingKeys::MAIL_FROM_ADDRESS => (string) config('mail.from.address'),

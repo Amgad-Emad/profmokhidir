@@ -59,6 +59,12 @@ class StakeholderArchiveManifestTest extends TestCase
             $named[] = 'photos/'.$video['thumbnail'];
         }
 
+        foreach ($this->manifest['other_items'] ?? [] as $item) {
+            foreach ($item['images'] ?? [] as $image) {
+                $named[] = $image['file'];
+            }
+        }
+
         foreach (array_unique($named) as $file) {
             $this->assertFileExists(StakeholderArchiveSeeder::ARCHIVE_PATH.'/'.$file);
         }
@@ -90,6 +96,26 @@ class StakeholderArchiveManifestTest extends TestCase
                 $this->assertNotEmpty($arabic[MediaProperties::CAPTION], $photo['file']);
                 $this->assertNotEmpty($arabic[MediaProperties::ALT_TEXT], $photo['file']);
                 $this->assertSame(isset($properties[MediaProperties::PLACE]), isset($arabic[MediaProperties::PLACE]), $photo['file'].' has its place in both languages or neither.');
+            }
+        }
+    }
+
+    #[Test]
+    public function every_other_information_item_and_its_images_are_described_in_english_and_arabic(): void
+    {
+        $this->assertNotEmpty($this->manifest['other_items']);
+
+        foreach ($this->manifest['other_items'] as $item) {
+            $this->assertNotEmpty($item['title']['en']);
+            $this->assertNotEmpty($item['title']['ar']);
+
+            foreach ($item['images'] as $image) {
+                $arabic = $image['properties'][MediaProperties::TRANSLATIONS]['ar'];
+
+                $this->assertNotEmpty($image['properties'][MediaProperties::CAPTION], $image['file']);
+                $this->assertNotEmpty($image['properties'][MediaProperties::ALT_TEXT], $image['file']);
+                $this->assertNotEmpty($arabic[MediaProperties::CAPTION], $image['file']);
+                $this->assertNotEmpty($arabic[MediaProperties::ALT_TEXT], $image['file']);
             }
         }
     }

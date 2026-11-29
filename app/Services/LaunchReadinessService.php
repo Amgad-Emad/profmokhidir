@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Constants\Pages;
+use App\Constants\ListToolbar;
 use App\Constants\AdminNavigation;
 use App\Constants\ContentStatus;
 use App\Constants\ContentTypes;
@@ -24,8 +26,12 @@ use App\Repositories\Contracts\ContentRepositoryInterface;
  */
 class LaunchReadinessService
 {
+    /** The Admin › Pages entry in the translation counts (not a content type). */
+    private const string PAGES = 'pages';
+
     public function __construct(
         private readonly ProfileService $profiles,
+        private readonly PageService $pages,
     ) {}
 
     /**
@@ -98,7 +104,8 @@ class LaunchReadinessService
         $checks = [];
 
         foreach (LaunchChecklist::placeholderTypes() as $type) {
-            $count = app(ContentTypes::services()[$type])->countContaining(Placeholders::MARKER);
+            // Sample text in either language: an English record can still hold the Arabic set-up copy.
+            $count = app(ContentTypes::services()[$type])->countContaining(Placeholders::markers());
 
             if ($count === 0) {
                 continue;
@@ -113,7 +120,7 @@ class LaunchReadinessService
                     : trans_choice('{1} :count :noun still holds sample text from the set-up.|[2,*] :count :noun still hold sample text from the set-up.', $count, [
                         'count' => $this->digits($count), 'noun' => $noun, 'section' => __($definition['plural']),
                     ]),
-                $type === ContentTypes::PROFILE ? $this->profileUrl() : route(ContentTypes::indexRoute($type), [ContentRepositoryInterface::FILTER_PLACEHOLDER => 1]),
+                $type === ContentTypes::PROFILE ? $this->profileUrl() : route(ContentTypes::indexRoute($type), ['filters' => [ContentRepositoryInterface::FILTER_PLACEHOLDER => 1]]),
                 __('Show them'));
         }
 
@@ -160,6 +167,9 @@ class LaunchReadinessService
             $counts[$type] = app(ContentTypes::services()[$type])->countNeedingTranslation(Locales::AR);
         }
 
+        // The pages' own words (Admin › Pages) changed in English and not yet in Arabic count too.
+        $counts[self::PAGES] = $this->pages->countNeedingArabic();
+
         $total = array_sum($counts);
         arsort($counts);
         $most = (string) array_key_first($counts);
@@ -167,6 +177,7 @@ class LaunchReadinessService
         $url = match (true) {
             $total === 0 => null,
             $most === ContentTypes::PROFILE => $this->profileUrl(),
+            $most === self::PAGES => route(Pages::INDEX_ROUTE, ['filters' => [PageListService::FILTER_NEEDS_ARABIC => ListToolbar::FLAG_ON]]),
             default => route(ContentTypes::indexRoute($most), ['filters' => [ContentRepositoryInterface::FILTER_NEEDS_TRANSLATION => 1]]),
         };
 
@@ -175,7 +186,7 @@ class LaunchReadinessService
                 ? __('Every item has its Arabic text.')
                 : trans_choice('{1} :count item is shown in English on the Arabic pages until it is translated.|[2,*] :count items are shown in English on the Arabic pages until they are translated.', $total, ['count' => $this->digits($total)]),
             $url,
-            $total === 0 ? '' : __('Translate :section', ['section' => __(ContentTypes::get($most)['plural'])]));
+            $total === 0 ? '' : __('Translate :section', ['section' => $most === self::PAGES ? __('Pages') : __(ContentTypes::get($most)['plural'])]));
     }
 
     private function digits(int $count): string

@@ -6,12 +6,18 @@ namespace App\Constants;
 
 /**
  * Keys of the site settings table, edited on the admin "Site settings"
- * screen. Public contact details, the address that receives staff
- * notifications, and the mail sender. The notification and contact code reads
- * these through SettingService, never from config or constants directly.
+ * screen: the address that receives staff notifications, the mail sender,
+ * the community chat uploads, visitor analytics, the digits of Arabic pages
+ * and the hidden sections. The rest of the code reads these through
+ * SettingService, never from config or constants directly.
  */
 final class SettingKeys
 {
+    /**
+     * The old site-wide contact details. No longer settings (the About page's contact block is
+     * edited with the About page); kept only because migration 2026_11_25_084415 reads them to
+     * copy the stored values into the profile. Their rows stay in the table, unread.
+     */
     public const string CONTACT_EMAIL = 'contact_email';
 
     public const string CONTACT_PHONE = 'contact_phone';
@@ -46,9 +52,6 @@ final class SettingKeys
     public static function all(): array
     {
         return [
-            self::CONTACT_EMAIL,
-            self::CONTACT_PHONE,
-            self::CONTACT_ADDRESS,
             self::NOTIFICATION_EMAIL,
             self::MAIL_FROM_NAME,
             self::MAIL_FROM_ADDRESS,
@@ -72,24 +75,11 @@ final class SettingKeys
     }
 
     /**
-     * Keys shown on the public site.
-     *
-     * @return list<string>
-     */
-    public static function contact(): array
-    {
-        return [self::CONTACT_EMAIL, self::CONTACT_PHONE, self::CONTACT_ADDRESS];
-    }
-
-    /**
      * @return array<string, string>
      */
     public static function labels(): array
     {
         return [
-            self::CONTACT_EMAIL => __('Public contact email'),
-            self::CONTACT_PHONE => __('Public contact phone'),
-            self::CONTACT_ADDRESS => __('Public postal address'),
             self::NOTIFICATION_EMAIL => __('Notification address'),
             self::MAIL_FROM_NAME => __('Mail sender name'),
             self::MAIL_FROM_ADDRESS => __('Mail sender address'),

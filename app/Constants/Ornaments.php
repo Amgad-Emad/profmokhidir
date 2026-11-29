@@ -19,9 +19,6 @@ final class Ornaments
 
     public const string DEFAULT = self::RULE_DOT;
 
-    /** Rendered stroke width in CSS pixels at every size. */
-    public const int STROKE_PX = 1;
-
     /**
      * Ornament => viewBox width, height and the SVG elements (lines, circles and open paths, stroke only).
      *

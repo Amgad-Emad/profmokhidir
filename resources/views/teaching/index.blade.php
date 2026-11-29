@@ -80,8 +80,11 @@
                                     <div class="syllabus__action">
                                         @if ($restricted)
                                             <a href="{{ $communityUrl }}" class="link-meta">{{ __('Join the community') }}<span class="sr-only"> {{ __('to open :title', ['title' => $material->title]) }}</span></a>
-                                        @elseif ($file)
-                                            <x-file-link :media="$file" :href="$downloadUrls[$id] ?? route('teaching.download', $material)" :label="__('Download')" />
+                                        @elseif ($file && filled($readUrls[$id] ?? null))
+                                            {{-- Read on the site only: the reader page, in this tab; never the file itself. --}}
+                                            <x-file-link :media="$file" :href="$readUrls[$id]" :label="__('Read on this site')" :new-tab="false" />
+                                        @elseif ($file && filled($downloadUrls[$id] ?? null))
+                                            <x-file-link :media="$file" :href="$downloadUrls[$id]" :label="__('Download')" />
                                         @elseif (filled($material->external_url))
                                             <x-external-link :href="$material->external_url" :label="__('Open')" />
                                         @endif

@@ -46,7 +46,8 @@ final class HomeBlocks
     public const int MILESTONES = 3;
 
     /**
-     * The fields of one chapter: its years, its milestones, a photo and the quote that follows it.
+     * The fields of one chapter: its years, its milestones (each with its own photo), a photo and
+     * the quote that follows it.
      *
      * @return array<string, array{label: string, kind: string, max: int|null, required: bool}>
      */
@@ -67,6 +68,8 @@ final class HomeBlocks
             $fields['m'.$n.'_title'] = $field(Block::field('Title', 200, Block::FIELD_TEXT, false, $group));
             $fields['m'.$n.'_label'] = $field(Block::field('Kind', 40, Block::FIELD_TEXT, false, $group));
             $fields['m'.$n.'_detail'] = $field(Block::field('Details', 200, Block::FIELD_TEXT, false, $group));
+            // The milestone's own photo (an award's medal or certificate), shown beside its words.
+            $fields['m'.$n.'_media_id'] = $field(Block::imageField('Image', $group));
         }
 
         return $fields + [
@@ -98,7 +101,7 @@ final class HomeBlocks
 
             Block::shortText('chapters_title', 'Chapter title', self::SECTION_CHAPTERS, Taglines::HOME_CHAPTERS, 60, required: false),
             Block::longText('chapters_intro', 'Chapter introduction', self::SECTION_CHAPTERS, self::CHAPTERS_INTRO, 240, required: false),
-            Block::list(self::CHAPTER_ITEMS, 'Chapters', self::SECTION_CHAPTERS, [], self::chapterFields(), 'Chapter', maxItems: 12, hint: 'Each chapter as it shows on the home page, in order: its years, up to three milestones, a photo and an optional quote shown after it. Leave the numeral empty to show none.'),
+            Block::list(self::CHAPTER_ITEMS, 'Chapters', self::SECTION_CHAPTERS, [], self::chapterFields(), 'Chapter', maxItems: 12, hint: 'Each chapter as it shows on the home page, in order: its years, up to three milestones (each with its own photo, shown beside it), a photo and an optional quote shown after it. Leave the numeral empty to show none.'),
 
             Block::shortText('numbers_title', 'Chapter title', self::SECTION_NUMBERS, Taglines::HOME_NUMBERS, 60, required: false),
             Block::list(self::FIGURES, 'Figures', self::SECTION_NUMBERS, [], [

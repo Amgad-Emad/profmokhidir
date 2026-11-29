@@ -62,8 +62,14 @@ final class AdminUx
     /** Livewire event: a page editor was published, so a form embedded in it publishes too. */
     public const string EVENT_PAGE_PUBLISHED = 'page-editor-published';
 
-    /** Browser event carrying a fresh preview link to open. */
-    public const string EVENT_PREVIEW = 'admin-preview';
+    /** Livewire event: a page editor autosaved its draft, so a form embedded in it keeps its changes too (quietly). */
+    public const string EVENT_PAGE_AUTOSAVED = 'page-editor-autosaved';
+
+    /** Livewire event: a page editor's draft was discarded, so a form embedded in it drops its unpublished changes too. */
+    public const string EVENT_PAGE_DISCARDED = 'page-editor-discarded';
+
+    /** Livewire event: a form embedded in a page editor gained or lost unpublished changes (the page shows or hides its draft notice). */
+    public const string EVENT_EMBEDDED_DRAFT = 'page-editor-embedded-draft';
 
     /** Route of the command palette's JSON search. */
     public const string SEARCH_ROUTE = 'admin.search';
@@ -120,7 +126,6 @@ final class AdminUx
             AdminNavigation::COMMENTARY => 'feather',
             AdminNavigation::TEACHING => 'layers',
             AdminNavigation::OTHER => 'info',
-            AdminNavigation::HOME_QUOTES => 'quote',
             AdminNavigation::TERMS => 'list',
             AdminNavigation::VIDEOS => 'video',
             AdminNavigation::ALBUMS => 'image',

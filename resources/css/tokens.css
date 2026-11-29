@@ -176,10 +176,8 @@
     --map-land: light-dark(var(--brand-linen), color-mix(in srgb, var(--brand-ivory) 7%, transparent));
     --map-edge: light-dark(var(--brand-ivory), var(--brand-cypress));
 
-    /* ---- Glow, photographs and the mark ring (the duotone's ends also feed <x-duotone-filter>). */
+    /* ---- Glow and the mark ring. */
     --accent-glow: color-mix(in srgb, var(--brand-brass) 22%, transparent);
-    --duotone-shadow: var(--brand-evergreen);
-    --duotone-highlight: var(--brand-ivory);
     --mark-ring: var(--brand-brass);
 
     /* ---- Aliases of the theme tokens (ThemeTokens::aliases). */

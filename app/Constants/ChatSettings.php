@@ -6,8 +6,8 @@ namespace App\Constants;
 
 /**
  * Fixed values for the community chat: limits, page sizes, the polling
- * cadence and the reconnect back-off. The transport (polling or Reverb) is
- * the one runtime choice, read from config('community.chat.transport').
+ * cadence and the reconnect back-off. Members get new messages by polling;
+ * the interval is the one runtime choice, read from config('community.chat.poll_interval').
  */
 final class ChatSettings
 {
@@ -58,9 +58,6 @@ final class ChatSettings
     /** Longest report reason, in characters. */
     public const int REPORT_REASON_MAX_LENGTH = 500;
 
-    /** Longest channel name. */
-    public const int CHANNEL_NAME_MAX_LENGTH = 100;
-
     /** Consecutive messages by one author within this window share one header. */
     public const int GROUP_WINDOW_SECONDS = 300;
 
@@ -107,9 +104,6 @@ final class ChatSettings
     /** Reconnect delays, in seconds, after a failed poll or send. */
     public const array BACKOFF_SECONDS = [5, 10, 30];
 
-    /** Name of the private broadcast channel per chat channel (Reverb). */
-    public const string BROADCAST_CHANNEL_PREFIX = 'community.chat.';
-
     /** Side padding of the room's header, conversation and composer (--chat-gutter in chat.css), below and from 1024px. */
     public const int GUTTER_PX = 24;
 
@@ -120,17 +114,6 @@ final class ChatSettings
 
     /** Where the KaTeX stylesheet is served from (copied out of node_modules at build time). */
     public const string KATEX_STYLESHEET = 'vendor/katex/katex.min.css';
-
-    public static function broadcastChannel(int $channelId): string
-    {
-        return self::BROADCAST_CHANNEL_PREFIX.$channelId;
-    }
-
-    public static function transport(): ChatTransport
-    {
-        return ChatTransport::tryFrom((string) config('community.chat.transport', ChatTransport::default()->value))
-            ?? ChatTransport::default();
-    }
 
     public static function pollIntervalSeconds(): int
     {
@@ -145,7 +128,6 @@ final class ChatSettings
     public static function clientConfig(): array
     {
         return [
-            'transport' => self::transport()->value,
             'pollInterval' => self::pollIntervalSeconds(),
             'backoff' => self::BACKOFF_SECONDS,
             'bodyMaxLength' => self::BODY_MAX_LENGTH,

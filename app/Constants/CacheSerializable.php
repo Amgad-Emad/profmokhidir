@@ -68,7 +68,7 @@ final class CacheSerializable
         return [
             ContentStatus::class, CvSection::class, PublicationType::class, MediaTreatment::class,
             TributeRelationship::class, TributeStatus::class, TeachingAccess::class,
-            TeachingMaterialType::class, VideoProvider::class,
+            TeachingMaterialType::class, VideoProvider::class, DocumentDelivery::class,
         ];
     }
 

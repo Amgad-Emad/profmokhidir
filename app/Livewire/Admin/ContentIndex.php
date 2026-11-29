@@ -15,6 +15,7 @@ use App\Constants\Locales;
 use App\Constants\Placeholders;
 use App\Constants\StatusTone;
 use App\Exceptions\ImagesNotReadyException;
+use App\Livewire\Admin\Concerns\AuthorizesScreen;
 use App\Livewire\Admin\Concerns\BulkPublishesContent;
 use App\Livewire\Admin\Concerns\ConfirmsActions;
 use App\Livewire\Admin\Concerns\NotifiesEditors;
@@ -52,7 +53,7 @@ use Livewire\WithPagination;
  */
 abstract class ContentIndex extends Component
 {
-    use AuthorizesRequests, BulkPublishesContent, ConfirmsActions, NotifiesEditors, WithDataTable, WithPagination;
+    use AuthorizesRequests, AuthorizesScreen, BulkPublishesContent, ConfirmsActions, NotifiesEditors, WithDataTable, WithPagination;
     use WithListToolbar {
         WithListToolbar::listViewCount as baseListViewCount;
     }
@@ -126,6 +127,14 @@ abstract class ContentIndex extends Component
     }
 
     public function mount(): void
+    {
+        $this->authorizeScreen();
+    }
+
+    /**
+     * Who may see this screen: checked when it opens and again on every update (AuthorizesScreen).
+     */
+    protected function authorizeScreen(): void
     {
         $this->authorize('viewAny', ContentTypes::get($this->type())['model']);
     }
@@ -233,7 +242,18 @@ abstract class ContentIndex extends Component
 
     protected function dataTableMatchingIds(): array
     {
-        return $this->service()->search($this->search, $this->listCriteria(), DataTable::MAX_SELECT_ALL)->getCollection()->modelKeys();
+        return $this->service()->matchingIds($this->search, $this->listCriteria(), DataTable::MAX_SELECT_ALL);
+    }
+
+    /**
+     * After a row changes status, a ticked row that has left the current view (a draft published
+     * from the Drafts view) is no longer selected, so a bulk action never reaches what is not shown.
+     */
+    private function keepSelectionInView(): void
+    {
+        if ($this->selected !== []) {
+            $this->selected = array_values(array_intersect(array_map('intval', $this->selected), $this->dataTableMatchingIds()));
+        }
     }
 
     protected function dataTableReorderable(): bool
@@ -299,6 +319,7 @@ abstract class ContentIndex extends Component
 
         try {
             $this->service()->publish($model, auth()->user());
+            $this->keepSelectionInView();
             $this->notify(__(':type published.', ['type' => __($this->singular())]));
         } catch (ImagesNotReadyException $exception) {
             $this->addError('publish', $exception->getMessage());
@@ -311,6 +332,7 @@ abstract class ContentIndex extends Component
         $this->authorize('publish', $model);
 
         $this->service()->unpublish($model, auth()->user());
+        $this->keepSelectionInView();
         $this->notify(__(':type moved back to draft.', ['type' => __($this->singular())]));
     }
 
@@ -326,6 +348,7 @@ abstract class ContentIndex extends Component
 
         if ($model->getAttribute('status') === ContentStatus::Published) {
             $this->service()->unpublish($model, auth()->user());
+            $this->keepSelectionInView();
             $this->toast(__(':type moved back to draft.', ['type' => __($this->singular())]), AdminUx::TOAST_SUCCESS, $undo);
 
             return;
@@ -333,6 +356,7 @@ abstract class ContentIndex extends Component
 
         try {
             $this->service()->publish($model, auth()->user());
+            $this->keepSelectionInView();
             $this->toast(__(':type published.', ['type' => __($this->singular())]), AdminUx::TOAST_SUCCESS, $undo);
         } catch (ImagesNotReadyException $exception) {
             $this->addError('publish', $exception->getMessage());

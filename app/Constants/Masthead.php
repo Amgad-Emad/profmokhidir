@@ -15,12 +15,6 @@ final class Masthead
 
     public const int COMPACT_HEIGHT_PX = 64;
 
-    /** The slim utility line above the bar on wide screens (hidden when compacted). */
-    public const int UTILITY_HEIGHT_PX = 32;
-
-    /** Tailwind breakpoint (px) from which the utility line shows. */
-    public const int UTILITY_FROM_PX = 1280;
-
     /** Scroll distance before the bar may compact (scrolling down); scrolling up restores it. */
     public const int COMPACT_AFTER_PX = Motion::HEADER_CONDENSE_AFTER_PX;
 
@@ -45,10 +39,8 @@ final class Masthead
 
     public const int MENU_DURATION_MS = 400;
 
-    /** Hover opens a chapter on fine pointers after this delay, and closes it after leaving for this long. */
+    /** Hover opens a chapter on fine pointers after this delay (masthead.js closes it 300ms after leaving). */
     public const int HOVER_OPEN_DELAY_MS = 150;
-
-    public const int HOVER_CLOSE_DELAY_MS = 300;
 
     /** Copy. */
     public const string NAV_LABEL = 'Primary';
@@ -63,9 +55,6 @@ final class Masthead
 
     /** The quiet link a signed-out visitor sees in the bar. */
     public const string SIGN_IN_SHORT = 'Sign in';
-
-    /** The account menu of a signed-in user (initials avatar in the bar). */
-    public const string ACCOUNT_MENU_LABEL = 'Account menu';
 
     public const string ACCOUNT_MENU_ID = 'site-account-menu';
 

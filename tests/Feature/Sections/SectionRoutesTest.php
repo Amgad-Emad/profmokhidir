@@ -9,19 +9,13 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * Every public section without its own controller yet has a placeholder page on
- * the shared layout, so the navigation works end to end. Sections with a real
- * page are covered by their own feature tests in tests/Feature/Pages.
+ * Every public section has its own route, written out in routes/web.php (there
+ * is no placeholder page any more), and the navigation marks the current one.
+ * Each section's page is covered by its own feature tests in tests/Feature/Pages.
  */
 class SectionRoutesTest extends TestCase
 {
     use RefreshDatabase;
-
-    /** Sections that have their own controller and view. */
-    private const array BUILT = [
-        Sections::ABOUT, Sections::CV, Sections::PUBLICATIONS, Sections::AWARDS, Sections::VIDEOS,
-        Sections::PICTURES, Sections::TEACHING, Sections::COMMENTARY, Sections::COMMUNITY, Sections::OTHER, Sections::TRIBUTES,
-    ];
 
     /**
      * @return iterable<string, array{string}>
@@ -33,52 +27,23 @@ class SectionRoutesTest extends TestCase
         }
     }
 
-    /**
-     * @return iterable<string, array{string}>
-     */
-    public static function placeholderSections(): iterable
-    {
-        foreach (Sections::all() as $key) {
-            if (! in_array($key, self::BUILT, true)) {
-                yield $key => [$key];
-            }
-        }
-    }
-
-    /**
-     * Every section now has its own page, so the provider is empty; PHPUnit treats
-     * an empty data provider as an error, so the loop lives inside the test and the
-     * test is skipped until a new section is added.
-     */
     #[Test]
-    public function each_placeholder_section_page_renders_its_title_and_empty_state(): void
-    {
-        $keys = array_map(fn (array $arguments): string => $arguments[0], iterator_to_array(self::placeholderSections()));
-
-        if ($keys === []) {
-            $this->markTestSkipped('No placeholder sections remain.');
-        }
-
-        foreach ($keys as $key) {
-            $this->assertPlaceholderPage($key);
-        }
-    }
-
-    private function assertPlaceholderPage(string $key): void
+    #[DataProvider('sections')]
+    public function each_section_has_its_own_named_route_at_its_path(string $key): void
     {
         $section = Sections::definitions()[$key];
+        $route = app('router')->getRoutes()->getByName($section['route']);
 
-        $response = $this->get($section['path'])->assertOk();
-
-        $response
-            ->assertSee('<title>'.e($section['title']).' · ', false)
-            ->assertSee('<meta name="description" content="'.e($section['summary']).'">', false)
-            ->assertSeeInOrder(['section-header', e($section['label']), 'rule-brass', 't-heading', e($section['title'])], false)
-            ->assertSee('id="section-title"', false)
-            ->assertSee('Nothing has been published in this section yet.')
-            ->assertDontSee('livewire', false);
-
+        $this->assertNotNull($route, "{$key} has a named route");
         $this->assertSame(url($section['path']), route($section['route']));
+        $this->assertStringNotContainsString('Placeholder', (string) $route->getActionName());
+    }
+
+    #[Test]
+    public function the_placeholder_page_for_unbuilt_sections_is_gone(): void
+    {
+        $this->assertFalse(class_exists('App\\Http\\Controllers\\SectionPlaceholderController'));
+        $this->assertFalse(view()->exists('sections.placeholder'));
     }
 
     #[Test]

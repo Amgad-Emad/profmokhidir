@@ -11,6 +11,7 @@ use App\Constants\ListToolbar;
 use App\Constants\StatusTone;
 use App\Exceptions\CommunityApplicationException;
 use App\Http\Requests\Admin\CommunityReviewRequest;
+use App\Livewire\Admin\Concerns\AuthorizesScreen;
 use App\Livewire\Admin\Concerns\NotifiesEditors;
 use App\Livewire\Admin\Concerns\WithDataTable;
 use App\Livewire\Admin\Concerns\WithListToolbar;
@@ -41,7 +42,7 @@ use Livewire\WithPagination;
  */
 class Applications extends Component
 {
-    use AuthorizesRequests, NotifiesEditors, WithDataTable, WithListToolbar, WithPagination;
+    use AuthorizesRequests, AuthorizesScreen, NotifiesEditors, WithDataTable, WithListToolbar, WithPagination;
 
     public const string ACTION_APPROVE = 'approve';
 
@@ -68,8 +69,16 @@ class Applications extends Component
 
     public function mount(): void
     {
-        $this->authorize('viewAny', User::class);
+        $this->authorizeScreen();
         $this->membersPage = request()->routeIs(AdminNavigation::routeFor(AdminNavigation::MEMBERS));
+    }
+
+    /**
+     * Who may see this screen: checked when it opens and again on every update (AuthorizesScreen).
+     */
+    protected function authorizeScreen(): void
+    {
+        $this->authorize('viewAny', User::class);
     }
 
     protected function listScreen(): string

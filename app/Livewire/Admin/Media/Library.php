@@ -18,6 +18,7 @@ use App\Constants\StatusTone;
 use App\Constants\Uploads;
 use App\Http\Requests\Admin\ImageDetailsRequest;
 use App\Http\Requests\Admin\ImageUploadRequest;
+use App\Livewire\Admin\Concerns\AuthorizesScreen;
 use App\Livewire\Admin\Concerns\ConfirmsActions;
 use App\Livewire\Admin\Concerns\NotifiesEditors;
 use App\Livewire\Admin\Concerns\WithDataTable;
@@ -47,14 +48,14 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * Every image on the site in one place under the list toolbar (views for what
- * still needs work; Album, Used as, Treatment, Alt text and Usage filters), upload new photos
+ * still needs work; Album, Used as, Alt text and Usage filters), upload new photos
  * into an album, edit the brand details (alt text, caption, place, year,
  * treatment), replace the file (keeping those details and where it is used),
  * and delete after seeing where the image is used.
  */
 class Library extends Component
 {
-    use AuthorizesRequests, ConfirmsActions, NotifiesEditors, WithDataTable, WithFileUploads, WithListToolbar, WithPagination;
+    use AuthorizesRequests, AuthorizesScreen, ConfirmsActions, NotifiesEditors, WithDataTable, WithFileUploads, WithListToolbar, WithPagination;
 
     public const string ACTION_DELETE = 'delete';
 
@@ -87,6 +88,14 @@ class Library extends Component
 
     public function mount(): void
     {
+        $this->authorizeScreen();
+    }
+
+    /**
+     * Who may see this screen: checked when it opens and again on every update (AuthorizesScreen).
+     */
+    protected function authorizeScreen(): void
+    {
         $this->authorize('viewAny', Album::class);
     }
 
@@ -100,7 +109,6 @@ class Library extends Component
         return [
             ListFilter::single(MediaRepositoryInterface::FILTER_ALBUM, __('Album'), $this->albums()),
             ListFilter::multi(MediaRepositoryInterface::FILTER_COLLECTION, __('Used as'), $this->collectionLabels()),
-            ListFilter::single(MediaRepositoryInterface::FILTER_TREATMENT, __('Treatment'), MediaTreatment::labels()),
             ListFilter::flag(MediaRepositoryInterface::FILTER_MISSING_ALT, __('Alt text'), __('Missing alt text'), __('Missing alt text')),
             ListFilter::flag(MediaRepositoryInterface::FILTER_INCOMPLETE, __('Details'), __('Missing details'), __('Missing details'), toolbar: false),
             ListFilter::flag(MediaRepositoryInterface::FILTER_UNUSED, __('Usage'), __('Not used on the site'), __('Unused')),
@@ -353,6 +361,7 @@ class Library extends Component
             'editingRequired' => $this->editingId !== null && ($editing = $this->media()->find($this->editingId)) !== null && $this->ownerIsPublished($editing),
             'confirming' => $confirming,
             'confirmingUsage' => $confirming === null ? null : $this->media()->usage($confirming),
+            'confirmingPages' => $confirming === null ? [] : $this->media()->shownOnPages($confirming),
             'albums' => $this->albums(),
             'toolbar' => $this->listToolbar($images->total()),
             'filtered' => $this->listFiltered(),
@@ -386,6 +395,10 @@ class Library extends Component
         ];
     }
 
+    /**
+     * Whether every detail is required: the file belongs to a published record. A page's own
+     * images are not among them: their details are optional in the page editor too.
+     */
     private function ownerIsPublished(Media $media): bool
     {
         $owner = $media->model;
@@ -395,7 +408,8 @@ class Library extends Component
 
     private function authorizeMedia(Media $media): void
     {
-        $owner = $media->model;
+        // An image uploaded in Admin › Pages is managed by whoever may manage that page's images.
+        $owner = $this->media()->ownerFor($media);
         $type = ContentTypes::keyForModel((string) $media->model_type);
 
         if ($owner !== null) {

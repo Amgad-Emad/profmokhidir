@@ -4,7 +4,8 @@
  | observes the viewport and toggles classes or writes a scroll progress.
  |
  |   [data-rise]           fade in and rise 40px over 1200ms when in view
- |   [data-rise-group]     children rise one after another, 120ms apart
+ |   [data-rise-group]     each child rises as it comes into view; children that
+ |                         come into view together rise one after another, 120ms apart
  |   [data-rule]           brass rule draws left to right over 1600ms
  |   [data-scroll-scale]   scales 1.0 -> 0.7 and fades slightly as it scrolls out
  |   [data-scroll-line]    writes --line-progress (0 -> 1) as the element passes
@@ -65,7 +66,7 @@ function setupRise(root) {
         return () => {};
     }
 
-    // Stagger children of each group by 120ms.
+    // Children of a group shown with it rise one after another, 120ms apart.
     root.querySelectorAll('[data-rise-group]').forEach((group) => {
         Array.from(group.children).forEach((child, index) => {
             child.style.setProperty('--rise-delay', `${index * STAGGER_MS}ms`);
@@ -78,17 +79,28 @@ function setupRise(root) {
         pending.delete(el);
         observer.unobserve(el);
     };
+    // Group children revealed together rise one after another, 120ms apart.
+    const revealAll = (elements) => {
+        let order = 0;
+        elements.forEach((el) => {
+            if (el.parentElement?.hasAttribute('data-rise-group')) {
+                el.style.setProperty('--rise-delay', `${order++ * STAGGER_MS}ms`);
+            }
+            reveal(el);
+        });
+    };
 
     const observer = new IntersectionObserver(
-        (entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) reveal(entry.target);
-            });
-        },
+        (entries) => revealAll(entries.filter((entry) => entry.isIntersecting).map((entry) => entry.target)),
         { threshold: 0.15, rootMargin: '0px 0px -8% 0px' },
     );
 
-    root.querySelectorAll('[data-rise], [data-rise-group], [data-rule]').forEach((el) => {
+    // A group's children are watched one by one as well as the group: a long group (an album wall) is
+    // taller than the screen, so 15% of it is never in view at once and the group alone would stay hidden.
+    // The group still reveals as a whole, so a child shown later (an error message) is never left hidden.
+    const targets = new Set(root.querySelectorAll('[data-rise], [data-rise-group], [data-rule]'));
+    root.querySelectorAll('[data-rise-group]').forEach((group) => Array.from(group.children).forEach((child) => targets.add(child)));
+    targets.forEach((el) => {
         pending.add(el);
         observer.observe(el);
     });
@@ -98,7 +110,7 @@ function setupRise(root) {
     const atEnd = () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
     const revealRest = () => {
         if (!atEnd()) return;
-        pending.forEach(reveal);
+        revealAll([...pending]);
         window.removeEventListener('scroll', revealRest);
     };
     window.addEventListener('scroll', revealRest, { passive: true });

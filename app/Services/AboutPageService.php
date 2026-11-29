@@ -47,7 +47,8 @@ class AboutPageService
      */
     public function data(): array
     {
-        $profile = $this->profiles->get();
+        // A signed preview of the page shows the profile's unpublished changes with the page's own.
+        $profile = $this->pages->previewing(Pages::ABOUT) ? $this->profiles->previewed() : $this->profiles->get();
         $section = $this->navigation->section(Sections::ABOUT, Sections::ABOUT);
         $portrait = $profile?->portrait();
 

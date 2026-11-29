@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Constants\AuditAction;
 use App\Constants\Disks;
+use App\Constants\DocumentDelivery;
 use App\Constants\FormControls;
 use App\Constants\MediaCollections;
 use App\Constants\TeachingAccess;
@@ -69,7 +70,7 @@ class DocumentUploadTest extends TestCase
         $file = $publication->fresh()->file();
         $this->assertNotNull($file);
         $this->assertSame(MediaCollections::FILE, $file->collection_name);
-        $this->assertSame(Disks::PUBLIC, $file->disk);
+        $this->assertSame(Disks::PRIVATE, $file->disk);
 
         $component->call('removeDocument')
             ->assertSee('File removed.')
@@ -85,6 +86,8 @@ class DocumentUploadTest extends TestCase
         Livewire::actingAs($this->editor)->test(PublicationForm::class)
             ->set('form.title', 'Soils of the Sudan')
             ->set('form.type', 'book')
+            // A Word file is offered as a download (only a PDF can be read on the site).
+            ->set('form.delivery', DocumentDelivery::Download->value)
             ->set('document', UploadedFile::fake()->create('soils.docx', 12, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'))
             ->assertHasNoErrors()
             ->call('save')
@@ -111,13 +114,13 @@ class DocumentUploadTest extends TestCase
         $this->assertSame(Disks::PRIVATE, $file->disk);
         Storage::disk(Disks::PRIVATE)->assertExists($file->getPathRelativeToRoot());
 
-        // Switching access through the form moves the file to the public disk.
+        // Opened to everyone, the file stays on the private disk and is linked without an expiry.
         Livewire::actingAs($this->editor)->test(TeachingMaterialForm::class, ['teachingMaterial' => $material->fresh()])
             ->set('form.access', TeachingAccess::Public->value)
             ->call('save')
             ->assertHasNoErrors()
             ->assertDontSee('/download?expires=', false);
 
-        $this->assertSame(Disks::PUBLIC, $material->fresh()->file()->disk);
+        $this->assertSame(Disks::PRIVATE, $material->fresh()->file()->disk);
     }
 }

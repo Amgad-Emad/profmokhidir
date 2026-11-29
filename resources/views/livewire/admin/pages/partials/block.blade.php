@@ -110,9 +110,9 @@
                                         @if ($spec['kind'] === PageBlockDefinition::FIELD_ROUTE)
                                             <x-form.select @class(['form-col--half' => $half]) :model="$model.'.'.$index.'.'.$field" :label="$fieldLabel" :options="$linkOptions" :optional="false" />
                                         @elseif ($spec['kind'] === PageBlockDefinition::FIELD_IMAGE)
-                                            @php $itemMedia = $images[$key.'.'.$index] ?? null; @endphp
+                                            @php $itemMedia = $images[$key.'.'.$index.'.'.$field] ?? null; @endphp
                                             <div class="w-full">
-                                                <x-form.upload :model="'uploads.'.$key.'.'.$index" :label="$fieldLabel" :hint="$imageHint" :media="$itemMedia" :href="$itemMedia?->getUrl()" :remove="$itemMedia ? 'removeListImage(\''.$key.'\', '.$index.')' : null" accept="image/jpeg,image/png,image/webp" :image="true" />
+                                                <x-form.upload :model="'uploads.'.$key.'.'.$index.'.'.$field" :label="$fieldLabel" :hint="$imageHint" :media="$itemMedia" :href="$itemMedia?->getUrl()" :remove="$itemMedia ? 'removeListImage(\''.$key.'\', '.$index.', \''.$field.'\')' : null" accept="image/jpeg,image/png,image/webp" :image="true" />
                                             </div>
                                         @elseif ($spec['kind'] === PageBlockDefinition::FIELD_TOGGLE)
                                             <x-form.toggle :model="$model.'.'.$index.'.'.$field" :label="$fieldLabel" :hint="$field === PageBlockDefinition::HIDDEN ? __('Hidden items stay here and leave the page until you switch this off.') : null" />

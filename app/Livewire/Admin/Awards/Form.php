@@ -21,30 +21,12 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class Form extends ContentForm
 {
-    use ManagesImages {
-        saveImage as private saveImageDetails;
-        removeImage as private removeConfirmedImage;
-    }
+    use ManagesImages;
 
     public function mount(?Award $award = null): void
     {
         $this->initialise($award);
         $this->loadImages();
-    }
-
-    /**
-     * Image details show on the cached roll of honour, so saving them clears it.
-     */
-    public function saveImage(int $id): void
-    {
-        $this->saveImageDetails($id);
-        app(AwardService::class)->flushCache();
-    }
-
-    public function removeImage(): void
-    {
-        $this->removeConfirmedImage();
-        app(AwardService::class)->flushCache();
     }
 
     protected function type(): string

@@ -3,9 +3,7 @@
 namespace Tests\Unit\Services;
 
 use App\Constants\AuditAction;
-use App\Constants\ChatChange;
 use App\Constants\ChatSettings;
-use App\Events\ChatMessageChanged;
 use App\Exceptions\ChatMessageRemovedException;
 use App\Models\AuditLog;
 use App\Models\ChatChannel;
@@ -15,7 +13,6 @@ use App\Services\ChatCorrespondenceService;
 use App\Services\ChatService;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\Test;
@@ -121,9 +118,8 @@ class ChatCorrespondenceServiceTest extends TestCase
     /* ---------------------------------------------------------- pins */
 
     #[Test]
-    public function moderators_pin_and_unpin_with_an_audit_entry_and_a_broadcast_nudge(): void
+    public function moderators_pin_and_unpin_with_an_audit_entry(): void
     {
-        Event::fake([ChatMessageChanged::class]);
         $message = $this->send($this->member, 'Welcome, friends');
 
         $pinned = $this->service->pin($message, $this->admin);
@@ -131,7 +127,6 @@ class ChatCorrespondenceServiceTest extends TestCase
         $this->assertTrue($pinned->isPinned());
         $this->assertSame($this->admin->id, $pinned->pinned_by);
         $this->assertDatabaseHas('audit_logs', ['action' => AuditAction::CHAT_MESSAGE_PINNED, 'user_id' => $this->admin->id, 'subject_id' => $message->id]);
-        Event::assertDispatched(ChatMessageChanged::class, fn (ChatMessageChanged $event): bool => $event->change === ChatChange::Pinned && $event->messageId === $message->id);
 
         $pins = $this->service->pins($this->channel, $this->member);
         $this->assertCount(1, $pins);
@@ -148,7 +143,6 @@ class ChatCorrespondenceServiceTest extends TestCase
         $this->assertNull($message->fresh()->pinned_by);
         $this->assertSame([], $this->service->pins($this->channel, $this->member));
         $this->assertDatabaseHas('audit_logs', ['action' => AuditAction::CHAT_MESSAGE_UNPINNED, 'subject_id' => $message->id]);
-        Event::assertDispatched(ChatMessageChanged::class, fn (ChatMessageChanged $event): bool => $event->change === ChatChange::Unpinned);
     }
 
     #[Test]

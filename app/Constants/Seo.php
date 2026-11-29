@@ -76,7 +76,8 @@ final class Seo
      */
     public static function disallowedPaths(): array
     {
-        return ['/admin', '/community/chat', Locales::SWITCH_PATH];
+        // The document reader's byte streams are not pages (the reader pages themselves are).
+        return ['/admin', '/community/chat', Locales::SWITCH_PATH, '/publications/*/'.DocumentViewer::STREAM_SEGMENT, '/teaching/*/'.DocumentViewer::STREAM_SEGMENT];
     }
 
     /**

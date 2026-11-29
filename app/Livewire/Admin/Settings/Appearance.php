@@ -12,6 +12,7 @@ use App\Constants\ThemeContrast;
 use App\Constants\ThemeTokens;
 use App\Http\Requests\Admin\ThemeImportRequest;
 use App\Http\Requests\Admin\ThemeRequest;
+use App\Livewire\Admin\Concerns\AuthorizesScreen;
 use App\Livewire\Admin\Concerns\NotifiesEditors;
 use App\Models\ColourTheme;
 use App\Services\ColourThemeService;
@@ -41,7 +42,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class Appearance extends Component
 {
-    use AuthorizesRequests, NotifiesEditors, WithFileUploads;
+    use AuthorizesRequests, AuthorizesScreen, NotifiesEditors, WithFileUploads;
 
     public const string CONFIRM_SAVE = 'save';
 
@@ -75,9 +76,17 @@ class Appearance extends Component
 
     public function mount(): void
     {
-        $this->authorize('viewAny', ColourTheme::class);
+        $this->authorizeScreen();
         $this->themes()->installPresets();
         $this->load($this->themes()->active() ?? $this->themes()->brand());
+    }
+
+    /**
+     * Who may see this screen: checked when it opens and again on every update (AuthorizesScreen).
+     */
+    protected function authorizeScreen(): void
+    {
+        $this->authorize('viewAny', ColourTheme::class);
     }
 
     public function select(int $id): void

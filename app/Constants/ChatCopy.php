@@ -32,12 +32,6 @@ final class ChatCopy
 
     public const string PANEL_MEMBERS = 'Members';
 
-    public const string PANEL_ONLINE = 'Online now';
-
-    public const string ONLINE_NONE = 'No one else has been here in the last five minutes.';
-
-    public const string ALL_MEMBERS = 'All members';
-
     public const string PANEL_OPEN = 'About this room';
 
     public const string PANEL_CLOSE = 'Close the panel';
@@ -77,7 +71,10 @@ final class ChatCopy
 
     public const string MEMBER_SUSPENDED = ':name has been suspended.';
 
+    /** Audit-log context of a suspension (never emailed: the member's email names no reason it was not given). */
     public const string MEMBER_SUSPEND_NOTE = 'Suspended by an administrator from the chat.';
+
+    public const string SUSPENDED_FROM_REPORT = 'Suspended from a chat report.';
 
     public const string SEARCH_LABEL = 'Search the conversation';
 
@@ -147,17 +144,11 @@ final class ChatCopy
 
     public const string EMPTY_ATTRIBUTION = 'The archivist';
 
-    public const string MEMBERS_ONLINE_NOTE = 'Messages are visible to approved members and administrators only.';
-
     public const string STATUS_MEMBER = 'Member';
 
     public const string STATUS_ADMIN = 'Administrator';
 
     public const string STATUS_YOU = 'You';
-
-    public const string MESSAGE_FOCUSED = 'Linked message';
-
-    public const string JUMP_TO_LATEST = 'Jump to the latest';
 
     public const string LOAD_OLDER = 'Earlier letters';
 

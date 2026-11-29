@@ -15,6 +15,7 @@ use App\Constants\StatusTone;
 use App\Exceptions\UserManagementException;
 use App\Http\Requests\Admin\StaffInviteRequest;
 use App\Http\Requests\Admin\StaffRoleRequest;
+use App\Livewire\Admin\Concerns\AuthorizesScreen;
 use App\Livewire\Admin\Concerns\NotifiesEditors;
 use App\Livewire\Admin\Concerns\WithDataTable;
 use App\Livewire\Admin\Concerns\WithListToolbar;
@@ -45,7 +46,7 @@ use Livewire\WithPagination;
  */
 class Index extends Component
 {
-    use AuthorizesRequests, NotifiesEditors, WithDataTable, WithListToolbar, WithPagination;
+    use AuthorizesRequests, AuthorizesScreen, NotifiesEditors, WithDataTable, WithListToolbar, WithPagination;
 
     public const int PER_PAGE = DataTable::DEFAULT_PAGE_SIZE;
 
@@ -80,6 +81,14 @@ class Index extends Component
 
     public function mount(): void
     {
+        $this->authorizeScreen();
+    }
+
+    /**
+     * Who may see this screen: checked when it opens and again on every update (AuthorizesScreen).
+     */
+    protected function authorizeScreen(): void
+    {
         $this->authorize('invite', User::class);
     }
 
@@ -102,10 +111,10 @@ class Index extends Component
     {
         return [
             new ListView(ListToolbar::VIEW_ALL, __('All')),
-            new ListView(self::VIEW_STAFF, __('Staff'), [UserRepositoryInterface::FILTER_ROLE => implode(ListToolbar::VALUE_SEPARATOR, Roles::staff())]),
+            new ListView(self::VIEW_STAFF, __('Staff'), [UserRepositoryInterface::FILTER_ROLE => ListToolbar::joinValues(Roles::staff())]),
             new ListView(self::VIEW_MEMBERS, __('Members'), [UserRepositoryInterface::FILTER_COMMUNITY => CommunityStatus::Approved->value]),
             new ListView(self::VIEW_INVITED, __('Invitations pending'), [UserRepositoryInterface::FILTER_ACCOUNT => AccountState::Invited->value]),
-            new ListView(self::VIEW_NO_TWO_FACTOR, __('Staff without two-factor'), [UserRepositoryInterface::FILTER_ROLE => implode(ListToolbar::VALUE_SEPARATOR, Roles::staff()), UserRepositoryInterface::FILTER_TWO_FACTOR => UserRepositoryInterface::NO]),
+            new ListView(self::VIEW_NO_TWO_FACTOR, __('Staff without two-factor'), [UserRepositoryInterface::FILTER_ROLE => ListToolbar::joinValues(Roles::staff()), UserRepositoryInterface::FILTER_TWO_FACTOR => UserRepositoryInterface::NO]),
             new ListView(self::VIEW_DEACTIVATED, __('Deactivated'), [UserRepositoryInterface::FILTER_ACCOUNT => AccountState::Deactivated->value]),
         ];
     }

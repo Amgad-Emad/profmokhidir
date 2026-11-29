@@ -33,8 +33,7 @@
     @vite(['resources/css/app.css', 'resources/js/admin.js'])
     @livewireStyles
 </head>
-<body class="admin-body min-h-screen bg-surface-sunken text-ink tabular-nums" data-placeholder-marker="{{ \App\Constants\Placeholders::MARKER }}" data-placeholder-flag="{{ __(\App\Constants\Placeholders::FLAG) }}" data-placeholder-hint="{{ __(\App\Constants\Placeholders::FLAG_HINT) }}">
-    <x-duotone-filter />
+<body class="admin-body min-h-screen bg-surface-sunken text-ink tabular-nums" data-placeholder-marker="{{ implode('|', \App\Constants\Placeholders::markers()) }}" data-placeholder-flag="{{ __(\App\Constants\Placeholders::FLAG) }}" data-placeholder-hint="{{ __(\App\Constants\Placeholders::FLAG_HINT) }}">
     <a href="#main" class="skip-link">{{ __('Skip to content') }}</a>
 
     <div class="admin-shell lg:flex lg:min-h-screen" x-data="adminShell" x-bind:data-collapsed="collapsed ? 'true' : 'false'" data-collapsed="false"

@@ -8,6 +8,7 @@ use App\Constants\SettingKeys;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\SettingService;
+use Database\Seeders\SettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use InvalidArgumentException;
@@ -28,14 +29,13 @@ class SettingServiceTest extends TestCase
     }
 
     #[Test]
-    public function without_stored_values_the_contact_details_are_empty_and_the_mail_sender_comes_from_config(): void
+    public function without_stored_values_the_notification_address_is_empty_and_the_mail_sender_comes_from_config(): void
     {
         $all = $this->service->all();
 
         $this->assertSame(SettingKeys::all(), array_keys($all));
-        $this->assertNull($all[SettingKeys::CONTACT_EMAIL]);
+        $this->assertNull($all[SettingKeys::NOTIFICATION_EMAIL]);
         $this->assertNull($this->service->notificationAddress());
-        $this->assertSame(['email' => null, 'phone' => null, 'address' => null], $this->service->contact());
         $this->assertSame(config('mail.from.address'), $this->service->mailSender()['address']);
         $this->assertSame(config('mail.from.name'), $this->service->mailSender()['name']);
         $this->assertSame($this->service->defaults(), $all);
@@ -49,25 +49,24 @@ class SettingServiceTest extends TestCase
         $this->assertTrue(Cache::has(CacheKeys::SETTINGS));
 
         $result = $this->service->update([
-            SettingKeys::CONTACT_EMAIL => '  Contact@Example.com ',
-            SettingKeys::CONTACT_PHONE => ' +249 123 ',
-            SettingKeys::CONTACT_ADDRESS => '',
-            SettingKeys::NOTIFICATION_EMAIL => 'Notices@Example.com',
+            SettingKeys::NOTIFICATION_EMAIL => '  Notices@Example.com ',
+            SettingKeys::MAIL_FROM_NAME => ' The Office ',
+            SettingKeys::HIDDEN_SECTIONS => '',
         ], $admin);
 
-        $this->assertSame('contact@example.com', $result[SettingKeys::CONTACT_EMAIL]);
-        $this->assertSame('+249 123', $result[SettingKeys::CONTACT_PHONE]);
-        $this->assertNull($result[SettingKeys::CONTACT_ADDRESS]);
+        $this->assertSame('notices@example.com', $result[SettingKeys::NOTIFICATION_EMAIL]);
+        $this->assertSame('The Office', $result[SettingKeys::MAIL_FROM_NAME]);
+        $this->assertNull($result[SettingKeys::HIDDEN_SECTIONS]);
         $this->assertSame('notices@example.com', $this->service->notificationAddress());
-        $this->assertDatabaseHas('settings', ['key' => SettingKeys::CONTACT_EMAIL, 'value' => 'contact@example.com']);
-        $this->assertDatabaseHas('settings', ['key' => SettingKeys::CONTACT_ADDRESS, 'value' => null]);
+        $this->assertDatabaseHas('settings', ['key' => SettingKeys::NOTIFICATION_EMAIL, 'value' => 'notices@example.com']);
+        $this->assertDatabaseHas('settings', ['key' => SettingKeys::HIDDEN_SECTIONS, 'value' => null]);
 
         $log = $admin->auditLogs()->where('action', AuditAction::SETTINGS_UPDATED)->sole();
-        $this->assertSame(['contact_email', 'contact_phone', 'notification_email'], array_keys($log->meta['changes']));
-        $this->assertEquals(['from' => null, 'to' => 'contact@example.com'], $log->meta['changes'][SettingKeys::CONTACT_EMAIL]);
+        $this->assertSame(['mail_from_name', 'notification_email'], array_keys($log->meta['changes']));
+        $this->assertEquals(['from' => null, 'to' => 'notices@example.com'], $log->meta['changes'][SettingKeys::NOTIFICATION_EMAIL]);
 
         // Saving the same values again changes nothing and is not audited twice.
-        $this->service->update([SettingKeys::CONTACT_EMAIL => 'contact@example.com'], $admin);
+        $this->service->update([SettingKeys::NOTIFICATION_EMAIL => 'notices@example.com'], $admin);
         $this->assertSame(1, $admin->auditLogs()->where('action', AuditAction::SETTINGS_UPDATED)->count());
     }
 
@@ -101,12 +100,49 @@ class SettingServiceTest extends TestCase
     #[Test]
     public function seed_defaults_only_fills_keys_that_were_never_stored(): void
     {
-        Setting::factory()->contactEmail('kept@example.com')->create();
+        Setting::factory()->notificationEmail('kept@example.com')->create();
 
-        $this->service->seedDefaults([SettingKeys::CONTACT_EMAIL => 'seed@example.com', SettingKeys::CONTACT_PHONE => '+1 555']);
+        $this->service->seedDefaults([SettingKeys::NOTIFICATION_EMAIL => 'seed@example.com', SettingKeys::MAIL_FROM_NAME => 'Seeded Sender']);
 
-        $this->assertSame('kept@example.com', $this->service->get(SettingKeys::CONTACT_EMAIL));
-        $this->assertSame('+1 555', $this->service->get(SettingKeys::CONTACT_PHONE));
+        $this->assertSame('kept@example.com', $this->service->get(SettingKeys::NOTIFICATION_EMAIL));
+        $this->assertSame('Seeded Sender', $this->service->get(SettingKeys::MAIL_FROM_NAME));
+    }
+
+    #[Test]
+    public function the_old_site_wide_contact_keys_are_no_longer_settings_and_their_stored_rows_are_left_alone(): void
+    {
+        $old = [SettingKeys::CONTACT_EMAIL, SettingKeys::CONTACT_PHONE, SettingKeys::CONTACT_ADDRESS];
+
+        // Rows stored before the About page took over the contact details.
+        foreach ($old as $key) {
+            Setting::query()->create(['key' => $key, 'value' => 'old '.$key]);
+        }
+        $this->service->flushCache();
+
+        $this->assertCount(9, SettingKeys::all());
+        $this->assertFalse(method_exists(SettingKeys::class, 'retired'));
+        $this->assertFalse(method_exists(SettingKeys::class, 'contact'));
+
+        foreach ($old as $key) {
+            $this->assertNotContains($key, SettingKeys::all());
+            $this->assertFalse(SettingKeys::isValid($key));
+            $this->assertArrayNotHasKey($key, SettingKeys::labels());
+            $this->assertArrayNotHasKey($key, $this->service->defaults());
+            $this->assertArrayNotHasKey($key, $this->service->all());
+        }
+
+        // Seeding stores none of them, and saving other settings keeps the old rows as they were.
+        $this->seed(SettingSeeder::class);
+        $this->service->update([SettingKeys::NOTIFICATION_EMAIL => 'notices@example.com']);
+
+        foreach ($old as $key) {
+            $this->assertDatabaseHas('settings', ['key' => $key, 'value' => 'old '.$key]);
+        }
+        $this->assertSame(count(SettingKeys::all()) + count($old), Setting::query()->count());
+
+        // Nothing can write them through the service any more.
+        $this->expectException(InvalidArgumentException::class);
+        $this->service->update([SettingKeys::CONTACT_EMAIL => 'office@example.com']);
     }
 
     #[Test]

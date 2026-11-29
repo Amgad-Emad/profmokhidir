@@ -13,6 +13,7 @@ use App\Constants\StatusTone;
 use App\Constants\TributeRelationship;
 use App\Constants\TributeStatus;
 use App\Http\Requests\Admin\TributeEditRequest;
+use App\Livewire\Admin\Concerns\AuthorizesScreen;
 use App\Livewire\Admin\Concerns\NotifiesEditors;
 use App\Livewire\Admin\Concerns\WithDataTable;
 use App\Livewire\Admin\Concerns\WithListToolbar;
@@ -44,7 +45,7 @@ use Livewire\WithPagination;
  */
 class Moderate extends Component
 {
-    use AuthorizesRequests, NotifiesEditors, WithDataTable, WithListToolbar, WithPagination;
+    use AuthorizesRequests, AuthorizesScreen, NotifiesEditors, WithDataTable, WithListToolbar, WithPagination;
 
     public const int PER_PAGE = DataTable::DEFAULT_PAGE_SIZE;
 
@@ -59,6 +60,14 @@ class Moderate extends Component
     public array $edit = [];
 
     public function mount(): void
+    {
+        $this->authorizeScreen();
+    }
+
+    /**
+     * Who may see this screen: checked when it opens and again on every update (AuthorizesScreen).
+     */
+    protected function authorizeScreen(): void
     {
         $this->authorize('viewAny', Tribute::class);
     }
@@ -131,7 +140,7 @@ class Moderate extends Component
 
     protected function dataTableMatchingIds(): array
     {
-        return $this->service()->search($this->search, $this->listCriteria(), DataTable::MAX_SELECT_ALL)->getCollection()->modelKeys();
+        return $this->service()->matchingIds($this->search, $this->listCriteria(), DataTable::MAX_SELECT_ALL);
     }
 
     public function approve(int $id): void
@@ -153,16 +162,17 @@ class Moderate extends Component
         $tribute = $this->service()->findOrFail($id);
         $this->authorize('reject', $tribute);
 
-        $previous = [$id => $tribute->status->value];
+        // Everything the decline clears, so Undo puts the tribute back exactly (featured, dates, approver).
+        $previous = [$id => $this->service()->snapshot($tribute)];
         $this->service()->reject($tribute, auth()->user());
         $this->forget($id);
         $this->toast(__('Tribute from :name declined. It will not appear on the site.', ['name' => $tribute->name]), AdminUx::TOAST_SUCCESS, $this->undoWith('restoreStatuses', [$previous]));
     }
 
     /**
-     * The Undo of a decline: each tribute goes back to the status it had.
+     * The Undo of a decline: each tribute goes back as it was.
      *
-     * @param  array<int|string, string>  $statuses
+     * @param  array<int|string, string|array<string, mixed>>  $statuses
      */
     public function restoreStatuses(array $statuses): void
     {
@@ -222,7 +232,7 @@ class Moderate extends Component
             $tribute = $this->service()->find((int) $id);
 
             if ($tribute !== null && $tribute->status !== TributeStatus::Rejected) {
-                $previous[(int) $id] = $tribute->status->value;
+                $previous[(int) $id] = $this->service()->snapshot($tribute);
             }
         }
 

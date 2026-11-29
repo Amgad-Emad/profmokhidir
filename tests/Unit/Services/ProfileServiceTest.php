@@ -107,4 +107,56 @@ class ProfileServiceTest extends TestCase
         $profile = $this->service->save(['contact_email_public' => '   ']);
         $this->assertNull($profile->contact_email_public);
     }
+
+    #[Test]
+    public function a_draft_waits_beside_a_published_profile_without_changing_what_visitors_see(): void
+    {
+        $profile = Profile::factory()->published()->create(['name' => ['en' => 'Published', 'ar' => 'منشور'], 'full_bio' => ['en' => '<p>Bio</p>']]);
+        $this->assertSame('Published', $this->service->get()?->name);
+
+        $profile = $this->service->saveDraft($profile, [
+            'name' => ['en' => 'Edited', 'ar' => 'معدّل'],
+            'full_bio' => ['en' => '<p>New</p><script>x()</script>'],
+            'status' => ContentStatus::Draft->value,
+        ]);
+
+        $this->assertTrue($this->service->hasDraft($profile));
+        // The row, its status and the cached public profile are as they were.
+        $this->assertSame('Published', $profile->getTranslation('name', 'en'));
+        $this->assertTrue($profile->isPublished());
+        $this->assertSame('Published', $this->service->get()?->name);
+
+        // With the draft: every language, cleaned as a save would clean it, never the status.
+        $edited = $this->service->withDraft($profile);
+        $this->assertSame('Edited', $edited->getTranslation('name', 'en'));
+        $this->assertSame('معدّل', $edited->getTranslation('name', 'ar'));
+        $this->assertSame('<p>New</p>', $edited->getTranslation('full_bio', 'en'));
+        $this->assertTrue($edited->isPublished());
+        $this->assertSame('Edited', $this->service->previewed()?->getTranslation('name', 'en'));
+        $this->assertSame('Published', $profile->refresh()->getTranslation('name', 'en'));
+    }
+
+    #[Test]
+    public function a_draft_that_changes_nothing_is_not_kept_and_saving_or_discarding_clears_it(): void
+    {
+        $profile = Profile::factory()->published()->create(['name' => ['en' => 'Published', 'ar' => 'منشور'], 'title' => ['en' => 'Professor']]);
+
+        $profile = $this->service->saveDraft($profile, ['name' => ['en' => 'Published', 'ar' => 'منشور'], 'title' => ['en' => 'Professor', 'ar' => null]]);
+        $this->assertFalse($this->service->hasDraft($profile));
+        $this->assertSame('Published', $this->service->previewed()?->getTranslation('name', 'en'));
+
+        // A change in Arabic alone is a change.
+        $profile = $this->service->saveDraft($profile, ['name' => ['en' => 'Published', 'ar' => 'اسم آخر']]);
+        $this->assertTrue($this->service->hasDraft($profile));
+
+        $profile = $this->service->discardDraft($profile);
+        $this->assertFalse($this->service->hasDraft($profile));
+        $this->assertSame('منشور', $profile->getTranslation('name', 'ar'));
+
+        $profile = Profile::factory()->published()->withDraft(['title' => ['en' => 'Waiting']])->create()->refresh();
+        $this->assertTrue($this->service->hasDraft($profile));
+        $saved = $this->service->save(['title' => ['en' => 'Saved']]);
+        $this->assertFalse($this->service->hasDraft($saved));
+        $this->assertSame('Saved', $saved->getTranslation('title', 'en'));
+    }
 }

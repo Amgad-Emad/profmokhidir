@@ -23,9 +23,6 @@ final class Typesetting
 
     public const int MEASURE_MAX_CHARS = 72;
 
-    /** Drop caps span this many lines of the paragraph they open. */
-    public const int DROP_CAP_LINES = 3;
-
     /**
      * <x-drop-cap> in Arabic: letters join, so instead of a dropped initial the first word of the first
      * paragraph is wrapped in this class and set in Amiri 700 (resources/css/locale.css).

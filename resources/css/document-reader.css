@@ -1,0 +1,190 @@
+/*
+ | The on-site document reader (documents/read.blade.php): a quiet toolbar and
+ | the pages of a PDF on the page's surface, one under the other, each a canvas
+ | with a transparent text layer over it (PDF.js, so the words can be read
+ | aloud, found and selected). Brand tokens only. On paper only a short notice
+ | prints, as on the CV.
+ */
+
+@layer components {
+    .document-reader {
+        margin-block-start: 2.5rem;
+    }
+
+    .document-reader__toolbar {
+        position: sticky;
+        inset-block-start: calc(var(--masthead-height, 4.5rem) + 0.5rem);
+        z-index: 10;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.5rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+        background: var(--surface-panel);
+        color: var(--ink);
+    }
+
+    .document-reader__group {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .document-reader__button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+        padding-inline: 0.75rem;
+        border: 1px solid var(--rule-strong);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--ink);
+        font: 500 0.9375rem/1 var(--font-sans);
+        cursor: pointer;
+    }
+
+    .document-reader__button:hover:not(:disabled) {
+        background: var(--surface-raised);
+    }
+
+    .document-reader__button:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+    }
+
+    .document-reader__button[aria-disabled='true'] {
+        opacity: 0.45;
+        cursor: default;
+    }
+
+    .document-reader__status {
+        min-width: 6rem;
+        text-align: center;
+        font: 500 0.9375rem/1.2 var(--font-sans);
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Zoomed in, a page is wider than the column: the pages scroll sideways rather than being cut. */
+    .document-reader__pages {
+        display: grid;
+        justify-items: safe center;
+        gap: 1.5rem;
+        margin-block-start: 1.5rem;
+        overflow-x: auto;
+    }
+
+    .document-reader__page {
+        position: relative;
+        width: 100%;
+        min-height: 12rem;
+        /* What the PDF.js text layer needs to size and place the words (pdf_viewer.css sets them on :root). */
+        --user-unit: 1;
+        --total-scale-factor: calc(var(--scale-factor, 1) * var(--user-unit));
+        --scale-round-x: 1px;
+        --scale-round-y: 1px;
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+        /* Before a page is drawn the panel shows; PDF.js then paints the PDF's own page (its paper colour) over it. */
+        background: var(--surface-panel);
+        overflow: hidden;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+
+    .document-reader__page canvas {
+        display: block;
+    }
+
+    .document-reader__message {
+        margin-block-start: 1.5rem;
+        padding: 1.5rem;
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+        color: var(--ink-body);
+    }
+
+    .document-reader__noscript,
+    .document-reader__print-notice {
+        margin-block-start: 1.5rem;
+        color: var(--ink-muted);
+    }
+
+    .document-reader__print-notice {
+        display: none;
+    }
+
+    /* PDF.js text layer (from pdfjs-dist/web/pdf_viewer.css, trimmed to what the reader uses). */
+    .document-reader .textLayer {
+        position: absolute;
+        inset: 0;
+        overflow: clip;
+        opacity: 1;
+        line-height: 1;
+        text-align: initial;
+        letter-spacing: normal;
+        word-spacing: normal;
+        text-size-adjust: none;
+        forced-color-adjust: none;
+        transform-origin: 0 0;
+        caret-color: CanvasText;
+        z-index: 0;
+        user-select: text;
+        --min-font-size: 1;
+        --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+        --min-font-size-inv: calc(1 / var(--min-font-size));
+    }
+
+    .document-reader .textLayer :is(span, br) {
+        position: absolute;
+        color: transparent;
+        white-space: pre;
+        cursor: text;
+        transform-origin: 0% 0%;
+        user-select: text;
+    }
+
+    .document-reader .textLayer > :not(.markedContent),
+    .document-reader .textLayer .markedContent span:not(.markedContent) {
+        z-index: 1;
+        --font-height: 0;
+        font-size: calc(var(--text-scale-factor) * var(--font-height));
+        --scale-x: 1;
+        --rotate: 0deg;
+        transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+    }
+
+    .document-reader .textLayer .markedContent {
+        display: contents;
+    }
+
+    .document-reader .textLayer ::selection {
+        background: color-mix(in srgb, var(--focus) 30%, transparent);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .document-reader__pages {
+        scroll-behavior: auto;
+    }
+}
+
+@media print {
+    /* Read on the site only: on paper only a short notice prints. */
+    .document-reader__toolbar,
+    .document-reader__pages,
+    .document-reader__message {
+        display: none !important;
+    }
+
+    .document-reader__print-notice {
+        display: block !important;
+        font-family: var(--font-display);
+        font-style: italic;
+        font-size: 14pt;
+    }
+}

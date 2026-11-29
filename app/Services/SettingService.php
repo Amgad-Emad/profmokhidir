@@ -15,7 +15,7 @@ use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use InvalidArgumentException;
 
 /**
- * Site settings: the public contact details, the address that receives staff
+ * Site settings: the address that receives staff
  * notifications (tributes awaiting review, new community applications) and
  * the mail sender, and whether (and how large) members may attach files in the
  * community chat, and whether the first-party visitor analytics is on. Values are cached; saving flushes the cache, writes the
@@ -63,17 +63,14 @@ class SettingService
     }
 
     /**
-     * What applies when nothing has been stored: contact details and the
-     * notification address are empty, the mail sender comes from config.
+     * What applies when nothing has been stored: the notification address is
+     * empty, the mail sender comes from config.
      *
      * @return array<string, string|null>
      */
     public function defaults(): array
     {
         return [
-            SettingKeys::CONTACT_EMAIL => null,
-            SettingKeys::CONTACT_PHONE => null,
-            SettingKeys::CONTACT_ADDRESS => null,
             SettingKeys::NOTIFICATION_EMAIL => null,
             SettingKeys::MAIL_FROM_NAME => self::$configuredSender[SettingKeys::MAIL_FROM_NAME] ?? null,
             SettingKeys::MAIL_FROM_ADDRESS => self::$configuredSender[SettingKeys::MAIL_FROM_ADDRESS] ?? null,
@@ -106,7 +103,7 @@ class SettingService
             $this->guardKey((string) $key);
             $clean = self::clean($value);
 
-            if ($clean !== null && in_array($key, [SettingKeys::CONTACT_EMAIL, SettingKeys::NOTIFICATION_EMAIL, SettingKeys::MAIL_FROM_ADDRESS], true)) {
+            if ($clean !== null && in_array($key, [SettingKeys::NOTIFICATION_EMAIL, SettingKeys::MAIL_FROM_ADDRESS], true)) {
                 $clean = mb_strtolower($clean);
             }
 
@@ -151,22 +148,6 @@ class SettingService
             $this->settings->putMany($missing);
             $this->flushCache();
         }
-    }
-
-    /**
-     * Public contact details for the site.
-     *
-     * @return array{email: string|null, phone: string|null, address: string|null}
-     */
-    public function contact(): array
-    {
-        $all = $this->all();
-
-        return [
-            'email' => $all[SettingKeys::CONTACT_EMAIL],
-            'phone' => $all[SettingKeys::CONTACT_PHONE],
-            'address' => $all[SettingKeys::CONTACT_ADDRESS],
-        ];
     }
 
     /**

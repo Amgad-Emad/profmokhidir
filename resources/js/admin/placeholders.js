@@ -6,6 +6,8 @@
  */
 export function watchPlaceholders({ placeholderMarker: marker, placeholderFlag: flag, placeholderHint: hint }) {
     if (!marker) return;
+    // Sample text is marked in each language ("[Placeholder]|[نص مؤقت]").
+    const markers = marker.split('|').filter(Boolean);
 
     const valueOf = (field) => {
         const editor = field.querySelector('.ProseMirror');
@@ -19,7 +21,8 @@ export function watchPlaceholders({ placeholderMarker: marker, placeholderFlag: 
         document.querySelectorAll('[data-edit-screen] [data-form-field]').forEach((field) => {
             const label = field.querySelector(':scope > .form-label');
             if (!label) return;
-            const has = valueOf(field).includes(marker);
+            const value = valueOf(field);
+            const has = markers.some((one) => value.includes(one));
             let badge = label.querySelector('[data-placeholder-flag]');
 
             field.toggleAttribute('data-placeholder', has);

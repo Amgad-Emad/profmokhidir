@@ -41,6 +41,7 @@ class TeachingPageService
      *     active: array{topic: string|null, type: TeachingMaterialType|null},
      *     isFiltered: bool,
      *     downloadable: array<int, bool>,
+     *     readUrls: array<int, ?string>,
      *     downloadUrls: array<int, ?string>,
      *     canSeeMembers: bool,
      *     hasAny: bool,
@@ -70,8 +71,13 @@ class TeachingPageService
             'types' => $this->types($all),
             'active' => ['topic' => $activeTopic, 'type' => $activeType],
             'isFiltered' => $activeTopic !== null || $activeType !== null,
+            // Whether the viewer may open each file at all (members-only ones for members); then how:
+            // read on the site (its reader page) or downloaded.
             'downloadable' => $filtered->mapWithKeys(fn (TeachingMaterial $material): array => [
-                (int) $material->getKey() => $this->materials->canDownload($material, $viewer),
+                (int) $material->getKey() => $this->materials->canRead($material, $viewer),
+            ])->all(),
+            'readUrls' => $filtered->mapWithKeys(fn (TeachingMaterial $material): array => [
+                (int) $material->getKey() => $this->materials->canRead($material, $viewer) ? $this->materials->readUrl($material) : null,
             ])->all(),
             'downloadUrls' => $filtered->mapWithKeys(fn (TeachingMaterial $material): array => [
                 (int) $material->getKey() => $this->materials->canDownload($material, $viewer) ? $this->materials->downloadUrl($material) : null,
@@ -100,10 +106,15 @@ class TeachingPageService
 
         foreach ($grouped as $name => $materials) {
             $name = (string) $name;
-            $description = $all
-                ->filter(fn (TeachingMaterial $material): bool => (string) $material->course === $name)
-                ->map(fn (TeachingMaterial $material): string => trim((string) $material->course_description))
-                ->first(fn (string $text): bool => $text !== '');
+            $ofCourse = $all->filter(fn (TeachingMaterial $material): bool => (string) $material->course === $name);
+            // The description written in the page's language wins, whichever material holds it; only
+            // when the course has none does another language's (the English) stand in.
+            $own = $ofCourse->first(fn (TeachingMaterial $material): bool => $material->filledIn('course_description', app()->getLocale()));
+            $description = $own !== null
+                ? trim((string) $own->getTranslation('course_description', app()->getLocale(), false))
+                : $ofCourse
+                    ->map(fn (TeachingMaterial $material): string => trim((string) $material->course_description))
+                    ->first(fn (string $text): bool => $text !== '');
 
             $courses[] = [
                 'name' => $name,

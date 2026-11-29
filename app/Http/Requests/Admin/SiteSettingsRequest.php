@@ -12,7 +12,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * The site settings form: public contact details, the notification address
+ * The site settings form: the sections shown, the notification address,
  * the mail sender, the community chat upload switch and limits, and the
  * visitor analytics switch, and the digits used on Arabic pages.
  */
@@ -29,9 +29,6 @@ class SiteSettingsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            SettingKeys::CONTACT_EMAIL => ['nullable', 'string', 'email', 'max:255'],
-            SettingKeys::CONTACT_PHONE => ['nullable', 'string', 'max:40', 'regex:/^[0-9+()\s.-]+$/'],
-            SettingKeys::CONTACT_ADDRESS => ['nullable', 'string', 'max:500'],
             SettingKeys::NOTIFICATION_EMAIL => ['nullable', 'string', 'email', 'max:255'],
             SettingKeys::MAIL_FROM_NAME => ['nullable', 'string', 'max:120'],
             SettingKeys::MAIL_FROM_ADDRESS => ['nullable', 'string', 'email', 'max:255'],
@@ -59,7 +56,6 @@ class SiteSettingsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            SettingKeys::CONTACT_PHONE.'.regex' => __('Use digits, spaces, brackets, dots, dashes and a leading + only.'),
         ];
     }
 }

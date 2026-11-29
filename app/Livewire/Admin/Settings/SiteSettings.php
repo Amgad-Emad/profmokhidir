@@ -8,6 +8,7 @@ use App\Constants\AdminNavigation;
 use App\Constants\Sections;
 use App\Constants\SettingKeys;
 use App\Http\Requests\Admin\SiteSettingsRequest;
+use App\Livewire\Admin\Concerns\AuthorizesScreen;
 use App\Livewire\Admin\Concerns\NotifiesEditors;
 use App\Models\Setting;
 use App\Services\NavigationService;
@@ -18,14 +19,14 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Livewire\Component;
 
 /**
- * Site settings (admin only): public contact details, the address that
+ * Site settings (admin only): which sections visitors see, the address that
  * receives tribute and community notifications, the mail sender, and the
  * community chat upload switch and size limits, and the visitor analytics
  * switch (off until the client approves it), and the digits of Arabic pages.
  */
 class SiteSettings extends Component
 {
-    use AuthorizesRequests, NotifiesEditors;
+    use AuthorizesRequests, AuthorizesScreen, NotifiesEditors;
 
     public const string FIELD_PREFIX = 'form.';
 
@@ -37,11 +38,19 @@ class SiteSettings extends Component
 
     public function mount(): void
     {
-        $this->authorize('viewAny', Setting::class);
+        $this->authorizeScreen();
         $this->form = $this->settings()->all();
         $this->form[SettingKeys::CHAT_UPLOADS_ENABLED] = $this->form[SettingKeys::CHAT_UPLOADS_ENABLED] !== '0';
         $this->form[SettingKeys::ANALYTICS_ENABLED] = $this->form[SettingKeys::ANALYTICS_ENABLED] === '1';
         $this->loadShown();
+    }
+
+    /**
+     * Who may see this screen: checked when it opens and again on every update (AuthorizesScreen).
+     */
+    protected function authorizeScreen(): void
+    {
+        $this->authorize('viewAny', Setting::class);
     }
 
     public function save(): void

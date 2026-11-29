@@ -63,7 +63,7 @@ class StyleguideRouteTest extends TestCase
         $this->get(route('styleguide'))
             ->assertOk()
             ->assertDontSee('livewire', false)
-            ->assertSee('id="duotone-archive"', false)
+            ->assertDontSee('duotone-archive', false)
             ->assertSee(Typography::path(Typography::FILE_SANS), false);
     }
 }

@@ -12,6 +12,7 @@ use App\Services\SettingService;
 use App\Services\TypesetterService;
 use App\Support\LocalizedUrlGenerator;
 use App\Support\PreviewContext;
+use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\DevCommands;
@@ -20,8 +21,12 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -52,6 +57,8 @@ class AppServiceProvider extends ServiceProvider
         // Carbon keeps its locale in a static: start every application in the configured language
         // (SetLocale switches it per request).
         Carbon::setLocale($this->app->getLocale());
+
+        $this->forceApplicationUrl();
 
         Gate::define('access-admin', fn (User $user): bool => $user->canAccessAdmin());
 
@@ -93,13 +100,28 @@ class AppServiceProvider extends ServiceProvider
 
         // Analytics beacons per address per minute. The key is an HMAC of the address, so even the
         // short-lived limiter entry never holds the IP itself.
+        // The document reader's byte streams: generous for reading, too low for scraping every file.
+        RateLimiter::for(RateLimits::DOCUMENT_VIEW, function (Request $request) {
+            return Limit::perMinute(RateLimits::DOCUMENT_VIEW_PER_MINUTE)->by((string) ($request->user()?->getKey() ?? $request->ip()));
+        });
+
         RateLimiter::for(RateLimits::ANALYTICS_COLLECT, function (Request $request) {
             return Limit::perMinute(RateLimits::ANALYTICS_COLLECT_PER_MINUTE)->by(hash_hmac('sha256', (string) $request->ip(), (string) config('app.key')));
         });
 
-        // Livewire re-applies these route middleware on every component update,
-        // so a suspended member is refused on the very next poll or send.
-        Livewire::addPersistentMiddleware([EnsureCommunityMember::class, EnsureAccountIsActive::class]);
+        // Livewire re-applies these route middleware on every component update (with the
+        // route's own arguments), so a suspended member is refused on the very next poll or
+        // send, and an admin screen's role, permission and verified-email gates hold for its
+        // updates too, not only for the page load: a copied snapshot renders nothing for an
+        // account the page itself would refuse. Livewire already keeps auth and can.
+        Livewire::addPersistentMiddleware([
+            EnsureCommunityMember::class,
+            EnsureAccountIsActive::class,
+            EnsureEmailIsVerified::class,
+            RoleMiddleware::class,
+            PermissionMiddleware::class,
+            RoleOrPermissionMiddleware::class,
+        ]);
 
         // The mail sender comes from the site settings. It is applied when the mail
         // manager is first resolved (not at boot, which would fix the cache store
@@ -111,6 +133,24 @@ class AppServiceProvider extends ServiceProvider
                 // Not migrated yet.
             }
         });
+    }
+
+    /**
+     * Every absolute URL (links, redirects, signed links, assets, the sitemap, and the links in
+     * password-reset and verification emails) is built from APP_URL, never from the request's Host
+     * header, which the client chooses. Without APP_URL the framework's default stays.
+     */
+    private function forceApplicationUrl(): void
+    {
+        $root = rtrim((string) config('app.url'), '/');
+        $scheme = parse_url($root, PHP_URL_SCHEME);
+
+        if (! is_string($scheme) || ! is_string(parse_url($root, PHP_URL_HOST))) {
+            return;
+        }
+
+        URL::forceRootUrl($root);
+        URL::forceScheme($scheme);
     }
 
     /**

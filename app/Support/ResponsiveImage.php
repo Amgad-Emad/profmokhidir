@@ -34,6 +34,18 @@ final class ResponsiveImage
         return $media->getUrl();
     }
 
+    /**
+     * The address with the file's last change added (?v=…), so an admin screen shows a replaced
+     * image at once. A signed address (a withheld file) carries its version already, and
+     * anything added would break its signature.
+     */
+    public static function versionedUrl(Media $media, string $conversion = ''): string
+    {
+        $url = $media->getUrl($conversion);
+
+        return str_contains($url, '?') ? $url : $url.'?v='.$media->updated_at?->timestamp;
+    }
+
     public static function srcset(Media $media): ?string
     {
         $sources = [];

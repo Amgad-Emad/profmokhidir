@@ -324,8 +324,6 @@ document.addEventListener('alpine:init', () => {
                 }
                 this.scrollToBottom(false);
             });
-
-            this.listenForBroadcasts();
         },
 
         destroy() {
@@ -1544,19 +1542,6 @@ document.addEventListener('alpine:init', () => {
             if (!this.paused && !this.expired && !this.accessLost) {
                 this.sync(); // catch up from the cursor as soon as the tab returns
             }
-        },
-
-        /* ---------------------------------------------------------- Reverb */
-
-        listenForBroadcasts() {
-            if (this.config.transport !== 'broadcast' || !window.Echo) return;
-
-            window.Echo.private(`community.chat.${this.channelId}`)
-                .listen('.message.sent', () => this.sync())
-                .listen('.message.edited', () => this.sync())
-                .listen('.message.deleted', () => this.sync())
-                .listen('.message.pinned', () => this.sync())
-                .listen('.message.unpinned', () => this.sync());
         },
     }));
 });

@@ -8,7 +8,7 @@ namespace App\Constants;
  * Section cards (<x-section-card>): the "explore" cards that lead from the home
  * page and About into a section. Each card is one link: the section's chapter
  * numeral in the label style, its page heading in Cormorant, its intro in one or
- * two lines and "Explore →" on the bottom edge, with an optional duotone strip
+ * two lines and "Explore →" on the bottom edge, with an optional image strip
  * from the section page's card image (Admin › Pages). The grid (.section-cards)
  * fills the content width: auto-fit columns of at least MIN_COLUMN_PX, GAP_PX
  * apart, so four or three cards a row on desktop, two on tablet, one on phones.
@@ -41,11 +41,8 @@ final class SectionCards
 
     public const string ARROW = '→';
 
-    /** The image block of a section page (Admin › Pages) that gives its card a duotone strip. */
+    /** The image block of a section page (Admin › Pages) that gives its card an image strip. */
     public const string IMAGE_BLOCK = 'card_image';
-
-    /** The strip's shape. */
-    public const string IMAGE_ASPECT = '3 / 1';
 
     public const string IMAGE_SIZES = '(min-width: 1024px) 24rem, (min-width: 640px) 50vw, 100vw';
 }

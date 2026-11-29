@@ -12,13 +12,13 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * A brand photograph: responsive WebP sources from the media conversions, the
- * treatment class (warm monochrome portrait or evergreen duotone archive), the
+ * treatment class (a hook for the frame; every photo keeps its original colours), the
  * recorded width/height so the frame is reserved before the image loads, and a
  * museum-label caption (title, place and year). `tone` is the caption ink: "ivory" on
  * evergreen surfaces (brass), "evergreen" on ivory surfaces (bronze). With
  * `lightbox`, the frame becomes a link the gallery lightbox picks up. With
- * `label`, the caption is set as a museum label (<x-museum-label>); with
- * `lift`, an archive photo's duotone lifts gently toward the original on hover.
+ * `label`, the caption is set as a museum label (<x-museum-label>). `lift` is
+ * accepted and ignored.
  */
 class Photo extends Component
 {
@@ -90,8 +90,8 @@ class Photo extends Component
     }
 
     /**
-     * Photos show in their original colours, so there is no duotone to lift
-     * toward the original on hover any more; `lift` is accepted and ignored.
+     * Photos show in their original colours, so there is nothing to lift
+     * toward the original on hover; `lift` is accepted and ignored.
      */
     public function lifts(): bool
     {

@@ -12,7 +12,8 @@
     $model = 'arabic.'.$key;
     $englishBlock = 'form.'.$key;
     $enteredOnly = \App\Constants\Pages::showsOnlyEntered($pageKey ?? '');
-    $shown = $block->localized()->translate($english);
+    // What Arabic pages show when this tab is left empty: always in Arabic, whatever the dashboard's language.
+    $shown = $block->localized(\App\Constants\Locales::AR)->translate($english, \App\Constants\Locales::AR);
     // The English tab's hint, word for word; elsewhere than an entered-only page, plus what an empty field does.
     $fallback = $enteredOnly ? null : __('Left empty, Arabic pages show the wording in the placeholder.');
     $hint = trim(implode(' ', array_filter([$sharedHint ?? null, $fallback]))) ?: null;
@@ -88,9 +89,9 @@
                                     @if ($spec['kind'] === PageBlockDefinition::FIELD_ROUTE)
                                         <x-form.select @class(['form-col--half' => $half]) :model="$englishModel.$field" :id="$sharedId" :label="$fieldLabel" :options="$linkOptions" :optional="false" />
                                     @elseif ($spec['kind'] === PageBlockDefinition::FIELD_IMAGE)
-                                        @php $itemMedia = $images[$key.'.'.$index] ?? null; @endphp
+                                        @php $itemMedia = $images[$key.'.'.$index.'.'.$field] ?? null; @endphp
                                         <div class="w-full">
-                                            <x-form.upload :model="'uploads.'.$key.'.'.$index" :id="'uploads-'.$key.'-'.$index.'-ar'" :label="$fieldLabel" :hint="$imageHint" :media="$itemMedia" :href="$itemMedia?->getUrl()" :remove="$itemMedia ? 'removeListImage(\''.$key.'\', '.$index.')' : null" accept="image/jpeg,image/png,image/webp" :image="true" />
+                                            <x-form.upload :model="'uploads.'.$key.'.'.$index.'.'.$field" :id="'uploads-'.$key.'-'.$index.'-'.$field.'-ar'" :label="$fieldLabel" :hint="$imageHint" :media="$itemMedia" :href="$itemMedia?->getUrl()" :remove="$itemMedia ? 'removeListImage(\''.$key.'\', '.$index.', \''.$field.'\')' : null" accept="image/jpeg,image/png,image/webp" :image="true" />
                                         </div>
                                     @elseif ($spec['kind'] === PageBlockDefinition::FIELD_TOGGLE)
                                         <x-form.toggle :model="$englishModel.$field" :id="$sharedId" :label="$fieldLabel" :hint="$field === PageBlockDefinition::HIDDEN ? __('Hidden items stay here and leave the page until you switch this off.') : null" />

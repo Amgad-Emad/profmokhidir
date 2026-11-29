@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Constants\Locales;
 use App\Constants\PageBlockType;
 use App\Constants\PageLinks;
 
@@ -17,13 +18,19 @@ use App\Constants\PageLinks;
  */
 final class PageBlockValue
 {
-    public static function normalise(PageBlockDefinition $definition, mixed $value): mixed
+    /**
+     * @param  bool  $keepBlank  keep list items whose fields are all empty (the editor's own reads
+     *                           and saves: an item written only in Arabic has an empty English side,
+     *                           and must stay at its place so the two languages stay aligned). The
+     *                           public pages leave it out, so it shows on Arabic pages only.
+     */
+    public static function normalise(PageBlockDefinition $definition, mixed $value, bool $keepBlank = false): mixed
     {
         return match ($definition->type) {
             PageBlockType::ShortText => self::shortText($definition, $value),
             PageBlockType::LongText => self::longText($definition, $value),
             PageBlockType::Link => self::link($definition, $value),
-            PageBlockType::List => self::items($definition, $value),
+            PageBlockType::List => self::items($definition, $value, $keepBlank),
             PageBlockType::Image => self::image($value),
             PageBlockType::Seo => self::seo($definition, $value),
         };
@@ -66,7 +73,9 @@ final class PageBlockValue
      */
     public static function fromArabicForm(PageBlockDefinition $definition, mixed $form, mixed $english): mixed
     {
-        $localized = $definition->localized();
+        // The Arabic version is built in Arabic whatever the dashboard's language: on an English
+        // dashboard the request locale is English, and untranslated built-in copy must still be Arabic.
+        $localized = $definition->localized(Locales::AR);
 
         switch ($definition->type) {
             case PageBlockType::ShortText:
@@ -118,7 +127,7 @@ final class PageBlockValue
 
                     foreach ($definition->editableFields() as $field => $spec) {
                         if ($spec['kind'] === PageBlockDefinition::FIELD_TEXT) {
-                            $item[$field] = self::text($arabic[$field] ?? null, $spec['max']) ?? $definition->translate($item[$field] ?? '');
+                            $item[$field] = self::text($arabic[$field] ?? null, $spec['max']) ?? $definition->translate($item[$field] ?? '', Locales::AR);
                         }
                     }
 
@@ -162,10 +171,10 @@ final class PageBlockValue
 
             foreach ($definition->editableFields() as $field => $spec) {
                 if ($spec['kind'] === PageBlockDefinition::FIELD_TEXT) {
-                    $stored = is_array($source) && is_string($source[$field] ?? null) ? $source[$field] : '';
+                    $text = is_array($source) && is_string($source[$field] ?? null) ? $source[$field] : '';
                     // A field that only holds the English words (filled in when it was left empty) shows as
                     // empty, with the English as its placeholder, so it reads as "not translated yet".
-                    $arabic[$field] = is_array($item) && $stored === ($item[$field] ?? null) ? '' : $stored;
+                    $arabic[$field] = is_array($item) && $text === ($item[$field] ?? null) ? '' : $text;
                 }
             }
 
@@ -173,6 +182,32 @@ final class PageBlockValue
         }
 
         return $items;
+    }
+
+    /**
+     * Every media item a block value names: an image block's own, each list
+     * item's (its photo, media_id, and any other image field, such as a
+     * milestone's m1_media_id), in any language of a stored locale map.
+     *
+     * @return list<int>
+     */
+    public static function mediaIds(mixed $value): array
+    {
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $ids = [];
+
+        foreach ($value as $key => $item) {
+            if (is_string($key) && ($key === 'media_id' || str_ends_with($key, '_media_id')) && is_numeric($item)) {
+                $ids[] = (int) $item;
+            } elseif (is_array($item)) {
+                array_push($ids, ...self::mediaIds($item));
+            }
+        }
+
+        return $ids;
     }
 
     /**
@@ -250,7 +285,7 @@ final class PageBlockValue
     /**
      * @return list<array<string, string>>
      */
-    private static function items(PageBlockDefinition $definition, mixed $value): array
+    private static function items(PageBlockDefinition $definition, mixed $value, bool $keepBlank = false): array
     {
         $defaults = (array) $definition->default;
 
@@ -260,7 +295,48 @@ final class PageBlockValue
 
         return $definition->fixedItems
             ? self::fixedItems($definition, $value, $defaults)
-            : self::freeItems($definition, $value, $defaults);
+            : self::freeItems($definition, $value, $defaults, $keepBlank);
+    }
+
+    /**
+     * An editor-added list (chapters, figures, cards, footer links, rules) as the edit screen
+     * holds it in two languages, side by side by position, reduced to the pairs worth storing:
+     * a pair is dropped only when its English item would be dropped (left blank, or missing a
+     * required field) and its Arabic item holds no words. Both lists are re-indexed together, so
+     * each Arabic text stays with its own item; an item written only in Arabic is kept. Fixed
+     * lists (matched by key) pass through as they are.
+     *
+     * @param  array<mixed>  $english  the English form's items
+     * @param  array<mixed>  $arabic  the Arabic tab's items (PageBlockValue::arabicForm())
+     * @return array{english: list<mixed>, arabic: list<mixed>, dropped: list<int>} dropped: the positions left out
+     */
+    public static function pairedLists(PageBlockDefinition $definition, array $english, array $arabic): array
+    {
+        $english = array_values($english);
+        $arabic = array_values($arabic);
+
+        if ($definition->type !== PageBlockType::List || $definition->fixedItems) {
+            return ['english' => $english, 'arabic' => $arabic, 'dropped' => []];
+        }
+
+        $keptEnglish = [];
+        $keptArabic = [];
+        $dropped = [];
+
+        foreach ($english as $index => $item) {
+            $words = is_array($arabic[$index] ?? null) ? $arabic[$index] : [];
+
+            if (! is_array($item) || self::cleanFreeItem($definition, $item, self::hasWords($words)) === null) {
+                $dropped[] = $index;
+
+                continue;
+            }
+
+            $keptEnglish[] = $item;
+            $keptArabic[] = $words;
+        }
+
+        return ['english' => $keptEnglish, 'arabic' => $keptArabic, 'dropped' => $dropped];
     }
 
     /**
@@ -310,59 +386,24 @@ final class PageBlockValue
     }
 
     /**
-     * Lists editors add to (conduct rules, footer links): blank items and links
-     * to destinations not in the list are dropped; an emptied list returns to
-     * the default.
+     * Lists editors add to (conduct rules, footer links): blank items (unless
+     * $keepBlank) and links to destinations not in the list are dropped; an
+     * emptied list returns to the default.
      *
      * @param  array<mixed>  $value
      * @param  array<int, array<string, string>>  $defaults
      * @return list<array<string, string>>
      */
-    private static function freeItems(PageBlockDefinition $definition, array $value, array $defaults): array
+    private static function freeItems(PageBlockDefinition $definition, array $value, array $defaults, bool $keepBlank = false): array
     {
         $items = [];
 
         foreach ($value as $item) {
-            if (! is_array($item)) {
-                continue;
+            $clean = is_array($item) ? self::cleanFreeItem($definition, $item, $keepBlank) : null;
+
+            if ($clean !== null) {
+                $items[] = $clean;
             }
-
-            $clean = [];
-
-            foreach ($definition->editableFields() as $field => $spec) {
-                if ($spec['kind'] === PageBlockDefinition::FIELD_IMAGE) {
-                    $clean[$field] = self::id($item[$field] ?? null);
-
-                    continue;
-                }
-
-                if ($spec['kind'] === PageBlockDefinition::FIELD_TOGGLE) {
-                    $clean[$field] = filter_var($item[$field] ?? false, FILTER_VALIDATE_BOOL);
-
-                    continue;
-                }
-
-                $text = self::text($item[$field] ?? null, $spec['max']);
-
-                if ($text === null && ! PageBlockDefinition::isRequired($spec)) {
-                    $clean[$field] = null;
-
-                    continue;
-                }
-
-                if ($text === null || ($spec['kind'] === PageBlockDefinition::FIELD_ROUTE && ! PageLinks::isValid($text))) {
-                    continue 2;
-                }
-
-                $clean[$field] = $text;
-            }
-
-            // An item whose every field is empty (a freshly added one left blank) is dropped.
-            if (array_filter($clean, fn (mixed $value): bool => $value !== null && $value !== false) === []) {
-                continue;
-            }
-
-            $items[] = $clean;
         }
 
         if ($definition->maxItems !== null) {
@@ -370,6 +411,53 @@ final class PageBlockValue
         }
 
         return $items === [] ? array_values($defaults) : $items;
+    }
+
+    /**
+     * One item of an editor-added list, cleaned, or null when it is dropped: a required field is
+     * missing, a destination is not in the list, or (unless $keepBlank) every field is empty.
+     *
+     * @param  array<mixed>  $item
+     * @return array<string, mixed>|null
+     */
+    private static function cleanFreeItem(PageBlockDefinition $definition, array $item, bool $keepBlank): ?array
+    {
+        $clean = [];
+
+        foreach ($definition->editableFields() as $field => $spec) {
+            if ($spec['kind'] === PageBlockDefinition::FIELD_IMAGE) {
+                $clean[$field] = self::id($item[$field] ?? null);
+
+                continue;
+            }
+
+            if ($spec['kind'] === PageBlockDefinition::FIELD_TOGGLE) {
+                $clean[$field] = filter_var($item[$field] ?? false, FILTER_VALIDATE_BOOL);
+
+                continue;
+            }
+
+            $text = self::text($item[$field] ?? null, $spec['max']);
+
+            if ($text === null && ! PageBlockDefinition::isRequired($spec)) {
+                $clean[$field] = null;
+
+                continue;
+            }
+
+            if ($text === null || ($spec['kind'] === PageBlockDefinition::FIELD_ROUTE && ! PageLinks::isValid($text))) {
+                return null;
+            }
+
+            $clean[$field] = $text;
+        }
+
+        // An item whose every field is empty (a freshly added one left blank) is dropped.
+        if (! $keepBlank && array_filter($clean, fn (mixed $value): bool => $value !== null && $value !== false) === []) {
+            return null;
+        }
+
+        return $clean;
     }
 
     /**

@@ -45,7 +45,8 @@ class DashboardAttentionTest extends TestCase
         $this->assertSame(3, $cards['tributes']['count']);
         $this->assertSame('Review tributes', $cards['tributes']['action']);
         $this->assertSame(1, $cards['missing-alt']['count']);
-        $this->assertStringContainsString('missing_alt=1', $cards['missing-alt']['url']);
+        // Opens the media library already filtered (the list reads filters[...]).
+        $this->assertStringContainsString('filters%5Bmissing_alt%5D=1', $cards['missing-alt']['url']);
 
         $member = User::factory()->member()->create();
         $this->assertSame([], $this->dashboard->attentionCards($member));

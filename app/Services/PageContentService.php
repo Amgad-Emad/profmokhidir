@@ -113,6 +113,16 @@ class PageContentService
     }
 
     /**
+     * Whether this request is a signed preview of the page (its drafts are shown).
+     */
+    public function previewing(string $page): bool
+    {
+        $previewId = $this->preview->idFor(new Page);
+
+        return $previewId !== null && $previewId === (int) $this->pages->findByKey($page)?->getKey();
+    }
+
+    /**
      * Whether editors took this section (its PageBlocks heading) off the page.
      */
     public function isHidden(string $page, string $section): bool

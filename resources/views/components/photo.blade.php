@@ -2,7 +2,7 @@
     <x-photo :media="$portrait" tone="ivory" sizes="(min-width: 1024px) 40vw, 100vw" loading="eager" aspect="4/5" />
     Renders a <figure> with responsive WebP sources, the brand treatment, width/height and a label-style caption.
     :lightbox="true" wraps the frame in a link carrying the data the gallery lightbox reads.
-    :label="true" sets the caption as a museum label; :lift="true" lets an archive duotone lift on hover.
+    :label="true" sets the caption as a museum label; :lift is accepted and ignored (photos keep their original colours).
 --}}
 <figure {{ $attributes->class(['photo flex flex-col gap-3']) }}>
     @if ($lightbox)
@@ -23,7 +23,7 @@
     @endif
     <div @class(['photo__frame overflow-hidden rounded-card', 'photo__frame--lift' => $lifts(), 'bg-surface-raised/40' => $onDark(), 'bg-surface-sunken' => ! $onDark()]) @if ($aspect) style="aspect-ratio: {{ $aspect }}" @endif>
         @if ($lifts())
-            {{-- The untreated print beneath; the duotone above fades a little on hover (desktop, motion allowed). --}}
+            {{-- Never rendered: lifts() is always false, since photos keep their original colours. --}}
             <img src="{{ $src }}" @if ($srcset) srcset="{{ $srcset }}" sizes="{{ $sizes }}" @endif alt="" @if ($width && $height) width="{{ $width }}" height="{{ $height }}" @endif class="photo__under h-full w-full object-cover" @if ($position) style="object-position: {{ $position }}" @endif loading="{{ $loading }}" decoding="async" aria-hidden="true">
         @endif
         <img

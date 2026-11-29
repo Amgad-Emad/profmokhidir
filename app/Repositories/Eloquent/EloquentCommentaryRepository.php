@@ -37,7 +37,10 @@ class EloquentCommentaryRepository extends BaseContentRepository implements Comm
 
     public function slugExists(string $slug, ?int $ignoreId = null): bool
     {
+        // Records in the trash keep their address (the slug is unique in the database across them
+        // too), so a restored record still answers at it and a new one takes the next free slug.
         return $this->query()
+            ->withTrashed()
             ->where('slug', $slug)
             ->when($ignoreId !== null, fn ($query) => $query->whereKeyNot($ignoreId))
             ->exists();
@@ -92,6 +95,12 @@ class EloquentCommentaryRepository extends BaseContentRepository implements Comm
             ->sort(fn (Commentary $a, Commentary $b): int => [$shared($b), $b->date?->getTimestamp() ?? 0, $b->getKey()] <=> [$shared($a), $a->date?->getTimestamp() ?? 0, $a->getKey()])
             ->take($limit)
             ->values();
+    }
+
+    public function allTags(): array
+    {
+        return $this->query()->whereNotNull('tags')->pluck('tags')
+            ->flatten()->filter()->map(fn ($tag): string => (string) $tag)->unique()->sort()->values()->all();
     }
 
     public function publishedTags(): array

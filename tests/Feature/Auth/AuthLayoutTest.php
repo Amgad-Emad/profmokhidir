@@ -40,7 +40,7 @@ class AuthLayoutTest extends TestCase
             ->assertSee('<h1 id="page-title" class="t-heading">Sign in</h1>', false)
             ->assertSee(AuthScreens::screen(AuthScreens::LOGIN)['intro'])
             ->assertSee('class="rule-brass mt-6" data-rule', false)
-            ->assertSee('id="duotone-archive"', false)
+            ->assertDontSee('duotone', false)
             ->assertSee('<a href="'.route('home').'" class="link-hairline" data-auth-back>'.AuthScreens::BACK_LABEL.'</a>', false)
             ->assertSee('class="seal !mt-4"', false)
             ->assertDontSee('auth-card')
@@ -66,7 +66,7 @@ class AuthLayoutTest extends TestCase
 
         $this->assertMatchesRegularExpression('/<img src="[^"]+"[^>]*\salt=""[^>]*\sloading="lazy"/', $response->getContent());
         $this->assertDoesNotMatchRegularExpression('/data-auth-portrait>\s*<img[^>]*fetchpriority/', $response->getContent(), 'The print is never prioritised');
-        $this->assertDoesNotMatchRegularExpression('/data-auth-portrait>\s*<img[^>]*photo-portrait/', $response->getContent(), 'The print uses the duotone, not the warm monochrome');
+        $this->assertDoesNotMatchRegularExpression('/data-auth-portrait>\s*<img[^>]*photo-portrait/', $response->getContent(), 'The print is an archive photo, not a portrait');
     }
 
     #[Test]

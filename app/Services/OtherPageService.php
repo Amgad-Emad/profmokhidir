@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Constants\MediaCollections;
 use App\Constants\Sections;
 use App\Constants\TermVocabulary;
 use App\Models\OtherItem;
@@ -23,6 +24,7 @@ class OtherPageService
         private readonly OtherItemService $items,
         private readonly NavigationService $navigation,
         private readonly TermTranslationService $terms,
+        private readonly MediaService $media,
     ) {}
 
     /**
@@ -54,7 +56,7 @@ class OtherPageService
     }
 
     /**
-     * A published item that has its own page (a body and no destination link).
+     * A published item that has its own page (a body or images, and no destination link).
      */
     public function find(string $slug): ?OtherItem
     {
@@ -78,6 +80,8 @@ class OtherPageService
             'chapter' => $this->navigation->chapter(Sections::OTHER),
             'item' => $item,
             'body' => RichText::sanitise($item->body),
+            // The item's own images (a notice, a document), shown under its text with their captions.
+            'images' => $this->media->inCollection($item, MediaCollections::MEDIA)->values(),
         ];
     }
 

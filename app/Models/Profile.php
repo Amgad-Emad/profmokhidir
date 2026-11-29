@@ -20,7 +20,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  */
 #[Fillable([
     'name', 'title', 'affiliation', 'short_bio', 'full_bio', 'expertise', 'key_facts', 'students_supervised',
-    'contact_email_public', 'contact_phone', 'contact_address', 'contact_note', 'status', 'published_at', 'sort_order',
+    'contact_email_public', 'contact_phone', 'contact_address', 'contact_note', 'status', 'published_at', 'sort_order', 'draft',
 ])]
 class Profile extends Model implements HasMedia
 {
@@ -43,6 +43,8 @@ class Profile extends Model implements HasMedia
             'expertise' => 'array',
             'key_facts' => 'array',
             'students_supervised' => 'integer',
+            // Unpublished edits to a published profile (see ProfileService::saveDraft()).
+            'draft' => 'array',
         ];
     }
 

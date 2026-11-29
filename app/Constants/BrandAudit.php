@@ -203,7 +203,7 @@ final class BrandAudit
     public static function exemptFiles(): array
     {
         return [
-            'resources/views/styleguide/index.blade.php' => 'Local-only design review page (404 outside local). Its inline SVG sample scene is deliberately colourful so the photo treatments visibly change it.',
+            'resources/views/styleguide/index.blade.php' => 'Local-only design review page (404 outside local). Its inline SVG sample scene is deliberately colourful so photos can be checked in their original colours.',
         ];
     }
 }

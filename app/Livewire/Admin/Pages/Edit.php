@@ -15,6 +15,7 @@ use App\Constants\Pages;
 use App\Constants\RevisionKind;
 use App\Constants\Uploads;
 use App\Http\Requests\Admin\PageRequest;
+use App\Livewire\Admin\Concerns\AuthorizesScreen;
 use App\Livewire\Admin\Concerns\NotifiesEditors;
 use App\Livewire\Admin\Profile\EditProfile;
 use App\Models\Page;
@@ -33,6 +34,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -50,7 +52,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  */
 class Edit extends Component
 {
-    use AuthorizesRequests, NotifiesEditors, WithFileUploads;
+    use AuthorizesRequests, AuthorizesScreen, NotifiesEditors, WithFileUploads;
 
     public const string FIELD_PREFIX = 'form.';
 
@@ -100,6 +102,14 @@ class Edit extends Component
     public function record(): Page
     {
         return $this->pages()->findByKey($this->pageKey) ?? abort(404);
+    }
+
+    /**
+     * Who may edit this page: checked when it opens (mount) and again on every update (AuthorizesScreen).
+     */
+    protected function authorizeScreen(): void
+    {
+        $this->authorize('update', $this->record());
     }
 
     /**
@@ -177,8 +187,9 @@ class Edit extends Component
         $this->authorize('update', $this->record());
         $this->validateForm();
 
+        $unsaved = $this->unsavedItems();
         $page = $this->pages()->saveDraft($this->record(), $this->form, $this->arabic);
-        $this->afterSave($page, $this->restoredRevision ? RevisionKind::Restore : RevisionKind::Save);
+        $this->afterSave($page, $this->restoredRevision ? RevisionKind::Restore : RevisionKind::Save, $unsaved);
         $this->saveEmbedded(AdminUx::EVENT_PAGE_SAVED);
         $this->toast($page->isPublished()
             ? __('Draft saved. Visitors still see the published wording until you publish the changes.')
@@ -195,8 +206,9 @@ class Edit extends Component
         $this->validateForm();
 
         $wasPublished = $record->isPublished();
+        $unsaved = $this->unsavedItems();
         $page = $this->pages()->publish($record, $this->form, auth()->user(), $this->arabic);
-        $this->afterSave($page, RevisionKind::Publish);
+        $this->afterSave($page, RevisionKind::Publish, $unsaved);
         $this->saveEmbedded(AdminUx::EVENT_PAGE_PUBLISHED);
         $this->toast($wasPublished ? __('Changes published. They are on the public site now.') : __('Page published. Visitors see these words now.'));
     }
@@ -217,7 +229,7 @@ class Edit extends Component
 
         $hide = ! in_array($section, $record->hiddenSections(), true);
         $this->pages()->setSectionHidden($record, $section, $hide, auth()->user());
-        $this->dispatch(AdminUx::EVENT_SAVED, at: now()->toIso8601String());
+        $this->dispatch(AdminUx::EVENT_SAVED, at: now()->toIso8601String(), urls: $this->previewUrls($this->record()));
         $this->toast($hide
             ? __('“:section” is hidden. Visitors no longer see it; its words are kept.', ['section' => __($section)])
             : __('“:section” is back on the page.', ['section' => __($section)]));
@@ -232,7 +244,7 @@ class Edit extends Component
         $this->authorize('publish', $record);
 
         $this->pages()->unpublish($record, auth()->user());
-        $this->dispatch(AdminUx::EVENT_SAVED, at: now()->toIso8601String());
+        $this->dispatch(AdminUx::EVENT_SAVED, at: now()->toIso8601String(), urls: $this->previewUrls($this->record()));
         $this->toast(__('Page moved back to draft. Visitors see the original wording.'));
     }
 
@@ -252,9 +264,18 @@ class Edit extends Component
             return;
         }
 
+        $unsaved = $this->unsavedItems();
         $page = $this->pages()->saveDraft($this->record(), $this->form, $this->arabic);
-        $this->afterSave($page, RevisionKind::Autosave);
+        $this->afterSave($page, RevisionKind::Autosave, $unsaved);
+        // The About page's profile sits in this form: its changes are kept with the page's.
+        $this->saveEmbedded(AdminUx::EVENT_PAGE_AUTOSAVED);
     }
+
+    /**
+     * A form embedded in this editor gained or lost unpublished changes: draw the draft notice again.
+     */
+    #[On(AdminUx::EVENT_EMBEDDED_DRAFT)]
+    public function embeddedDraftChanged(): void {}
 
     /**
      * Drop the unpublished changes: the form shows what visitors see again.
@@ -268,7 +289,8 @@ class Edit extends Component
         $this->form = $this->pages()->formValues($record);
         $this->arabic = $this->pages()->arabicFormValues($record, $this->form);
         $this->resetErrorBag();
-        $this->dispatch(AdminUx::EVENT_SAVED, at: now()->toIso8601String());
+        $this->saveEmbedded(AdminUx::EVENT_PAGE_DISCARDED);
+        $this->dispatch(AdminUx::EVENT_SAVED, at: now()->toIso8601String(), urls: $this->previewUrls($this->record()));
         $this->toast(__('Unpublished changes discarded. The form shows the published wording.'), AdminUx::TOAST_INFO);
     }
 
@@ -320,9 +342,20 @@ class Edit extends Component
             return;
         }
 
+        $count = count($this->form[$key]);
         unset($this->form[$key][$index], $this->arabic[$key][$index]);
         $this->form[$key] = array_values($this->form[$key]);
         $this->arabic[$key] = array_values((array) ($this->arabic[$key] ?? []));
+        // The groups opened with "Add milestone" follow their items up the list.
+        $groups = [];
+
+        for ($position = 0; $position < $count; $position++) {
+            if ($position !== $index && isset($this->addedGroups[$key][$position])) {
+                $groups[$position > $index ? $position - 1 : $position] = $this->addedGroups[$key][$position];
+            }
+        }
+
+        $this->addedGroups[$key] = $groups;
         $this->resetErrorBag();
         $this->dispatch(AdminUx::EVENT_CHANGED);
     }
@@ -344,6 +377,9 @@ class Edit extends Component
         if (isset($this->arabic[$key][$index], $this->arabic[$key][$target])) {
             [$this->arabic[$key][$index], $this->arabic[$key][$target]] = [$this->arabic[$key][$target], $this->arabic[$key][$index]];
         }
+
+        // The groups opened with "Add milestone" move with their item.
+        [$this->addedGroups[$key][$index], $this->addedGroups[$key][$target]] = [$this->addedGroups[$key][$target] ?? [], $this->addedGroups[$key][$index] ?? []];
         $this->dispatch(AdminUx::EVENT_CHANGED);
     }
 
@@ -426,7 +462,7 @@ class Edit extends Component
             'sections' => PageBlocks::sections($this->pageKey),
             'images' => $this->images($record),
             'linkOptions' => PageLinks::options(),
-            'hasDraft' => $this->pages()->hasDraft($record),
+            'hasDraft' => $this->pages()->hasDraft($record) || ($this->embedsProfile() && app(ProfileService::class)->hasDraft(app(ProfileService::class)->current())),
             'editor' => $this->editorState($record),
             'previewUrls' => $this->previewUrls($record),
             'records' => $this->embedsProfile() ? null : app(PageRecordsService::class)->for($this->pageKey),
@@ -498,10 +534,10 @@ class Edit extends Component
                 $images[$key] = $this->pages()->imageFor($page, $key, $this->form[$key]['media_id'] ?? null);
             }
 
-            // A list's item images, keyed "block.index".
-            if ($definition->imageFields() !== []) {
+            // A list's item images, keyed "block.index.field" (a chapter's photo and each milestone's).
+            foreach (array_keys($definition->imageFields()) as $field) {
                 foreach ((array) ($this->form[$key] ?? []) as $index => $item) {
-                    $images[$key.'.'.$index] = $this->pages()->listImage(is_array($item) ? ($item['media_id'] ?? null) : null);
+                    $images[$key.'.'.$index.'.'.$field] = $this->pages()->listImage(is_array($item) ? ($item[$field] ?? null) : null);
                 }
             }
         }
@@ -512,7 +548,7 @@ class Edit extends Component
     private function upload(string $key): void
     {
         if (str_contains($key, '.')) {
-            $this->uploadListImage(...explode('.', $key, 2));
+            $this->uploadListImage(...explode('.', $key, 3));
 
             return;
         }
@@ -533,42 +569,44 @@ class Edit extends Component
     }
 
     /**
-     * An image chosen for one list item (uploads.{block}.{index}): stored on the block and named by the item.
+     * An image chosen for one image field of a list item (uploads.{block}.{index}.{field}, such as a
+     * chapter's media_id or a milestone's m1_media_id): stored on the block and named by the item.
      */
-    private function uploadListImage(string $key, string $index): void
+    private function uploadListImage(string $key, string $index, string $field = 'media_id'): void
     {
         $definition = $this->listDefinition($key);
-        $file = $this->uploads[$key][$index] ?? null;
+        $file = $this->uploads[$key][$index][$field] ?? null;
 
-        if ($definition === null || $definition->imageFields() === [] || ! $file instanceof UploadedFile || ! isset($this->form[$key][(int) $index])) {
+        if ($definition === null || ! array_key_exists($field, $definition->imageFields()) || ! $file instanceof UploadedFile || ! isset($this->form[$key][(int) $index])) {
             return;
         }
 
-        $field = 'uploads.'.$key.'.'.$index;
+        $path = 'uploads.'.$key.'.'.$index.'.'.$field;
         $this->authorize('manageMedia', $this->record());
-        $this->validateOnly($field, [$field => PageRequest::uploadRules()], [], [$field => 'image']);
+        $this->validateOnly($path, [$path => PageRequest::uploadRules()], [], [$path => 'image']);
 
-        $item = (array) $this->form[$key][(int) $index];
-        $media = $this->pages()->uploadImage($this->record(), $key, $file, $item, auth()->user());
-        $this->form[$key][(int) $index]['media_id'] = (int) $media->getKey();
-        $this->uploads[$key][$index] = null;
+        // The image it replaces is the one this field names (uploadImage removes it unless still in use).
+        $current = ['media_id' => $this->form[$key][(int) $index][$field] ?? null];
+        $media = $this->pages()->uploadImage($this->record(), $key, $file, $current, auth()->user());
+        $this->form[$key][(int) $index][$field] = (int) $media->getKey();
+        $this->uploads[$key][$index][$field] = null;
         $this->dispatch(AdminUx::EVENT_CHANGED);
     }
 
     /**
-     * Take the image out of one list item.
+     * Take an image out of one list item (its photo, or one milestone's).
      */
-    public function removeListImage(string $key, int $index): void
+    public function removeListImage(string $key, int $index, string $field = 'media_id'): void
     {
         $definition = $this->listDefinition($key);
 
-        if ($definition === null || $definition->imageFields() === [] || ! isset($this->form[$key][$index])) {
+        if ($definition === null || ! array_key_exists($field, $definition->imageFields()) || ! isset($this->form[$key][$index])) {
             return;
         }
 
         $this->authorize('manageMedia', $this->record());
-        $mediaId = (int) ($this->form[$key][$index]['media_id'] ?? 0);
-        $this->form[$key][$index]['media_id'] = null;
+        $mediaId = (int) ($this->form[$key][$index][$field] ?? 0);
+        $this->form[$key][$index][$field] = null;
 
         if ($mediaId > 0) {
             $this->pages()->removeImage($this->record(), $key, $mediaId, auth()->user());
@@ -591,13 +629,18 @@ class Edit extends Component
         }
     }
 
-    private function afterSave(Page $page, RevisionKind $kind): void
+    /**
+     * @param  array<string, array{count: int, items: array<int, array{0: mixed, 1: mixed}>}>  $unsaved  unsavedItems() before the save
+     */
+    private function afterSave(Page $page, RevisionKind $kind, array $unsaved = []): void
     {
         $this->form = $this->pages()->formValues($page);
         $this->arabic = $this->pages()->arabicFormValues($page, $this->form);
         app(RevisionService::class)->record($page, [...$this->form, self::REVISION_TRANSLATIONS => [Locales::AR => $this->arabic]], $kind, auth()->user());
+        $this->restoreUnsavedItems($unsaved);
         $this->restoredRevision = false;
-        $this->dispatch(AdminUx::EVENT_SAVED, at: $page->updated_at?->toIso8601String(), autosave: true);
+        // Fresh signed preview addresses with every save: the side-by-side preview never outlives its link.
+        $this->dispatch(AdminUx::EVENT_SAVED, at: $page->updated_at?->toIso8601String(), autosave: true, urls: $this->previewUrls($page));
     }
 
     /**
@@ -615,6 +658,66 @@ class Edit extends Component
             array_values($form),
             array_keys(array_values($form)),
         );
+    }
+
+    /**
+     * The list items the save is about to leave out (a chapter just added and not filled in yet,
+     * a card still missing its title), with their Arabic, by position: they are not stored, but
+     * the editor keeps them on screen until they are filled in or removed.
+     *
+     * @return array<string, array{count: int, items: array<int, array{0: mixed, 1: mixed}>}>
+     */
+    private function unsavedItems(): array
+    {
+        $unsaved = [];
+
+        foreach (PageBlocks::for($this->pageKey) as $key => $definition) {
+            if ($definition->type !== PageBlockType::List || $definition->fixedItems || ! is_array($this->form[$key] ?? null)) {
+                continue;
+            }
+
+            $english = array_values($this->form[$key]);
+            $arabic = array_values((array) ($this->arabic[$key] ?? []));
+            $dropped = PageBlockValue::pairedLists($definition, $english, $arabic)['dropped'];
+
+            if ($dropped !== []) {
+                $unsaved[$key] = [
+                    'count' => count($english),
+                    'items' => array_combine($dropped, array_map(fn (int $index): array => [$english[$index], $arabic[$index] ?? []], $dropped)),
+                ];
+            }
+        }
+
+        return $unsaved;
+    }
+
+    /**
+     * Put the items a save left out back at their places in both tabs.
+     *
+     * @param  array<string, array{count: int, items: array<int, array{0: mixed, 1: mixed}>}>  $unsaved
+     */
+    private function restoreUnsavedItems(array $unsaved): void
+    {
+        foreach ($unsaved as $key => ['count' => $count, 'items' => $items]) {
+            $english = array_values((array) ($this->form[$key] ?? []));
+            $arabic = array_values((array) ($this->arabic[$key] ?? []));
+
+            // Only when the saved list is the rest of what was on screen (not the built-in default
+            // that an emptied list falls back to).
+            if (count($english) + count($items) !== $count) {
+                continue;
+            }
+
+            ksort($items);
+
+            foreach ($items as $index => [$item, $words]) {
+                array_splice($english, $index, 0, [$item]);
+                array_splice($arabic, $index, 0, [$words]);
+            }
+
+            $this->form[$key] = $english;
+            $this->arabic[$key] = $arabic;
+        }
     }
 
     private function listDefinition(string $key): ?PageBlockDefinition

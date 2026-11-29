@@ -7,6 +7,7 @@ namespace App\Livewire\Admin\Albums;
 use App\Constants\ContentTypes;
 use App\Constants\MediaCollections;
 use App\Livewire\Admin\ContentIndex;
+use App\Models\Album;
 use App\Services\AbstractContentService;
 use App\Services\AlbumService;
 use App\Services\MediaService;
@@ -43,6 +44,7 @@ class Index extends ContentIndex
 
     protected function thumbnail(Model $item): ?string
     {
-        return app(MediaService::class)->thumbnailUrl($item, MediaCollections::PHOTOS);
+        // The cover the editor chose ("Use as cover"), as the public album shows it; else the first photo.
+        return app(MediaService::class)->thumbnailUrl($item, MediaCollections::PHOTOS, $item instanceof Album ? $item->cover() : null);
     }
 }

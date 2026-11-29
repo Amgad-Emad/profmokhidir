@@ -30,14 +30,29 @@ class ProfileRequest extends ContentRequest
             'expertise' => ['nullable', 'array', 'max:'.self::MAX_EXPERTISE],
             'expertise.*' => ['nullable', 'string', 'max:100'],
             'key_facts' => ['nullable', 'array', 'max:'.self::MAX_KEY_FACTS],
-            'key_facts.*.label' => ['nullable', 'string', 'max:60'],
-            'key_facts.*.value' => ['nullable', 'string', 'max:200'],
+            // A key fact shows only with both its label and its value, so a row needs both or neither.
+            'key_facts.*.label' => ['nullable', 'string', 'max:60', 'required_with:key_facts.*.value'],
+            'key_facts.*.value' => ['nullable', 'string', 'max:200', 'required_with:key_facts.*.label'],
             'students_supervised' => ['nullable', 'integer', 'min:1', 'max:'.self::MAX_STUDENTS_SUPERVISED],
             'contact_email_public' => ['nullable', 'string', 'email', 'max:255'],
             'contact_phone' => ['nullable', 'string', 'max:40', 'regex:/^[0-9+()\-.\s]*$/'],
             'contact_address' => ['nullable', 'string', 'max:500'],
             'contact_note' => ['nullable', 'string', 'max:500'],
             'status' => self::statusRule(),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        $bothParts = __('A key fact needs both its label and its value.');
+
+        return [
+            ...parent::messages(),
+            'key_facts.*.label.required_with' => $bothParts,
+            'key_facts.*.value.required_with' => $bothParts,
         ];
     }
 

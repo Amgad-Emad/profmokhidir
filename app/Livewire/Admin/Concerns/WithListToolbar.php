@@ -143,7 +143,7 @@ trait WithListToolbar
             $remembered = $service->recall($user, $this->listScreen());
 
             if ($remembered !== null) {
-                $this->redirect(request()->url().'?'.http_build_query($remembered));
+                $this->redirect(url()->current().'?'.http_build_query($remembered));
 
                 return;
             }
@@ -252,7 +252,7 @@ trait WithListToolbar
         $joined = [];
 
         foreach ($filters as $key => $values) {
-            $joined[$key] = is_array($values) ? implode(ListToolbar::VALUE_SEPARATOR, array_filter($values, 'is_scalar')) : $values;
+            $joined[$key] = is_array($values) ? ListToolbar::joinValues(array_filter($values, 'is_scalar')) : $values;
         }
 
         if ($sort !== null) {

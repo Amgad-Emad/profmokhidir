@@ -52,6 +52,6 @@ class CommunityApplicationReviewedTest extends TestCase
         $this->assertStringNotContainsString('Note from the reviewer', implode(' ', $mail['introLines']));
         $this->assertStringContainsString('has not been accepted', implode(' ', $mail['introLines']));
         $this->assertSame('Visit the community page', $mail['actionText']);
-        $this->assertSame(['status' => 'rejected', 'note' => null], (new CommunityApplicationReviewed(CommunityStatus::Rejected))->toArray($applicant));
+        $this->assertSame(['status' => 'rejected', 'note' => null, 'reinstated' => false], (new CommunityApplicationReviewed(CommunityStatus::Rejected))->toArray($applicant));
     }
 }

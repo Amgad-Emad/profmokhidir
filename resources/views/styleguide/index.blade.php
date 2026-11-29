@@ -278,11 +278,11 @@ SVG);
                     <figcaption class="t-label mt-3 text-bronze">Untreated · reference</figcaption>
                 </figure>
                 <figure>
-                    <img src="{{ $sampleSrc }}" alt="Sample scene in warm monochrome" class="photo-portrait w-full rounded-card" width="400" height="300" loading="lazy">
+                    <img src="{{ $sampleSrc }}" alt="Sample scene as a portrait, in its original colours" class="photo-portrait w-full rounded-card" width="400" height="300" loading="lazy">
                     <figcaption class="t-label mt-3 text-bronze">.photo-portrait · Khartoum, 1974</figcaption>
                 </figure>
                 <figure>
-                    <img src="{{ $sampleSrc }}" alt="Sample scene in evergreen-to-ivory duotone" class="photo-archive w-full rounded-card" width="400" height="300" loading="lazy">
+                    <img src="{{ $sampleSrc }}" alt="Sample scene as an archive print, in its original colours" class="photo-archive w-full rounded-card" width="400" height="300" loading="lazy">
                     <figcaption class="t-label mt-3 text-bronze">.photo-archive · Omdurman, 1962</figcaption>
                 </figure>
             </div>

@@ -1,6 +1,6 @@
 @use('App\Constants\SettingKeys')
 <div>
-    <x-admin.page-header :eyebrow="__('Settings')" :title="__('Site settings')" :intro="__('Public contact details, where staff notifications go and how emails are signed. Leave a field blank to use the default.')" />
+    <x-admin.page-header :eyebrow="__('Settings')" :title="__('Site settings')" :intro="__('Where staff notifications go, how emails are signed, which sections visitors see, community chat uploads, visitor analytics and the digits on Arabic pages. Leave a field blank to use the default.')" />
     <div class="mt-8"><x-admin.flash /></div>
 
     <form wire:submit="save" class="mt-4 max-w-3xl space-y-12" novalidate data-site-settings>
@@ -13,16 +13,6 @@
                     <x-form.toggle class="form-col--half" :model="'shown.'.$key" :label="$label" />
                 @endforeach
             </div>
-        </fieldset>
-
-        <fieldset class="form-grid">
-            <legend class="t-label text-accent-text">{{ __('Public contact details') }}</legend>
-            <p class="text-sm font-normal text-ink-muted">{{ __('Shown in the Contact block of the About page when the profile has no contact email of its own.') }}</p>
-            <div class="form-row">
-                <x-form.input class="form-col--half" :model="'form.'.SettingKeys::CONTACT_EMAIL" :label="$labels[SettingKeys::CONTACT_EMAIL]" type="email" />
-                <x-form.input class="form-col--half" :model="'form.'.SettingKeys::CONTACT_PHONE" :label="$labels[SettingKeys::CONTACT_PHONE]" type="tel" :hint="__('Digits, spaces and a leading + only.')" />
-            </div>
-            <x-form.textarea :model="'form.'.SettingKeys::CONTACT_ADDRESS" :label="$labels[SettingKeys::CONTACT_ADDRESS]" rows="3" />
         </fieldset>
 
         <fieldset class="form-grid">

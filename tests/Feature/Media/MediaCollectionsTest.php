@@ -130,7 +130,7 @@ class MediaCollectionsTest extends TestCase
     }
 
     #[Test]
-    public function members_only_teaching_files_live_on_the_private_disk_and_public_ones_on_the_public_disk(): void
+    public function every_teaching_file_lives_on_the_private_disk_members_only_or_not(): void
     {
         $service = app(TeachingMaterialService::class);
 
@@ -140,11 +140,13 @@ class MediaCollectionsTest extends TestCase
         $private = $service->attachFile($members, UploadedFile::fake()->create('exercise.pdf', 12, 'application/pdf'));
         $open = $service->attachFile($public, UploadedFile::fake()->create('slides.pdf', 12, 'application/pdf'));
 
+        // Read on the site or downloaded through a checked route: never a /storage address.
         $this->assertSame(Disks::PRIVATE, $private->disk);
-        $this->assertSame(Disks::PUBLIC, $open->disk);
+        $this->assertSame(Disks::PRIVATE, $open->disk);
         Storage::disk(Disks::PRIVATE)->assertExists($private->id.'/exercise.pdf');
-        Storage::disk(Disks::PUBLIC)->assertExists($open->id.'/slides.pdf');
+        Storage::disk(Disks::PRIVATE)->assertExists($open->id.'/slides.pdf');
         Storage::disk(Disks::PUBLIC)->assertMissing($private->id.'/exercise.pdf');
+        Storage::disk(Disks::PUBLIC)->assertMissing($open->id.'/slides.pdf');
     }
 
     #[Test]

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Constants\DocumentDelivery;
 use App\Constants\PublicationType;
 use App\Models\Publication;
 use Database\Factories\Concerns\HasPublishingStates;
@@ -62,5 +63,26 @@ class PublicationFactory extends Factory
     public function year(int $year): static
     {
         return $this->state(fn (array $attributes) => ['year' => $year]);
+    }
+
+    /** The file is read on the site only (it must be a PDF; see withPdf()). */
+    public function viewOnly(): static
+    {
+        return $this->state(fn (array $attributes) => ['delivery' => DocumentDelivery::ViewOnly]);
+    }
+
+    public function downloadable(): static
+    {
+        return $this->state(fn (array $attributes) => ['delivery' => DocumentDelivery::Download]);
+    }
+
+    /**
+     * Attach a small real PDF through the service (on the private disk, like every document).
+     */
+    public function withPdf(string $label = 'Placeholder document'): static
+    {
+        return $this->afterCreating(function (\Illuminate\Database\Eloquent\Model $record) use ($label): void {
+            app(\App\Services\PublicationService::class)->attachFile($record, \App\Support\PlaceholderDocument::pdf($label));
+        });
     }
 }

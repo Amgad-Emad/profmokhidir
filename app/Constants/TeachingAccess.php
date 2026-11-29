@@ -7,7 +7,9 @@ namespace App\Constants;
 use App\Constants\Concerns\HasValues;
 
 /**
- * Who may download a teaching material. Members-only files live on the private disk.
+ * Who may open a teaching material's file. Every teaching file lives on the
+ * private disk (no /storage address); members-only ones are opened through a
+ * link that expires.
  */
 enum TeachingAccess: string
 {
@@ -32,6 +34,6 @@ enum TeachingAccess: string
 
     public function disk(): string
     {
-        return $this === self::Members ? Disks::PRIVATE : Disks::PUBLIC;
+        return Disks::PRIVATE;
     }
 }

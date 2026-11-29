@@ -45,8 +45,6 @@ class AdminMiddlewareTest extends TestCase
         $admin = User::factory()->admin()->create();
         $editor = User::factory()->editor()->create();
 
-        $this->assertSame([], AdminNavigation::placeholders());
-
         foreach (AdminNavigation::items() as $key => $item) {
             if ($key === AdminNavigation::ACCOUNT) {
                 continue;

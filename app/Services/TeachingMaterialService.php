@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Services\Concerns\KeepsDocumentsPrivate;
+use App\Constants\DocumentDelivery;
+use App\Constants\DocumentViewer;
 use App\Constants\CacheKeys;
 use App\Constants\MediaCollections;
+use App\Constants\Uploads;
 use App\Constants\TeachingAccess;
 use App\Constants\TeachingMaterialType;
 use App\Models\TeachingMaterial;
@@ -22,6 +26,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  */
 class TeachingMaterialService extends AbstractContentService
 {
+    use KeepsDocumentsPrivate;
+
     public function __construct(
         TeachingMaterialRepositoryInterface $materials,
         AuditLogService $audit,
@@ -65,13 +71,25 @@ class TeachingMaterialService extends AbstractContentService
         return $viewer !== null && ($viewer->canAccessChat() || $viewer->canAccessAdmin());
     }
 
-    public function canDownload(TeachingMaterial $material, ?User $viewer): bool
+    /**
+     * Whether the viewer may open the material's file at all (on the site, or as a download):
+     * a published material's (members-only ones for members and staff); a draft's for staff.
+     */
+    public function canRead(TeachingMaterial $material, ?User $viewer): bool
     {
-        if (! $material->isPublished()) {
+        if (! $material->isPublished() || (method_exists($material, 'trashed') && $material->trashed())) {
             return $viewer?->canAccessAdmin() ?? false;
         }
 
         return ! $material->isMembersOnly() || $this->canSeeMembersMaterials($viewer);
+    }
+
+    /**
+     * Whether the viewer may download the file: only when it is not read on the site only.
+     */
+    public function canDownload(TeachingMaterial $material, ?User $viewer): bool
+    {
+        return ($material->delivery ?? DocumentDelivery::Download)->allowsDownload() && $this->canRead($material, $viewer);
     }
 
     /**
@@ -110,7 +128,7 @@ class TeachingMaterialService extends AbstractContentService
      */
     public function downloadUrl(TeachingMaterial $material): ?string
     {
-        if ($this->media->first($material, MediaCollections::FILE) === null) {
+        if ($material->isViewOnly() || $this->media->first($material, MediaCollections::FILE) === null) {
             return null;
         }
 
@@ -119,6 +137,22 @@ class TeachingMaterialService extends AbstractContentService
         }
 
         return route('teaching.download', ['material' => $material->getKey()]);
+    }
+
+    /**
+     * The on-site reader page of a material read on the site only (in the page's language).
+     */
+    public function readUrl(TeachingMaterial $material): ?string
+    {
+        $file = $this->media->first($material, MediaCollections::FILE);
+
+        // Only a PDF can be read on the site. A record read on the site whose file is something else
+        // (a Word file attached before the choice was saved) offers it neither way until it is fixed.
+        if (! $material->isViewOnly() || $file === null || ! in_array(strtolower(pathinfo((string) $file->file_name, PATHINFO_EXTENSION)), Uploads::VIEW_ONLY_EXTENSIONS, true)) {
+            return null;
+        }
+
+        return route(DocumentViewer::TEACHING_READ_ROUTE, ['material' => $material->getKey()]);
     }
 
     public function removeFile(TeachingMaterial $material, ?User $actor = null): void
@@ -130,25 +164,6 @@ class TeachingMaterialService extends AbstractContentService
         }
 
         $this->flushCache();
-    }
-
-    public function update($model, array $data, ?User $actor = null): TeachingMaterial
-    {
-        $previousDisk = $model->fileDisk();
-
-        /** @var TeachingMaterial $material */
-        $material = parent::update($model, $data, $actor);
-
-        // Keep the file on the disk that matches the (possibly new) access level.
-        if ($material->fileDisk() !== $previousDisk) {
-            $file = $this->media->first($material, MediaCollections::FILE);
-
-            if ($file !== null) {
-                $this->media->moveToDisk($file, $material, MediaCollections::FILE, $material->fileDisk());
-            }
-        }
-
-        return $material;
     }
 
     protected function prepare(array $data, $existing): array

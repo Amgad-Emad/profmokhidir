@@ -8,7 +8,6 @@ use App\Models\Album;
 use App\Models\Award;
 use App\Models\Commentary;
 use App\Models\CvEntry;
-use App\Models\HomeQuote;
 use App\Models\OtherItem;
 use App\Models\Profile;
 use App\Models\Publication;
@@ -19,7 +18,6 @@ use App\Services\AlbumService;
 use App\Services\AwardService;
 use App\Services\CommentaryService;
 use App\Services\CvEntryService;
-use App\Services\HomeQuoteService;
 use App\Services\OtherItemService;
 use App\Services\ProfileService;
 use App\Services\PublicationService;
@@ -54,6 +52,11 @@ final class ContentTypes
 
     public const string OTHER_ITEM = 'other_item';
 
+    /**
+     * Home quotes are no longer edited on a screen of their own: the quote after each chapter is
+     * part of the chapter in Admin › Pages › Home. The records stay (the one-off import of the
+     * home sections reads them), so the key is kept for that.
+     */
     public const string HOME_QUOTE = 'home_quote';
 
     /**
@@ -75,7 +78,6 @@ final class ContentTypes
             self::TEACHING_MATERIAL => self::type(TeachingMaterial::class, 'Teaching material', 'Teaching materials', AdminNavigation::TEACHING, 'teaching'),
             self::COMMENTARY => self::type(Commentary::class, 'Commentary', 'Commentaries', AdminNavigation::COMMENTARY, 'commentary.show', 'slug'),
             self::OTHER_ITEM => self::type(OtherItem::class, 'Other item', 'Other information', AdminNavigation::OTHER, 'other.show', 'slug'),
-            self::HOME_QUOTE => self::type(HomeQuote::class, 'Home quote', 'Home quotes', AdminNavigation::HOME_QUOTES, 'home'),
         ];
     }
 
@@ -93,7 +95,6 @@ final class ContentTypes
             self::TEACHING_MATERIAL => 'Teaching materials are lecture notes, syllabi and problem sets, grouped by course on the Teaching page.',
             self::COMMENTARY => 'Commentaries are essays and notes for the Commentary Corner, each on its own page.',
             self::OTHER_ITEM => 'Other information holds anything that fits no other section: interviews, dedications, events.',
-            self::HOME_QUOTE => 'Home quotes are short lines in his words, shown between the chapters of the home page.',
             default => 'Nothing has been added here yet.',
         };
     }
@@ -115,7 +116,6 @@ final class ContentTypes
             self::TEACHING_MATERIAL => TeachingMaterialService::class,
             self::COMMENTARY => CommentaryService::class,
             self::OTHER_ITEM => OtherItemService::class,
-            self::HOME_QUOTE => HomeQuoteService::class,
         ];
     }
 

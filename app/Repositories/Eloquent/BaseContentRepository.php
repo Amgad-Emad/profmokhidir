@@ -87,6 +87,24 @@ abstract class BaseContentRepository extends BaseEloquentRepository implements C
         return $query->paginate($perPage)->withQueryString();
     }
 
+    public function matchingIds(?string $term = null, array $filters = [], int $limit = 1000): array
+    {
+        // Not paginated: "select all matching" must not depend on the page the list is showing.
+        return $this->filtered($this->query(), $term, $filters)->ordered()->limit($limit)
+            ->pluck($this->model->getQualifiedKeyName())->map(fn (mixed $id): int => (int) $id)->all();
+    }
+
+    public function allWhereWithTrashed(string $column, mixed $value): Collection
+    {
+        $query = $this->query();
+
+        if (in_array(\Illuminate\Database\Eloquent\SoftDeletes::class, class_uses_recursive($this->model), true)) {
+            $query->withTrashed();
+        }
+
+        return $query->where($column, $value instanceof \BackedEnum ? $value->value : $value)->orderBy($this->model->getKeyName())->get();
+    }
+
     public function count(?string $term = null, array $filters = []): int
     {
         return $this->filtered($this->query(), $term, $filters)->count();
@@ -205,7 +223,7 @@ abstract class BaseContentRepository extends BaseEloquentRepository implements C
         return $this->query()->published()->count();
     }
 
-    public function countContaining(string $needle): int
+    public function countContaining(string|array $needle): int
     {
         return $this->whereContains($this->query(), $needle)->count();
     }
@@ -234,15 +252,18 @@ abstract class BaseContentRepository extends BaseEloquentRepository implements C
 
     /**
      * @param  Builder<TModel>  $query
+     * @param  string|list<string>  $needles  any of them (the sample text markers come in two languages)
      * @return Builder<TModel>
      */
-    protected function whereContains(Builder $query, string $needle): Builder
+    protected function whereContains(Builder $query, string|array $needles): Builder
     {
         $columns = array_values(array_unique(array_merge($this->searchColumns, $this->placeholderColumns)));
 
-        return $query->where(function (Builder $query) use ($columns, $needle): void {
-            foreach ($columns as $column) {
-                $this->orWhereLike($query, $column, $needle);
+        return $query->where(function (Builder $query) use ($columns, $needles): void {
+            foreach ((array) $needles as $needle) {
+                foreach ($columns as $column) {
+                    $this->orWhereLike($query, $column, $needle);
+                }
             }
         });
     }
@@ -292,7 +313,7 @@ abstract class BaseContentRepository extends BaseEloquentRepository implements C
                     }
                 });
             })
-            ->when((bool) ($filters[self::FILTER_PLACEHOLDER] ?? false), fn (Builder $query) => $this->whereContains($query, Placeholders::MARKER))
+            ->when((bool) ($filters[self::FILTER_PLACEHOLDER] ?? false), fn (Builder $query) => $this->whereContains($query, Placeholders::markers()))
             ->when($this->translates() && (bool) ($filters[self::FILTER_NEEDS_TRANSLATION] ?? false), fn (Builder $query) => $query->needingTranslation(Locales::AR))
             ->when($filters !== [], function (Builder $query) use ($filters): void {
                 foreach ($filters as $column => $value) {

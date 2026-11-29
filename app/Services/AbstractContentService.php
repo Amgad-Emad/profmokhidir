@@ -72,6 +72,25 @@ abstract class AbstractContentService
     }
 
     /**
+     * Every record, those in the trash included, whose column holds the value.
+     *
+     * @return Collection<int, TModel>
+     */
+    public function allWhereWithTrashed(string $column, mixed $value): Collection
+    {
+        return $this->repository->allWhereWithTrashed($column, $value);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return list<int>
+     */
+    public function matchingIds(?string $term = null, array $filters = [], int $limit = 1000): array
+    {
+        return $this->repository->matchingIds($term, $filters, $limit);
+    }
+
+    /**
      * @param  array<string, mixed>  $filters
      */
     public function count(?string $term = null, array $filters = []): int
@@ -130,7 +149,10 @@ abstract class AbstractContentService
     /**
      * Records still holding the seeders' placeholder copy (see Placeholders::MARKER).
      */
-    public function countContaining(string $needle): int
+    /**
+     * @param  string|list<string>  $needle
+     */
+    public function countContaining(string|array $needle): int
     {
         return $this->repository->countContaining($needle);
     }
@@ -188,6 +210,7 @@ abstract class AbstractContentService
         }
 
         $this->flushCache();
+        $this->syncMediaVisibility($model);
 
         return $model;
     }
@@ -227,6 +250,7 @@ abstract class AbstractContentService
         }
 
         $this->flushCache();
+        $this->syncMediaVisibility($model);
 
         return $model;
     }
@@ -297,6 +321,7 @@ abstract class AbstractContentService
 
         $deleted = $this->repository->delete($model);
         $this->flushCache();
+        $this->syncMediaVisibility($model);
 
         return $deleted;
     }
@@ -347,6 +372,7 @@ abstract class AbstractContentService
 
         $this->audit->record($actor, AuditAction::CONTENT_RESTORED, $model, $this->auditMeta($model));
         $this->flushCache();
+        $this->syncMediaVisibility($model);
 
         return $model;
     }
@@ -366,6 +392,7 @@ abstract class AbstractContentService
 
         $this->audit->record($actor, AuditAction::CONTENT_PUBLISHED, $model, $this->auditMeta($model));
         $this->flushCache();
+        $this->syncMediaVisibility($model);
 
         return $model;
     }
@@ -380,6 +407,7 @@ abstract class AbstractContentService
 
         $this->audit->record($actor, AuditAction::CONTENT_UNPUBLISHED, $model, $this->auditMeta($model));
         $this->flushCache();
+        $this->syncMediaVisibility($model);
 
         return $model;
     }
@@ -442,6 +470,23 @@ abstract class AbstractContentService
 
         $this->repository->reorder($all);
         $this->flushCache();
+    }
+
+    /**
+     * Put the record's pictures and video files on the disk its status calls for: public while
+     * it is published and not in the trash, withheld otherwise (MediaVisibilityService). It runs
+     * after the change is saved, audited and the cache flushed: a move that fails is reported and
+     * left for the next save or media:withhold-unpublished to retry, so the action still succeeds.
+     *
+     * @param  TModel  $model
+     */
+    protected function syncMediaVisibility(Model $model): void
+    {
+        try {
+            app(MediaVisibilityService::class)->sync($model);
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     /**

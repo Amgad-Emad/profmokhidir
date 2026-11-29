@@ -16,14 +16,8 @@ namespace App\Constants;
  */
 final class FormGrid
 {
-    /** The form's stack of fields and rows. */
-    public const string GRID = 'form-grid';
-
     /** One row of fields side by side. */
     public const string ROW = 'form-row';
-
-    /** A small button beside a row's fields (Remove), on the controls' line. */
-    public const string ACTION = 'form-col--action';
 
     public const int COLUMNS = 12;
 

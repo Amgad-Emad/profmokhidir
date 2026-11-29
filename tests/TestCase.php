@@ -2,11 +2,13 @@
 
 namespace Tests;
 
+use App\Constants\Disks;
 use App\Constants\PageDefinitions\HomeBlocks;
 use App\Constants\Pages;
 use App\Services\HomeSectionsImportService;
 use App\Services\PageService;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Storage;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -16,6 +18,9 @@ abstract class TestCase extends BaseTestCase
 
         // Views are tested without a compiled Vite manifest.
         $this->withoutVite();
+
+        // Drafts' and trashed records' files (MediaVisibilityService) never land in storage/app/withheld.
+        Storage::fake(Disks::WITHHELD);
     }
 
     /**

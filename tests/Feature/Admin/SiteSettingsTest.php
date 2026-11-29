@@ -8,6 +8,7 @@ use App\Constants\SettingKeys;
 use App\Constants\TributeRelationship;
 use App\Livewire\Admin\Settings\SiteSettings;
 use App\Models\Profile;
+use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\TributeAwaitingReview;
 use App\Services\AboutPageService;
@@ -43,7 +44,8 @@ class SiteSettingsTest extends TestCase
         $this->actingAs($this->admin)->get(route(AdminNavigation::routeFor(AdminNavigation::SITE_SETTINGS)))->assertOk()
             ->assertSee('Site settings')
             ->assertSee('data-site-settings', false)
-            ->assertSee('Public contact details')
+            ->assertSee('Where staff notifications go, how emails are signed')
+            ->assertDontSee('Public contact details')
             ->assertSee('Notification address')
             ->assertSee('Mail sender name');
 
@@ -52,7 +54,6 @@ class SiteSettingsTest extends TestCase
         Livewire::actingAs($editor)->test(SiteSettings::class)->assertForbidden();
 
         Livewire::actingAs($this->admin)->test(SiteSettings::class)
-            ->assertSet('form.'.SettingKeys::CONTACT_EMAIL, null)
             ->assertSet('form.'.SettingKeys::MAIL_FROM_ADDRESS, config('mail.from.address'));
     }
 
@@ -61,23 +62,25 @@ class SiteSettingsTest extends TestCase
     {
         Notification::fake();
 
+        // The site-wide contact details are no longer settings (Pages › About edits them);
+        // a row stored earlier is kept, not wiped by a save, and never reaches the About page.
+        Setting::query()->create(['key' => SettingKeys::CONTACT_EMAIL, 'value' => 'office@example.com']);
+        app(SettingService::class)->flushCache();
+
         Livewire::actingAs($this->admin)->test(SiteSettings::class)
-            ->set('form.'.SettingKeys::CONTACT_EMAIL, 'not an email')
-            ->set('form.'.SettingKeys::CONTACT_PHONE, 'call me')
             ->set('form.'.SettingKeys::NOTIFICATION_EMAIL, 'nope')
             ->set('form.'.SettingKeys::MAIL_FROM_ADDRESS, 'nope')
             ->call('save')
-            ->assertHasErrors(['form.'.SettingKeys::CONTACT_EMAIL, 'form.'.SettingKeys::CONTACT_PHONE, 'form.'.SettingKeys::NOTIFICATION_EMAIL, 'form.'.SettingKeys::MAIL_FROM_ADDRESS])
-            ->set('form.'.SettingKeys::CONTACT_EMAIL, 'Office@Example.com')
-            ->set('form.'.SettingKeys::CONTACT_PHONE, '+249 (0)12 345')
-            ->set('form.'.SettingKeys::CONTACT_ADDRESS, "Faculty of Agriculture\nKhartoum")
+            ->assertHasErrors(['form.'.SettingKeys::NOTIFICATION_EMAIL, 'form.'.SettingKeys::MAIL_FROM_ADDRESS])
             ->set('form.'.SettingKeys::NOTIFICATION_EMAIL, 'notices@example.com')
             ->set('form.'.SettingKeys::MAIL_FROM_NAME, 'The Khidir Office')
             ->set('form.'.SettingKeys::MAIL_FROM_ADDRESS, 'noreply@profmokhidir.com')
             ->call('save')
             ->assertHasNoErrors()
-            ->assertSee('Site settings saved.')
-            ->assertSet('form.'.SettingKeys::CONTACT_EMAIL, 'office@example.com');
+            ->assertSee('Site settings saved.');
+
+        $this->assertDatabaseHas('settings', ['key' => SettingKeys::CONTACT_EMAIL, 'value' => 'office@example.com']);
+        $this->assertArrayNotHasKey(SettingKeys::CONTACT_EMAIL, app(SettingService::class)->all());
 
         $this->assertDatabaseHas('settings', ['key' => SettingKeys::NOTIFICATION_EMAIL, 'value' => 'notices@example.com']);
         $this->assertDatabaseHas('audit_logs', ['user_id' => $this->admin->id, 'action' => AuditAction::SETTINGS_UPDATED]);

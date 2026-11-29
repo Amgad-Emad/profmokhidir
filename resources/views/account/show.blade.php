@@ -29,6 +29,8 @@
                 @method('PUT')
                 <x-form.input name="name" :label="__('Name')" :value="$user->name" required autocomplete="name" bag="updateProfileInformation" />
                 <x-form.input name="email" :label="__('Email')" type="email" :value="$user->email" required autocomplete="email" bag="updateProfileInformation" />
+                {{-- Asked for only when the email changes (UpdateUserProfileInformation); its own id, as the password form has a current_password field too. --}}
+                <x-form.password name="current_password" id="profile-current-password" :label="__('Current password')" :required="false" :hint="__('Needed only to change your email address.')" autocomplete="current-password" bag="updateProfileInformation" data-profile-current-password />
                 <x-button>{{ __('Save details') }}</x-button>
             </form>
         </section>

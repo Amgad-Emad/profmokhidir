@@ -19,21 +19,10 @@ final class Uploads
     public const array IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
 
     /** @var list<string> */
-    public const array IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
-    /** @var list<string> */
     public const array DOCUMENT_EXTENSIONS = ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'zip'];
 
-    /** @var list<string> */
-    public const array DOCUMENT_MIME_TYPES = [
-        'application/pdf',
-        'application/msword',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'application/vnd.ms-powerpoint',
-        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-        'application/zip',
-        'application/x-zip-compressed',
-    ];
+    /** What the on-site reader can show (DocumentDelivery::ViewOnly). */
+    public const array VIEW_ONLY_EXTENSIONS = ['pdf'];
 
     /**
      * Validation rules for an image upload.
@@ -81,6 +70,22 @@ final class Uploads
             'file',
             'mimes:'.implode(',', self::DOCUMENT_EXTENSIONS),
             'max:'.self::DOCUMENT_MAX_KILOBYTES,
+        ];
+    }
+
+    /**
+     * Validation rules for a document read on the site only: a real PDF.
+     *
+     * @return list<mixed>
+     */
+    public static function viewOnlyDocumentRules(bool $required = true): array
+    {
+        return [
+            $required ? 'required' : 'nullable',
+            'file',
+            'mimes:'.implode(',', self::VIEW_ONLY_EXTENSIONS),
+            'max:'.self::DOCUMENT_MAX_KILOBYTES,
+            new \App\Rules\PdfSignature,
         ];
     }
 

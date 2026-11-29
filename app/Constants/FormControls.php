@@ -48,9 +48,6 @@ final class FormControls
 
     public const int YEAR_DIGITS = 4;
 
-    /** Characters counted before the counter starts showing on a field with a limit, as a share of the limit. */
-    public const float COUNTER_NEAR_LIMIT = 0.8;
-
     public const string COUNTER_FORMAT = ':count / :max characters';
 
     public const string WORD_COUNT_SINGULAR = ':count word';

@@ -66,9 +66,13 @@
                         </section>
                     @endif
                 @else
+                    @php $applyTitle = __(AuthScreens::screen(AuthScreens::COMMUNITY_SIGNUP)['title']); @endphp
                     <section class="lg:ps-8" aria-labelledby="apply-heading">
-                        <p class="t-label text-accent-text">{{ $copy['applyHeading'] }}</p>
-                        <h2 id="apply-heading" class="mt-3 font-display text-4xl font-light leading-tight">{{ __(AuthScreens::screen(AuthScreens::COMMUNITY_SIGNUP)['title']) }}</h2>
+                        {{-- The small label is left out where it would only repeat the heading's words (as in Arabic). --}}
+                        @if (trim((string) $copy['applyHeading']) !== trim($applyTitle))
+                            <p class="t-label text-accent-text">{{ $copy['applyHeading'] }}</p>
+                        @endif
+                        <h2 id="apply-heading" class="mt-3 font-display text-4xl font-light leading-tight">{{ $applyTitle }}</h2>
                         <p class="t-body mt-4 text-ink-muted">{{ $copy['applyIntro'] }} {!! __('Already a member? :link.', ['link' => '<a href="'.e($loginUrl).'" class="link-hairline">'.e(__('Sign in')).'</a>']) !!}</p>
                         <hr class="rule-brass mt-6" data-rule>
 

@@ -28,7 +28,9 @@
             </div>
         </x-admin.form-section>
         <x-admin.form-section id="file" :title="__('Full text')" :intro="__('A PDF readers can open from the publications page.')">
+            <x-form.radio-group model="form.delivery" :label="__('How visitors get this file')" :options="$deliveryOptions" required data-document-delivery />
             <x-form.upload model="document" :label="__('Full text file')" :media="$file" :href="$fileUrl" :remove="$file ? 'removeDocument' : null" :accept="$fileAccept" :hint="$fileHint" />
+            <p class="form-hint">{{ __('A link to another site (the Link field above) is not protected: visitors can download from there.') }}</p>
         </x-admin.form-section>
         <x-admin.form-section id="catalogue" :title="__('Catalogue')">
             <x-form.input model="form.topic" :label="__('Topic')" :hint="__('The subject this work is filed under, used by the topic filter. Reuse an existing topic where one fits.')" list="publication-topics" />

@@ -104,7 +104,11 @@ export function pagePreview() {
             this.$el.addEventListener('input', onEditorInput);
 
             onSaved = (event) => {
-                if (!eventDetail(event).blocked) this.reload();
+                const detail = eventDetail(event);
+                if (detail.blocked) return;
+                // Signed preview addresses expire: every save brings fresh ones.
+                if (detail.urls && typeof detail.urls === 'object') urls = { ...urls, ...detail.urls };
+                this.reload();
             };
             window.addEventListener('admin-saved', onSaved);
 

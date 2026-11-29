@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * The layouts load the brand fonts from Google Fonts and define the duotone filter once.
+ * The layouts load the brand fonts and no longer carry the retired duotone photo filter.
  */
 class BrandLayoutTest extends TestCase
 {
@@ -25,7 +25,7 @@ class BrandLayoutTest extends TestCase
             ->assertDontSee('fonts.googleapis.com', false)
             ->assertDontSee('fonts.gstatic.com', false);
 
-        $this->assertSame(1, substr_count($response->getContent(), 'id="duotone-archive"'), 'Duotone filter is defined exactly once');
+        $this->assertStringNotContainsString('duotone', $response->getContent(), 'Photos keep their original colours: no duotone filter');
         $this->assertSame(1, substr_count($response->getContent(), 'rel="preload" href="'.asset(Typography::path(Typography::PRELOAD_FILE))), 'Display font is preloaded once');
     }
 
@@ -76,6 +76,6 @@ class BrandLayoutTest extends TestCase
             ->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee($preload, false)
-            ->assertSee('id="duotone-archive"', false);
+            ->assertDontSee('duotone', false);
     }
 }

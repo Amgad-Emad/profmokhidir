@@ -6,6 +6,7 @@ namespace App\Livewire\Admin\TeachingMaterials;
 
 use App\Constants\ContentStatus;
 use App\Constants\ContentTypes;
+use App\Constants\DocumentDelivery;
 use App\Constants\MediaCollections;
 use App\Constants\TeachingAccess;
 use App\Constants\TeachingMaterialType;
@@ -58,6 +59,8 @@ class Form extends ContentForm
             'material_date' => null,
             'external_url' => null,
             'access' => TeachingAccess::Public->value,
+            // New files are read on the site only unless the editor chooses Download.
+            'delivery' => DocumentDelivery::DEFAULT_FOR_NEW->value,
             'status' => ContentStatus::Draft->value,
         ];
     }
@@ -71,11 +74,16 @@ class Form extends ContentForm
     {
         $record = $this->record();
         $data = $this->documentViewData();
-        $data['fileUrl'] = $record === null ? null : app(TeachingMaterialService::class)->downloadUrl($record);
+        $data['fileUrl'] = $record === null ? null : (app(TeachingMaterialService::class)->readUrl($record) ?? app(TeachingMaterialService::class)->downloadUrl($record));
         $data['types'] = TeachingMaterialType::labels();
         $data['accessOptions'] = TeachingAccess::labels();
 
         return $data;
+    }
+
+    protected function beforeStore(): void
+    {
+        $this->guardDocumentDelivery();
     }
 
     protected function afterCreate(Model $record): void

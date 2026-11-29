@@ -16,7 +16,8 @@ class SeoTest extends TestCase
         $this->assertSame(160, Seo::DESCRIPTION_MAX_LENGTH);
         $this->assertSame('summary_large_image', Seo::TWITTER_CARD);
         $this->assertSame(['website', 'article', 'profile'], Seo::ogTypes());
-        $this->assertSame(['/admin', '/community/chat', '/language'], Seo::disallowedPaths());
+        // The document reader's byte streams are not pages; the reader pages themselves stay indexable.
+        $this->assertSame(['/admin', '/community/chat', '/language', '/publications/*/stream', '/teaching/*/stream'], Seo::disallowedPaths());
         $this->assertSame('/sitemap.xml', Seo::SITEMAP_PATH);
         $this->assertSame('/robots.txt', Seo::ROBOTS_PATH);
         $this->assertSame('https://schema.org', Seo::SCHEMA_CONTEXT);

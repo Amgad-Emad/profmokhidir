@@ -13,6 +13,7 @@ use App\Models\Profile;
 use App\Models\User;
 use App\Services\PageService;
 use App\Services\PreviewService;
+use App\Services\ProfileService;
 use Database\Seeders\PageContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -130,7 +131,7 @@ class AboutPageProfileTest extends TestCase
             ->set('form.translations.ar.expertise', [])
             ->set('form.translations.ar.key_facts', [])
             ->set('form.translations.ar.contact_address', '')
-            ->dispatch(AdminUx::EVENT_PAGE_SAVED)
+            ->dispatch(AdminUx::EVENT_PAGE_PUBLISHED)
             ->assertHasNoErrors();
 
         // Nothing in Arabic, and the English is not shown in its place.
@@ -154,7 +155,7 @@ class AboutPageProfileTest extends TestCase
             ->set('form.contact_email_public', 'family@example.com')
             ->set('form.contact_phone', '+249 12 345 6789')
             ->set('form.contact_address', "Faculty of Agriculture\nKhartoum")
-            ->dispatch(AdminUx::EVENT_PAGE_SAVED)
+            ->dispatch(AdminUx::EVENT_PAGE_PUBLISHED)
             ->assertHasNoErrors();
 
         $this->get('/about')->assertOk()
@@ -222,5 +223,158 @@ class AboutPageProfileTest extends TestCase
             ->dispatch(AdminUx::EVENT_PAGE_SAVED);
 
         $this->assertSame('Before', $profile->refresh()->name);
+    }
+
+    #[Test]
+    public function saving_a_draft_keeps_a_published_profile_as_visitors_see_it_until_the_page_is_published(): void
+    {
+        $profile = Profile::factory()->published()->create(['name' => ['en' => 'Before', 'ar' => 'الاسم المنشور'], 'key_facts' => ['en' => [['label' => 'Born', 'value' => '1940']]]]);
+
+        $editor = Livewire::actingAs($this->editor)->test(EditProfile::class, ['embedded' => true])
+            ->set('form.name', 'After')
+            ->set('form.translations.ar.name', 'الاسم المعدّل')
+            ->set('form.key_facts.0.value', '1941')
+            ->dispatch(AdminUx::EVENT_PAGE_SAVED)
+            ->assertHasNoErrors()
+            ->assertDispatchedTo(Edit::class, AdminUx::EVENT_EMBEDDED_DRAFT)
+            ->assertSet('form.name', 'After');
+
+        // Visitors keep the published profile in both languages; the edits wait beside it.
+        $this->get('/about')->assertSee('Before')->assertSee('1940')->assertDontSee('After')->assertDontSee('1941');
+        $this->get('/ar/about')->assertSee('الاسم المنشور')->assertDontSee('الاسم المعدّل');
+        $this->assertSame('Before', $profile->refresh()->getTranslation('name', 'en'));
+        $this->assertTrue(app(ProfileService::class)->hasDraft($profile));
+
+        // The About editor says so, and opens on the draft again.
+        $this->actingAs($this->editor)->get(route(Pages::EDIT_ROUTE, [Pages::ROUTE_PARAMETER => Pages::ABOUT]))->assertSee('data-page-has-draft', false);
+        Livewire::actingAs($this->editor)->test(EditProfile::class, ['embedded' => true])
+            ->assertSet('form.name', 'After')
+            ->assertSet('form.translations.ar.name', 'الاسم المعدّل');
+
+        // The signed preview shows the draft; the public page still does not.
+        $page = app(PageService::class)->findByKey(Pages::ABOUT);
+        $this->actingAs($this->editor)->get(app(PreviewService::class)->pageUrl($page))->assertOk()->assertSee('After')->assertSee('1941');
+        auth()->logout();
+        $this->get('/about')->assertSee('Before')->assertDontSee('After');
+        app()->setLocale('en');
+
+        // Signed in again: the form checks who is saving on every update.
+        $this->actingAs($this->editor);
+        $editor->dispatch(AdminUx::EVENT_PAGE_PUBLISHED)->assertHasNoErrors();
+
+        $this->get('/about')->assertSee('After')->assertSee('1941')->assertDontSee('Before');
+        $this->get('/ar/about')->assertSee('الاسم المعدّل');
+        $this->assertFalse(app(ProfileService::class)->hasDraft($profile->refresh()));
+    }
+
+    #[Test]
+    public function a_save_that_changes_nothing_in_the_profile_keeps_no_draft(): void
+    {
+        $profile = Profile::factory()->published()->create(['name' => ['en' => 'Before', 'ar' => 'قبل'], 'expertise' => ['en' => ['Agronomy']]]);
+
+        Livewire::actingAs($this->editor)->test(EditProfile::class, ['embedded' => true])
+            ->dispatch(AdminUx::EVENT_PAGE_SAVED)
+            ->assertHasNoErrors()
+            ->assertNotDispatched(AdminUx::EVENT_EMBEDDED_DRAFT);
+
+        $this->assertFalse(app(ProfileService::class)->hasDraft($profile->refresh()));
+    }
+
+    #[Test]
+    public function the_pages_autosave_keeps_the_profile_changes_too(): void
+    {
+        Livewire::actingAs($this->editor)->test(Edit::class, ['page' => Pages::ABOUT])
+            ->call('autosave')
+            ->assertDispatchedTo(EditProfile::class, AdminUx::EVENT_PAGE_AUTOSAVED);
+
+        // A published profile: kept beside it, not live.
+        $profile = Profile::factory()->published()->create(['name' => 'Before']);
+        Livewire::actingAs($this->editor)->test(EditProfile::class, ['embedded' => true])
+            ->set('form.name', 'After')
+            ->dispatch(AdminUx::EVENT_PAGE_AUTOSAVED)
+            ->assertHasNoErrors();
+
+        $this->assertSame('Before', $profile->refresh()->name);
+        $this->assertSame('After', app(ProfileService::class)->withDraft($profile)->name);
+        $this->get('/about')->assertSee('Before')->assertDontSee('After');
+
+        // With an invalid field nothing is kept and the save bar says why.
+        Livewire::actingAs($this->editor)->test(EditProfile::class, ['embedded' => true])
+            ->set('form.name', 'Later')
+            ->set('form.contact_email_public', 'not-an-email')
+            ->dispatch(AdminUx::EVENT_PAGE_AUTOSAVED)
+            ->assertDispatched(AdminUx::EVENT_SAVED, fn (string $event, array $params): bool => filled($params['blocked'] ?? null));
+
+        $this->assertSame('After', app(ProfileService::class)->withDraft($profile->refresh())->name);
+    }
+
+    #[Test]
+    public function the_pages_autosave_saves_a_profile_that_is_not_published_yet_in_place(): void
+    {
+        $profile = Profile::factory()->draft()->create(['name' => 'Before']);
+
+        Livewire::actingAs($this->editor)->test(EditProfile::class, ['embedded' => true])
+            ->set('form.name', 'After')
+            ->dispatch(AdminUx::EVENT_PAGE_AUTOSAVED)
+            ->assertHasNoErrors()
+            ->assertNotDispatched(AdminUx::EVENT_ADDRESS);
+
+        $profile->refresh();
+        $this->assertSame('After', $profile->name);
+        $this->assertSame(ContentStatus::Draft, $profile->status);
+        $this->assertFalse(app(ProfileService::class)->hasDraft($profile));
+    }
+
+    #[Test]
+    public function discarding_the_pages_draft_drops_the_profile_changes_too(): void
+    {
+        $profile = Profile::factory()->published()->create(['name' => 'Before']);
+
+        Livewire::actingAs($this->editor)->test(Edit::class, ['page' => Pages::ABOUT])
+            ->call('discardDraft')
+            ->assertDispatchedTo(EditProfile::class, AdminUx::EVENT_PAGE_DISCARDED);
+
+        Livewire::actingAs($this->editor)->test(EditProfile::class, ['embedded' => true])
+            ->set('form.name', 'After')
+            ->dispatch(AdminUx::EVENT_PAGE_SAVED)
+            ->assertSet('form.name', 'After')
+            ->dispatch(AdminUx::EVENT_PAGE_DISCARDED)
+            ->assertSet('form.name', 'Before')
+            ->assertDispatchedTo(Edit::class, AdminUx::EVENT_EMBEDDED_DRAFT);
+
+        $this->assertFalse(app(ProfileService::class)->hasDraft($profile->refresh()));
+        $this->actingAs($this->editor)->get(route(Pages::EDIT_ROUTE, [Pages::ROUTE_PARAMETER => Pages::ABOUT]))->assertDontSee('data-page-has-draft', false);
+    }
+
+    #[Test]
+    public function a_new_key_fact_row_stays_on_screen_until_it_is_filled_in(): void
+    {
+        Profile::factory()->draft()->create(['name' => 'Mohamed Osman Khidir', 'key_facts' => ['en' => [['label' => 'Born', 'value' => '1940']]]]);
+
+        // The profile screen on its own: its autosave leaves the empty row out of what is stored, not off the screen.
+        $screen = Livewire::actingAs($this->editor)->test(EditProfile::class)
+            ->call('addKeyFact')
+            ->call('addKeyFact', 'ar')
+            ->call('autosave')
+            ->assertHasNoErrors();
+
+        $this->assertSame([['label' => 'Born', 'value' => '1940'], ['label' => '', 'value' => '']], $screen->get('form.key_facts'));
+        $this->assertSame([['label' => '', 'value' => '']], $screen->get('form.translations.ar.key_facts'));
+        $this->assertSame([['label' => 'Born', 'value' => '1940']], Profile::query()->firstOrFail()->getTranslation('key_facts', 'en', false));
+
+        // Inside the About editor, with the page's autosave.
+        $embedded = Livewire::actingAs($this->editor)->test(EditProfile::class, ['embedded' => true])
+            ->call('addKeyFact')
+            ->dispatch(AdminUx::EVENT_PAGE_AUTOSAVED);
+
+        $this->assertCount(2, $embedded->get('form.key_facts'));
+    }
+
+    #[Test]
+    public function the_profile_says_what_an_empty_arabic_field_does_on_the_about_page(): void
+    {
+        Livewire::actingAs($this->editor)->test(EditProfile::class, ['embedded' => true])
+            ->assertSee('Leave a field empty to leave it off the Arabic About page.')
+            ->assertDontSee('Anything left empty here shows the English text on Arabic pages.');
     }
 }

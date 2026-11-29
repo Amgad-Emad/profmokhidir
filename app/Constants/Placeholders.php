@@ -22,6 +22,16 @@ final class Placeholders
     /** Note under the flag, for screen readers and the form summary. */
     public const string FLAG_HINT = 'This field still holds sample text from the site set-up. Write the real text before the site launches.';
 
+    /**
+     * Every marker of sample text, in each language ("[Placeholder]", "[نص مؤقت]").
+     *
+     * @return list<string>
+     */
+    public static function markers(): array
+    {
+        return [self::MARKER, self::MARKER_AR];
+    }
+
     public static function contains(mixed $value): bool
     {
         if (is_array($value)) {
@@ -34,6 +44,6 @@ final class Placeholders
             return false;
         }
 
-        return is_string($value) && (str_contains($value, self::MARKER) || str_contains($value, self::MARKER_AR));
+        return is_string($value) && array_any(self::markers(), fn (string $marker): bool => str_contains($value, $marker));
     }
 }

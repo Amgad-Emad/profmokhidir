@@ -42,6 +42,8 @@ class PublicationsPageService
      *     groups: list<DecadeGroup>,
      *     featured: Collection<int, Publication>,
      *     authors: array<int, HtmlString>,
+     *     readUrls: array<int, ?string>,
+     *     downloadUrls: array<int, ?string>,
      *     types: list<TypeOption>,
      *     years: list<int>,
      *     topics: list<string>,
@@ -69,6 +71,9 @@ class PublicationsPageService
             // The strip introduces the whole catalogue, so it stays off filtered views and later pages.
             'featured' => $filters->isEmpty() && $paginator->currentPage() === 1 ? $this->publications->featured() : new Collection,
             'authors' => $items->mapWithKeys(fn (Publication $publication): array => [(int) $publication->getKey() => $this->authorsHtml($publication->authors)])->all(),
+            // Each full text: read on the site (its reader page) or downloaded (the checked route); never a /storage address.
+            'readUrls' => $items->mapWithKeys(fn (Publication $publication): array => [(int) $publication->getKey() => $this->publications->readUrl($publication)])->all(),
+            'downloadUrls' => $items->mapWithKeys(fn (Publication $publication): array => [(int) $publication->getKey() => $this->publications->downloadUrl($publication)])->all(),
             'types' => array_map(fn (PublicationType $option): array => [
                 'value' => $option->value,
                 'label' => $option->label(),

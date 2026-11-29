@@ -351,7 +351,8 @@ class ColourThemeService
     }
 
     /**
-     * A custom theme from an exported file. Unknown tokens and invalid colours are refused, each named.
+     * A custom theme from an exported file. Unknown tokens and invalid colours are refused, each named;
+     * a retired token (ThemeTokens::RETIRED) from an older export is ignored.
      *
      * @param  array<mixed>  $data
      *
@@ -381,6 +382,10 @@ class ColourThemeService
             }
 
             foreach ($values as $token => $value) {
+                if (ThemeTokens::isRetired($token)) {
+                    continue;
+                }
+
                 if (! ThemeTokens::isToken($token)) {
                     $errors[] = __('Unknown colour ":token" in :mode.', ['token' => Str::limit((string) $token, 40), 'mode' => $mode->label()]);
                 } elseif (! Colour::isValid($value)) {
@@ -454,13 +459,16 @@ class ColourThemeService
     }
 
     /**
-     * Stored colours are valid when every entry is a known token with a hex colour (nothing is dropped by sanitising).
+     * Stored colours are valid when every entry is a known token with a hex colour (nothing is dropped by
+     * sanitising). A retired token a theme saved before its removal is left out of the count, not held against it.
      *
      * @param  array<mixed>  $values
      */
     private function isValid(array $values): bool
     {
-        return count($this->palette->sanitise($values)) === count($values);
+        $current = array_filter($values, static fn (mixed $token): bool => ! ThemeTokens::isRetired($token), ARRAY_FILTER_USE_KEY);
+
+        return count($this->palette->sanitise($current)) === count($current);
     }
 
     /**

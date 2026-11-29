@@ -47,17 +47,8 @@ class AdminNavigationTest extends TestCase
     }
 
     #[Test]
-    public function placeholders_exclude_pages_outside_the_dashboard(): void
+    public function items_name_their_routes_and_paths(): void
     {
-        $placeholders = AdminNavigation::placeholders();
-
-        $this->assertArrayNotHasKey(AdminNavigation::ACCOUNT, $placeholders);
-        $this->assertArrayNotHasKey(AdminNavigation::TRIBUTES, $placeholders);
-        $this->assertArrayNotHasKey(AdminNavigation::PUBLICATIONS, $placeholders);
-        $this->assertSame([], $placeholders, 'Every dashboard section has its own screens now.');
-        $this->assertTrue(AdminNavigation::isBuilt(AdminNavigation::MEDIA_LIBRARY));
-        $this->assertTrue(AdminNavigation::isBuilt(AdminNavigation::USERS));
-        $this->assertTrue(AdminNavigation::isBuilt(AdminNavigation::SITE_SETTINGS));
         $this->assertSame('admin.users.index', AdminNavigation::routeFor(AdminNavigation::USERS));
         $this->assertSame('users', AdminNavigation::get(AdminNavigation::USERS)['path']);
         $this->assertSame('admin.settings.site', AdminNavigation::routeFor(AdminNavigation::SITE_SETTINGS));

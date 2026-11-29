@@ -122,7 +122,8 @@ class PageService
         $values = [];
 
         foreach (PageBlocks::for($page->key) as $key => $definition) {
-            $values[$key] = PageBlockValue::normalise($definition, $this->stored($blocks->get($key), Locales::DEFAULT));
+            // keepBlank: an item written only in Arabic keeps its (empty) English side, so the tabs stay aligned.
+            $values[$key] = PageBlockValue::normalise($definition, $this->stored($blocks->get($key), Locales::DEFAULT), keepBlank: true);
         }
 
         return $values;
@@ -160,7 +161,7 @@ class PageService
         $values = [];
 
         foreach (PageBlocks::for($page->key) as $key => $definition) {
-            $values[$key] = PageBlockValue::normalise($definition, $blocks->get($key)?->getTranslation('value', Locales::DEFAULT, false));
+            $values[$key] = PageBlockValue::normalise($definition, $blocks->get($key)?->getTranslation('value', Locales::DEFAULT, false), keepBlank: true);
         }
 
         return $values;
@@ -194,15 +195,23 @@ class PageService
     {
         $blocks = $this->pages->blocks($page);
         $missing = [];
+        // The built-in copy is compared in English, whatever language the request runs in: an
+        // admin working in Arabic would otherwise see built-in English counted as changed.
+        $locale = app()->getLocale();
+        app()->setLocale(Locales::DEFAULT);
 
-        foreach (PageBlocks::for($page->key) as $key => $definition) {
-            $block = $blocks->get($key);
-            $english = $this->stored($block, Locales::DEFAULT);
+        try {
+            foreach (PageBlocks::for($page->key) as $key => $definition) {
+                $block = $blocks->get($key);
+                $english = $this->stored($block, Locales::DEFAULT);
 
-            if ($english !== null && ! PageBlockValue::isDefault($definition, $english) && $this->stored($block, Locales::AR) === null
-                && ! in_array($definition->type, [PageBlockType::Image], true)) {
-                $missing[] = $key;
+                if ($english !== null && ! PageBlockValue::isDefault($definition, $english) && $this->stored($block, Locales::AR) === null
+                    && ! in_array($definition->type, [PageBlockType::Image], true)) {
+                    $missing[] = $key;
+                }
             }
+        } finally {
+            app()->setLocale($locale);
         }
 
         return $missing;
@@ -241,8 +250,9 @@ class PageService
 
         DB::transaction(function () use ($page, $values, $arabic, $current, $live, $liveArabic): void {
             foreach ($this->definitionsIn($page, $values) as $order => $definition) {
-                $value = PageBlockValue::normalise($definition, $values[$definition->key]);
-                $arabicValue = PageBlockValue::fromArabicForm($definition, ($arabic ?? $current)[$definition->key] ?? null, $value);
+                [$english, $arabicForm] = self::paired($definition, $values[$definition->key], ($arabic ?? $current)[$definition->key] ?? null);
+                $value = PageBlockValue::normalise($definition, $english, keepBlank: true);
+                $arabicValue = PageBlockValue::fromArabicForm($definition, $arabicForm, $value);
                 $draft = [Locales::DEFAULT => $value, Locales::AR => $arabicValue];
                 $unchanged = $value == $live[$definition->key] && $arabicValue == $liveArabic[$definition->key];
 
@@ -274,8 +284,9 @@ class PageService
 
         DB::transaction(function () use ($page, $values, $arabic): void {
             foreach ($this->definitionsIn($page, $values) as $order => $definition) {
-                $value = PageBlockValue::normalise($definition, $values[$definition->key]);
-                $arabicValue = PageBlockValue::fromArabicForm($definition, $arabic[$definition->key] ?? null, $value);
+                [$english, $arabicForm] = self::paired($definition, $values[$definition->key], $arabic[$definition->key] ?? null);
+                $value = PageBlockValue::normalise($definition, $english, keepBlank: true);
+                $arabicValue = PageBlockValue::fromArabicForm($definition, $arabicForm, $value);
                 $block = $this->pages->saveBlock($page, $definition->key, $definition->type, [
                     'value' => [Locales::DEFAULT => $value, Locales::AR => $arabicValue],
                     'draft_value' => null,
@@ -329,6 +340,62 @@ class PageService
         $value = $this->pages->block($page, $key)?->getTranslation('value', app()->getLocale(), false);
 
         return is_string($value) && trim($value) !== '' ? $value : null;
+    }
+
+    /**
+     * Add fields that a list's saved items lack (a field added to the list since they were saved),
+     * live and in any pending draft, in every language. $fill reads the English items and returns
+     * index => [field => value] for what to add; a field an item already has (an editor's choice,
+     * even an emptied one) is never touched.
+     *
+     * @param  callable(array<int, mixed>): array<int, array<string, mixed>>  $fill
+     */
+    public function fillListItems(Page $page, string $key, callable $fill): bool
+    {
+        $block = $this->pages->block($page, $key);
+
+        if ($block === null) {
+            return false;
+        }
+
+        $attributes = [];
+
+        foreach (['value', 'draft_value'] as $column) {
+            $translations = $block->getTranslations($column);
+            $english = $translations[Locales::DEFAULT] ?? null;
+            $patch = is_array($english) ? $fill($english) : [];
+            $changed = false;
+
+            foreach ($translations as $locale => $items) {
+                foreach ($patch as $index => $fields) {
+                    if (! is_array($items) || ! is_array($items[$index] ?? null)) {
+                        continue;
+                    }
+
+                    foreach ($fields as $field => $value) {
+                        if (! array_key_exists($field, $items[$index])) {
+                            $items[$index][$field] = $value;
+                            $changed = true;
+                        }
+                    }
+                }
+
+                $translations[$locale] = $items;
+            }
+
+            if ($changed) {
+                $attributes[$column] = $translations;
+            }
+        }
+
+        if ($attributes === []) {
+            return false;
+        }
+
+        $this->pages->saveBlock($page, $key, $block->type, $attributes);
+        $this->content->flush($page->key);
+
+        return true;
     }
 
     /**
@@ -451,21 +518,7 @@ class PageService
      */
     private static function mediaIdsIn(mixed $value): array
     {
-        if (! is_array($value)) {
-            return [];
-        }
-
-        $ids = [];
-
-        foreach ($value as $key => $item) {
-            if ($key === 'media_id' && is_numeric($item)) {
-                $ids[] = (int) $item;
-            } elseif (is_array($item)) {
-                array_push($ids, ...self::mediaIdsIn($item));
-            }
-        }
-
-        return $ids;
+        return PageBlockValue::mediaIds($value);
     }
 
     /**
@@ -520,11 +573,24 @@ class PageService
             return null;
         }
 
-        // A draft that holds nothing for this language (e.g. only Arabic words changed) leaves the
-        // published value of that language in place, so a list never reads as emptied.
-        $draft = $block->hasDraft() ? self::translation($block, 'draft_value', $locale) : null;
+        // A draft is what the editor last left, in every language it holds: an emptied list or a
+        // cleared Arabic text stays empty (saveDraft() always writes both languages). Only a draft with
+        // no entry at all for this language leaves the published value of that language in place.
+        if ($block->hasDraft() && self::holds($block, 'draft_value', $locale)) {
+            return self::translation($block, 'draft_value', $locale);
+        }
 
-        return $draft ?? self::translation($block, 'value', $locale);
+        return self::translation($block, 'value', $locale);
+    }
+
+    /**
+     * Whether a column's locale map has an entry for the language (even an empty one).
+     */
+    private static function holds(PageBlock $block, string $column, string $locale): bool
+    {
+        $raw = json_decode((string) ($block->getAttributes()[$column] ?? 'null'), true);
+
+        return is_array($raw) && Locales::isLocaleMap($raw) && array_key_exists($locale, $raw);
     }
 
     /**
@@ -538,6 +604,23 @@ class PageService
         $value = is_array($raw) && Locales::isLocaleMap($raw) ? ($raw[$locale] ?? null) : null;
 
         return $value === [] ? null : $value;
+    }
+
+    /**
+     * A list block's English and Arabic form values with the pairs not worth storing left out
+     * together (PageBlockValue::pairedLists()); any other block as it is.
+     *
+     * @return array{0: mixed, 1: mixed}
+     */
+    private static function paired(PageBlockDefinition $definition, mixed $english, mixed $arabic): array
+    {
+        if ($definition->type !== PageBlockType::List || ! is_array($english)) {
+            return [$english, $arabic];
+        }
+
+        $pairs = PageBlockValue::pairedLists($definition, $english, is_array($arabic) ? $arabic : []);
+
+        return [$pairs['english'], is_array($arabic) ? $pairs['arabic'] : $arabic];
     }
 
     private static function blankToNull(mixed $value): mixed

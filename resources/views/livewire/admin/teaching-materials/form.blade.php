@@ -35,9 +35,10 @@
             </x-admin.locale-tabs>
         </x-admin.form-section>
         <x-admin.form-section id="file" :title="__('File & access')">
+            <x-form.radio-group model="form.delivery" :label="__('How visitors get this file')" :options="$deliveryOptions" required data-document-delivery />
             <x-form.upload model="document" :label="__('File')" :media="$file" :href="$fileUrl" :remove="$file ? 'removeDocument' : null" :accept="$fileAccept" :hint="$fileHint" />
-            <x-form.input model="form.external_url" :label="__('External link')" type="url" placeholder="https://" :hint="__('Only when there is no file to upload.')" />
-            <x-form.select model="form.access" :label="__('Who may download')" :options="$accessOptions" required :hint="__('Members-only files are kept private and opened through a link that expires.')" />
+            <x-form.input model="form.external_url" :label="__('External link')" type="url" placeholder="https://" :hint="__('Only when there is no file to upload. A link to another site is not protected: visitors can download from there.')" />
+            <x-form.select model="form.access" :label="__('Who may open this file')" :options="$accessOptions" required :hint="__('Members-only files are opened only by members of the Scientific Community, through a link that expires.')" />
         </x-admin.form-section>
     </x-admin.edit-layout>
 

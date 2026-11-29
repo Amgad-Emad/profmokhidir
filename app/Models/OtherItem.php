@@ -71,11 +71,12 @@ class OtherItem extends Model implements HasMedia
     }
 
     /**
-     * An item has its own page when it carries a body and no destination link.
+     * An item has its own page when it carries a body or images (a notice, a document) and no
+     * destination link.
      */
     public function hasDetail(): bool
     {
-        return filled($this->body) && blank($this->destination_url);
+        return blank($this->destination_url) && (filled($this->body) || $this->getMedia(MediaCollections::MEDIA)->isNotEmpty());
     }
 
     public function typeLabel(): ?string

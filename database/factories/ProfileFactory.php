@@ -53,6 +53,18 @@ class ProfileFactory extends Factory
     }
 
     /**
+     * Unpublished changes waiting beside the (published) profile, as Admin › Pages › About keeps them.
+     *
+     * @param  array<string, mixed>  $changes  columns as ProfileService::save() takes them
+     */
+    public function withDraft(array $changes = ['name' => ['en' => 'A name not yet published']]): static
+    {
+        return $this->afterCreating(function (Profile $profile) use ($changes): void {
+            app(ProfileService::class)->saveDraft($profile, $changes);
+        });
+    }
+
+    /**
      * Attach a grey placeholder portrait through the service.
      */
     public function withPortrait(): static

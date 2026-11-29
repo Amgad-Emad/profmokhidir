@@ -40,7 +40,10 @@
                                     @endif
                                 </a>
                                 <div class="flex flex-col gap-2">
-                                    <x-video-label :video="$video" />
+                                    {{-- An event line already shown above (another part of the same ceremony) is not repeated. --}}
+                                    @unless (in_array($video->getKey(), $repeatedLabels, true))
+                                        <x-video-label :video="$video" />
+                                    @endunless
                                     <h3 class="font-display text-2xl font-light leading-snug text-ink" @contentLang($video)>
                                         <a href="{{ $url }}" class="text-ink">{{ $video->title }}</a>
                                     </h3>

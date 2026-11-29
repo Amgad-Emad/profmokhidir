@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Constants\DocumentDelivery;
 use App\Constants\TeachingAccess;
 use App\Constants\TeachingMaterialType;
 use App\Models\TeachingMaterial;
@@ -50,5 +51,26 @@ class TeachingMaterialFactory extends Factory
     public function course(string $course): static
     {
         return $this->state(fn (array $attributes) => ['course' => $course]);
+    }
+
+    /** The file is read on the site only (it must be a PDF; see withPdf()). */
+    public function viewOnly(): static
+    {
+        return $this->state(fn (array $attributes) => ['delivery' => DocumentDelivery::ViewOnly]);
+    }
+
+    public function downloadable(): static
+    {
+        return $this->state(fn (array $attributes) => ['delivery' => DocumentDelivery::Download]);
+    }
+
+    /**
+     * Attach a small real PDF through the service (on the private disk, like every document).
+     */
+    public function withPdf(string $label = 'Placeholder document'): static
+    {
+        return $this->afterCreating(function (\Illuminate\Database\Eloquent\Model $record) use ($label): void {
+            app(\App\Services\TeachingMaterialService::class)->attachFile($record, \App\Support\PlaceholderDocument::pdf($label));
+        });
     }
 }

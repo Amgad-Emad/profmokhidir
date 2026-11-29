@@ -50,13 +50,16 @@ abstract class ContentRequest extends FormRequest
     }
 
     /**
+     * A slug is unique among every record of its type, the ones in the trash included (the
+     * database's unique index covers them: a slug a trashed record holds cannot be stored).
+     *
      * @return list<mixed>
      */
     public static function slugRule(string $table, ?int $ignoreId = null): array
     {
         return [
             'nullable', 'string', 'max:'.self::SLUG_MAX_LENGTH, 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
-            Rule::unique($table, 'slug')->ignore($ignoreId)->withoutTrashed(),
+            Rule::unique($table, 'slug')->ignore($ignoreId),
         ];
     }
 

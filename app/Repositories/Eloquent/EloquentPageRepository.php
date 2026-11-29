@@ -8,6 +8,7 @@ use App\Constants\PageBlockType;
 use App\Models\Page;
 use App\Models\PageBlock;
 use App\Repositories\Contracts\PageRepositoryInterface;
+use App\Support\PageBlockValue;
 use Illuminate\Database\Eloquent\Collection;
 
 class EloquentPageRepository implements PageRepositoryInterface
@@ -62,6 +63,27 @@ class EloquentPageRepository implements PageRepositoryInterface
     public function block(Page $page, string $key): ?PageBlock
     {
         return $this->blocks->newQuery()->where('page_id', $page->getKey())->where('key', $key)->first();
+    }
+
+    public function blocksNamingMedia(int $mediaId): Collection
+    {
+        // The values are small JSON documents and the blocks few: read them rather than depend on
+        // how the database prints JSON.
+        return $this->blocks->newQuery()->with('page')
+            ->whereIn('type', array_map(fn (PageBlockType $type): string => $type->value, [PageBlockType::List, PageBlockType::Image, PageBlockType::Seo]))
+            ->get()
+            ->filter(function (PageBlock $block) use ($mediaId): bool {
+                foreach (['value', 'draft_value'] as $column) {
+                    $raw = json_decode((string) ($block->getAttributes()[$column] ?? 'null'), true);
+
+                    if (in_array($mediaId, PageBlockValue::mediaIds($raw), true)) {
+                        return true;
+                    }
+                }
+
+                return false;
+            })
+            ->values();
     }
 
     public function saveBlock(Page $page, string $key, PageBlockType $type, array $attributes): PageBlock

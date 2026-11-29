@@ -2,8 +2,14 @@
 
 namespace Tests\Feature\Pages;
 
+use App\Constants\Disks;
+use App\Constants\MediaProperties;
 use App\Models\OtherItem;
+use App\Services\OtherItemService;
 use App\Services\OtherPageService;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -87,6 +93,29 @@ class OtherPageTest extends TestCase
         $this->get(route('other.show', 'bodiless'))->assertNotFound();
         $this->get(route('other.show', 'draft-item'))->assertNotFound();
         $this->get(route('other.show', 'missing'))->assertNotFound();
+    }
+
+    #[Test]
+    public function an_item_of_images_alone_has_its_own_page_showing_them_with_their_captions_in_each_language(): void
+    {
+        Storage::fake(Disks::PUBLIC);
+        Queue::fake();
+        $item = OtherItem::factory()->published()->create([
+            'title' => ['en' => 'In memoriam', 'ar' => 'في ذكراه'], 'slug' => 'in-memoriam', 'summary' => 'Notices on his passing.',
+            'destination_url' => null, 'body' => null,
+        ]);
+        app(OtherItemService::class)->addMedia($item, UploadedFile::fake()->image('notice.jpg', 600, 800), [
+            MediaProperties::CAPTION => 'A notice of thanks',
+            MediaProperties::ALT_TEXT => 'A printed notice in Arabic.',
+            MediaProperties::TRANSLATIONS => ['ar' => [MediaProperties::CAPTION => 'إعلان شكر', MediaProperties::ALT_TEXT => 'إعلان مطبوع باللغة العربية.']],
+        ]);
+
+        $this->get(route('other'))->assertOk()->assertSee('href="'.route('other.show', 'in-memoriam').'"', false);
+        $this->get(route('other.show', 'in-memoriam'))->assertOk()
+            ->assertSeeInOrder(['In memoriam', 'Notices on his passing.', 'data-other-images', 'A printed notice in Arabic.', 'A notice of thanks'], false);
+        $this->get('/ar/other/in-memoriam')->assertOk()->assertSeeInOrder(['في ذكراه', 'data-other-images', 'إعلان مطبوع باللغة العربية.', 'إعلان شكر'], false);
+
+        app()->setLocale('en');
     }
 
     #[Test]

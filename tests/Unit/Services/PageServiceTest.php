@@ -52,6 +52,22 @@ class PageServiceTest extends TestCase
     }
 
     #[Test]
+    public function the_pages_needing_arabic_are_counted_the_same_whatever_language_the_request_runs_in(): void
+    {
+        $this->pages->install();
+        $english = $this->pages->countNeedingArabic();
+
+        app()->setLocale('ar');
+        $arabic = $this->pages->countNeedingArabic();
+        $stillArabic = app()->getLocale();
+        app()->setLocale('en');
+
+        $this->assertSame(0, $english, 'A fresh install has only built-in copy');
+        $this->assertSame($english, $arabic, 'Built-in copy is not counted as changed in an Arabic request');
+        $this->assertSame('ar', $stillArabic, 'The request keeps its language');
+    }
+
+    #[Test]
     public function a_draft_is_kept_only_where_it_differs_from_the_live_value(): void
     {
         $this->pages->install();

@@ -27,6 +27,7 @@ class PublicationServiceTest extends TestCase
         parent::setUp();
 
         Storage::fake(Disks::PUBLIC);
+        Storage::fake(Disks::PRIVATE);
         $this->service = $this->app->make(PublicationService::class);
     }
 
@@ -142,7 +143,8 @@ class PublicationServiceTest extends TestCase
         $media = $this->service->attachFile($publication, UploadedFile::fake()->create('paper.pdf', 10, 'application/pdf'));
 
         $this->assertSame(MediaCollections::FILE, $media->collection_name);
-        $this->assertSame(Disks::PUBLIC, $media->disk);
+        // Documents are never on the public disk: no /storage address reaches them.
+        $this->assertSame(Disks::PRIVATE, $media->disk);
         $this->assertTrue($publication->fresh()->file()->is($media));
 
         $this->service->removeFile($publication);
