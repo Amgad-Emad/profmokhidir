@@ -51,10 +51,10 @@ $award = [P::ON_TIMELINE => true];
 
 $ahfadPortrait = $photo(
     'ahfad-2019-portrait.jpg',
-    ['Professor Khidir in academic dress at the Ahfad University for Women graduation ceremony', 'الأستاذ الدكتور محمد عثمان خضر بالزي الأكاديمي في حفل تخريج جامعة الأحفاد للبنات'],
-    ['Professor Mohamed Osman Khidir, an elderly man in a white academic gown with gold trim, a dark sash and a striped tie, standing before a decorated stage.', 'الأستاذ الدكتور محمد عثمان خضر، رجل مسن يرتدي رداءً أكاديمياً أبيض بحواشٍ ذهبية ووشاحاً داكناً وربطة عنق مخططة، يقف أمام منصة مزينة.'],
+    ['Portrait in academic dress, Ahfad University for Women', 'صورة شخصية بالزي الأكاديمي، جامعة الأحفاد للبنات'],
+    ['An elderly man in a white academic gown with gold trim, worn over dark clothing with a white shirt and striped tie, standing before a blurred purple backdrop and a dark ironwork railing; a Reflection logo is in the top corner.', 'رجل مسن يرتدي رداءً أكاديمياً أبيض بحواشٍ ذهبية فوق ملابس داكنة مع قميص أبيض وربطة عنق مخططة، يقف أمام خلفية بنفسجية ضبابية وسياج حديدي داكن، وفي الزاوية العليا شعار Reflection.'],
     // Focus near the top, so crops to a landscape frame keep his face.
-    $omdurman, 2019, $portrait + $ceremonyCredit + [P::IS_COVER => true, P::FOCUS_X => 50, P::FOCUS_Y => 18],
+    null, 2019, $portrait + $ceremonyCredit + [P::IS_COVER => true, P::FOCUS_X => 50, P::FOCUS_Y => 18],
 );
 
 return [
@@ -78,39 +78,39 @@ return [
                 $ahfadPortrait,
                 $photo(
                     'ahfad-2019-conferral.jpg',
-                    ['Receiving the honorary doctorate from the President of Ahfad University for Women', 'تسلّم شهادة الدكتوراه الفخرية من رئيس جامعة الأحفاد للبنات'],
-                    ['Professor Khidir, in a white gown and leaning on a walking frame, receives an open certificate folder from the university president in a dark gown with silver bars; graduates in white sit behind them.', 'الأستاذ الدكتور محمد عثمان خضر، بردائه الأبيض ومستنداً إلى مشاية، يتسلّم ملف الشهادة من رئيس الجامعة بردائه الداكن ذي الأشرطة الفضية، وخلفهما خريجون بالزي الأبيض.'],
-                    $omdurman, 2019, $portrait + $ceremonyCredit + $award,
+                    ['Receiving the honorary doctorate certificate from Ahfad University for Women', 'تسلّم شهادة الدكتوراه الفخرية من جامعة الأحفاد للبنات'],
+                    ['Professor Khidir, in a white gown and leaning on a walking frame, receives an open certificate folder from a man in a dark gown with silver bars; people in white gowns sit behind them.', 'الأستاذ الدكتور محمد عثمان خضر، بردائه الأبيض ومستنداً إلى مشاية، يتسلّم ملف الشهادة المفتوح من رجل يرتدي رداءً داكناً ذا أشرطة فضية، وخلفهما أشخاص جلوس بأردية بيضاء.'],
+                    null, 2019, $portrait + $ceremonyCredit + $award,
                 ),
                 $photo(
                     'ahfad-2019-handshake.jpg',
-                    ['A handshake with the university president after the conferral', 'مصافحة رئيس الجامعة عقب منح الدرجة'],
-                    ['Professor Khidir and the university president, both in academic gowns, shake hands on the ceremony stage.', 'الأستاذ الدكتور محمد عثمان خضر ورئيس الجامعة بالزي الأكاديمي يتصافحان على منصة الحفل.'],
-                    $omdurman, 2019, $portrait + $ceremonyCredit,
+                    ['A handshake at the Ahfad University for Women ceremony', 'مصافحة في حفل جامعة الأحفاد للبنات'],
+                    ['An elderly man in a white academic gown with gold trim, a walking frame before him, shakes hands with a man in glasses wearing a black gown with silver bars and holding a maroon folder; guests in white sit behind them.', 'رجل مسن يرتدي رداءً أكاديمياً أبيض بحواشٍ ذهبية وأمامه مشاية، يصافح رجلاً يضع نظارة ويرتدي رداءً أسود بأشرطة فضية ويحمل ملفاً عنابياً، ومن خلفهما ضيوف بثياب بيضاء جلوس.'],
+                    null, 2019, $portrait + $ceremonyCredit,
                 ),
                 $photo(
                     'ahfad-2019-scroll.jpg',
                     ['Receiving the degree scroll during the ceremony', 'تسلّم وثيقة الدرجة خلال الحفل'],
                     ['Professor Khidir takes a scroll tied with a gold tassel from a woman in a white gown and veil.', 'الأستاذ الدكتور محمد عثمان خضر يتسلّم وثيقة ملفوفة بشرابة ذهبية من سيدة ترتدي رداءً أبيض وطرحة.'],
-                    $omdurman, 2019, $portrait + $ceremonyCredit,
+                    null, 2019, $portrait + $ceremonyCredit,
                 ),
                 $photo(
                     'ahfad-2019-standing.jpg',
-                    ['Standing for the conferral among guests and graduates', 'واقفاً لمنح الدرجة بين الضيوف والخريجين'],
-                    ['Professor Khidir stands in his white gown, hands on a walking frame, with guests and graduates seated around him.', 'الأستاذ الدكتور محمد عثمان خضر واقفاً بردائه الأبيض ويداه على المشاية، ومن حوله الضيوف والخريجون جلوس.'],
-                    $omdurman, 2019, $portrait,
+                    ['Standing in a white gown among the seated guests', 'واقفاً بردائه الأبيض بين الضيوف الجلوس'],
+                    ['An elderly man in a white gown with gold trim, over a dark suit and tie, stands with his hands on a walking frame; guests sit around him, many in white robes and turbans, before a brick wall.', 'رجل مسن يرتدي رداءً أبيض بحواف ذهبية فوق بدلة داكنة وربطة عنق، يقف ويداه على المشاية، ومن حوله ضيوف جلوس كثير منهم بالجلابيب والعمائم البيضاء، أمام جدار من الطوب.'],
+                    null, 2019, $portrait,
                 ),
                 $photo(
                     'ahfad-2019-certificate.jpg',
                     ['Certificate of the honorary degree of Doctor of Science, by decision of the Scientific Council of 16 October 2019', 'شهادة الدكتوراه الفخرية في العلوم، بقرار المجلس العلمي للجامعة في جلسته بتاريخ 16 أكتوبر 2019'],
                     ['An Arabic certificate on the letterhead of Ahfad University for Women bearing the name Mohamed Osman Khidir Mahjoub and the degree, signed by the president Gasim Badri and sealed in gold.', 'شهادة باللغة العربية على ترويسة جامعة الأحفاد للبنات تحمل اسم محمد عثمان خضر محجوب والدرجة الممنوحة، بتوقيع رئيس الجامعة قاسم بدري وختم ذهبي.'],
-                    $omdurman, 2019,
+                    null, 2019,
                 ),
                 $photo(
                     'ahfad-2019-letter.jpg',
-                    ['Letter of thanks from Professor Gasim Badri, President of Ahfad University for Women, 4 November 2019', 'خطاب شكر وتقدير من البروفيسور قاسم بدري، رئيس جامعة الأحفاد للبنات، بتاريخ 4 نوفمبر 2019'],
-                    ['A typed Arabic letter on Ahfad University for Women letterhead, dated 4 November 2019, thanking Professor Khidir for honouring the graduation ceremony of 19 October 2019 with his presence.', 'خطاب مطبوع باللغة العربية على ترويسة جامعة الأحفاد للبنات بتاريخ 4 نوفمبر 2019، يشكر الأستاذ الدكتور محمد عثمان خضر على تشريفه حفل التخريج في 19 أكتوبر 2019.'],
-                    $omdurman, 2019,
+                    ['Letter of thanks from Gasim Badri, President of Ahfad University for Women, 4 November 2019', 'خطاب شكر وتقدير من قاسم بدري، رئيس جامعة الأحفاد للبنات، بتاريخ 4 نوفمبر 2019'],
+                    ['A typed Arabic letter on Ahfad University for Women letterhead, dated 4 November 2019, thanking Professor Khidir for honouring the annual graduation ceremony of 19 October 2019 with his presence.', 'خطاب مطبوع باللغة العربية على ترويسة جامعة الأحفاد للبنات بتاريخ 4 نوفمبر 2019، يشكر الأستاذ الدكتور محمد عثمان خضر على تشريفه حفل التخريج السنوي في 19 أكتوبر 2019.'],
+                    ['Omdurman', 'أم درمان'], 2019,
                 ),
             ],
         ],
@@ -124,37 +124,37 @@ return [
                 $photo(
                     'honour-2002-order-of-science.jpg',
                     ['Warrant of the Gold Order of Science, Letters and Arts, from the Presidency of the Republic of the Sudan', 'براءة وسام العلم والآداب والفنون الذهبي من رئاسة جمهورية السودان'],
-                    ['An Arabic calligraphic warrant headed Republic of the Sudan, Presidency of the Republic, conferring the Gold Order of Science, Letters and Arts, with a red seal.', 'براءة بالخط العربي تحمل عنوان جمهورية السودان، رئاسة الجمهورية، بمنح وسام العلم والآداب والفنون الذهبي، وعليها ختم أحمر.'],
-                    $khartoum, 2002, [P::IS_COVER => true] + $award,
+                    ['A framed Arabic calligraphic warrant headed Republic of the Sudan, Presidency of the Republic, conferring the Gold Order of Science, Letters and Arts on Prof. Mohamed Osman Khidir, with a red seal.', 'براءة مؤطرة بالخط العربي تحمل عنوان جمهورية السودان، رئاسة الجمهورية، بمنح وسام العلم والآداب والفنون الذهبي للأستاذ الدكتور محمد عثمان خضر، وعليها ختم أحمر.'],
+                    ['Khartoum', 'الخرطوم'], 2002, [P::IS_COVER => true] + $award,
                 ),
                 $photo(
                     'honour-2002-zubair-prize.jpg',
                     ['Certificate of the Al-Zubair Prize for Innovation and Scientific Excellence, awarded for his research on breeding oil crops', 'براءة جائزة الشهيد الزبير محمد صالح للإبداع والتميز العلمي، تقديراً لأبحاثه في تربية المحاصيل الزيتية'],
                     ['A framed Arabic certificate with blue and gold arabesque corners and a gold seal, headed Al-Zubair Prize for Innovation and Scientific Excellence.', 'براءة عربية مؤطرة بزخارف عربية زرقاء وذهبية في أركانها وختم ذهبي، بعنوان جائزة الزبير للإبداع والتميز العلمي.'],
-                    $khartoum, 2002,
+                    null, 2002,
                 ),
                 $photo(
                     'honour-2014-uofk-conference-shield.jpg',
-                    ['Shield of honour from the University of Khartoum at the Fifth Annual Conference on Postgraduate Studies and Scientific Research in Agricultural and Veterinary Sciences, 24–27 February 2014', 'درع تكريم من جامعة الخرطوم في المؤتمر السنوي الخامس للدراسات العليا والبحث العلمي في مجال العلوم الزراعية والبيطرية، 24–27 فبراير 2014'],
-                    ['A wooden shield in a presentation box lined with yellow satin, its silver plate bearing the University of Khartoum crest and the words "In honour of Professor Mohamed Osman Khidir".', 'درع خشبي في علبة مبطنة بالساتان الأصفر، على لوحته الفضية شعار جامعة الخرطوم وعبارة "تكريم الأستاذ الدكتور محمد عثمان خضر".'],
-                    $khartoum, 2014, $award,
+                    ['Shield of honour from the University of Khartoum at the Fifth Annual Conference on Postgraduate Studies and Scientific Research in Agricultural and Veterinary Sciences, Khartoum, 24–27 February 2014', 'درع تكريم من جامعة الخرطوم في المؤتمر السنوي الخامس للدراسات العليا والبحث العلمي في مجال العلوم الزراعية والبيطرية، الخرطوم، 24–27 فبراير 2014'],
+                    ['A dark wooden shield in an open presentation box lined with yellow satin. Its silver plate bears the University of Khartoum emblem and Arabic text honouring Professor Mohamed Osman Khidir, Khartoum, 24–27 February 2014.', 'درع خشبي داكن داخل علبة تقديم مفتوحة مبطنة بالساتان الأصفر. على لوحته الفضية شعار جامعة الخرطوم ونص عربي في تكريم البروفسير محمد عثمان خضر، الخرطوم، 24–27 فبراير 2014.'],
+                    ['Khartoum', 'الخرطوم'], 2014, $award,
                 ),
                 $photo(
                     'honour-1999-ibc-scholars.jpg',
                     ['Certificate of inclusion in 2000 Outstanding Scholars of the 20th Century, for his contribution to genetics and plant breeding, May 1999', 'شهادة إدراجه ضمن ألفي عالم متميز في القرن العشرين، تقديراً لإسهامه في الوراثة وتربية النبات، مايو 1999'],
                     ['A framed certificate of the International Biographical Centre, Cambridge, naming Mohamed-Osman Khidir among the 2000 Outstanding Scholars of the 20th Century in the field of genetics and plant breeding.', 'شهادة مؤطرة من المركز الدولي للسير الذاتية في كامبريدج تدرج اسم محمد عثمان خضر ضمن ألفي عالم متميز في القرن العشرين في مجال الوراثة وتربية النبات.'],
-                    $cambridge, 1999, $award,
+                    ['Cambridge, England', 'كامبريدج، إنجلترا'], 1999, $award,
                 ),
                 $photo(
                     'honour-1986-yarmouk-shield.jpg',
                     ['Shield of Yarmouk University on its tenth anniversary, 1976–1986', 'درع جامعة اليرموك في ذكراها العاشرة، 1976–1986'],
-                    ['A white shield on maroon velvet bearing the Yarmouk University emblem: a torch numbered 10 rising from an open book, framed by an olive branch.', 'درع أبيض على قاعدة من المخمل العنابي يحمل شعار جامعة اليرموك: شعلة عليها الرقم 10 تعلو كتاباً مفتوحاً ويحيط بها غصن زيتون.'],
-                    ['Irbid, Jordan', 'إربد، الأردن'], 1986, $award,
+                    ['A silver-coloured shield on maroon velvet. At its centre is a medallion in a gold-coloured ring, with a red-flamed torch numbered 10 rising from an open book, a green leafy branch and the Arabic words "Yarmouk University" and "Ten years of giving".', 'درع فضي اللون على قاعدة من المخمل العنابي. في وسطه ميدالية داخل حلقة ذهبية اللون، عليها شعلة حمراء اللهب تحمل الرقم 10 وتعلو كتاباً مفتوحاً، وغصن أخضر، وعبارتا "جامعة اليرموك" و"عشر سنوات من العطاء".'],
+                    null, 1986, $award,
                 ),
                 $photo(
                     'honour-1984-whos-who.jpg',
-                    ['Certificate of inclusion in the International Who\'s Who of Contemporary Achievement, 12 April 1984', 'شهادة إدراجه في موسوعة من هو من للإنجاز المعاصر الدولية، 12 أبريل 1984'],
-                    ['A certificate in a gilt frame with a purple ornamental border, attesting the inclusion of Mohamed Osman Khidir in the International Who\'s Who of Contemporary Achievement for outstanding contributions to society.', 'شهادة في إطار مذهّب بحاشية زخرفية أرجوانية، تثبت إدراج اسم محمد عثمان خضر في موسوعة من هو من للإنجاز المعاصر الدولية لإسهاماته المتميزة في المجتمع.'],
+                    ['Certificate of inclusion in the International Who\'s Who of Contemporary Achievement, for outstanding contributions to society, 12 April 1984', 'شهادة إدراجه في موسوعة من هو من للإنجاز المعاصر الدولية لإسهاماته المتميزة في المجتمع، 12 أبريل 1984'],
+                    ['A certificate in a gilt frame with a purple ornamental border and a tree emblem at the top, bearing the name Mohamed Osman Khidir, dated 12th April 1984, signed by M. E. Rayner, Chairman, with an embossed silver seal.', 'شهادة في إطار مذهّب بحاشية زخرفية أرجوانية وشعار شجرة في أعلاها، تحمل اسم محمد عثمان خضر، مؤرخة في 12 أبريل 1984، بتوقيع م. إ. راينر، الرئيس، وعليها ختم فضي بارز.'],
                     ['St Ives, Cambridgeshire, England', 'سانت آيفز، كامبريدجشير، إنجلترا'], 1984, $award,
                 ),
                 // Undated: the year and place are not shown on these items (see the seeder's report).
@@ -166,39 +166,76 @@ return [
                 ),
                 $photo(
                     'honour-uofk-shield-2.jpg',
-                    ['Shield of the University of Khartoum presented in his honour', 'درع جامعة الخرطوم المقدَّم تكريماً له'],
-                    ['A silver plaque in a blue velvet case with gilt corners, bearing the words Republic of the Sudan and University of Khartoum 1902 around the enamelled university crest.', 'لوحة فضية في علبة من المخمل الأزرق بأركان مذهّبة، تحمل عبارتي جمهورية السودان وجامعة الخرطوم 1902 حول شعار الجامعة المطلي بالمينا.'],
-                    $khartoum, null,
+                    ['Shield of the University of Khartoum', 'درع جامعة الخرطوم'],
+                    ['A silver-coloured plaque with gold-coloured corner ornaments in an open navy velvet case. It bears the University of Khartoum crest and the words "Republic of the Sudan" and "University of Khartoum" in Arabic and English, with 1902 below.', 'لوحة فضية اللون بزخارف ذهبية اللون في أركانها داخل علبة مخملية زرقاء داكنة مفتوحة، وعليها شعار جامعة الخرطوم وعبارتا «جمهورية السودان» و«جامعة الخرطوم» بالعربية والإنجليزية، وتحتهما 1902.'],
+                    null, null,
                 ),
                 $photo(
                     'honour-uofk-shield-1.jpg',
-                    ['A second University of Khartoum shield, in an engraved silver arch', 'درع آخر لجامعة الخرطوم داخل قوس فضي محفور'],
-                    ['A silver plaque on maroon velvet with an engraved geometric arch around the enamelled University of Khartoum crest and the words Republic of the Sudan.', 'لوحة فضية على مخمل عنابي بقوس هندسي محفور يحيط بشعار جامعة الخرطوم المطلي بالمينا وعبارة جمهورية السودان.'],
-                    $khartoum, null,
+                    ['A University of Khartoum shield, bearing the university crest within an arch framed by engraved geometric patterns', 'درع جامعة الخرطوم، يحمل شعار الجامعة داخل قوس تحيط به نقوش هندسية محفورة'],
+                    ['Rectangular metal plaque on dark red velvet. An arch-shaped panel framed by geometric engraving holds the coloured crest of the University of Khartoum, with "Republic of the Sudan" above and "University of Khartoum 1902" below, in Arabic and English.', 'لوحة معدنية مستطيلة على مخمل أحمر داكن. لوحة على شكل قوس تحيط بها نقوش هندسية تحمل الشعار الملوّن لجامعة الخرطوم، وفوقه عبارة "جمهورية السودان" وتحته "جامعة الخرطوم 1902"، بالعربية والإنجليزية.'],
+                    null, null,
                 ),
                 $photo(
                     'honour-squ-medal.jpg',
                     ['Medal of Sultan Qaboos University', 'ميدالية جامعة السلطان قابوس'],
-                    ['A shield-shaped silver medal on blue velvet, embossed with the Sultan Qaboos University emblem: an open book, crossed swords and khanjar, an atom and an ear of wheat.', 'ميدالية فضية على شكل درع فوق مخمل أزرق، منقوش عليها شعار جامعة السلطان قابوس: كتاب مفتوح وسيفان متقاطعان وخنجر وذرة وسنبلة قمح.'],
-                    ['Muscat, Oman', 'مسقط، سلطنة عُمان'], null,
+                    ['A shield-shaped metal medal on dark blue velvet. It shows an open book with the word "Iqra", crossed swords and a khanjar, an atom symbol, an ear of wheat and a laboratory flask, with the dates 1406 AH / 1986 AD and "Sultan Qaboos University" in Arabic.', 'ميدالية معدنية على شكل درع موضوعة على مخمل أزرق داكن. يظهر عليها كتاب مفتوح عليه كلمة "اقرأ"، وسيفان متقاطعان وخنجر، ورمز الذرّة، وسنبلة قمح، ودورق مختبر، مع التاريخين 1406هـ / 1986م وعبارة "جامعة السلطان قابوس".'],
+                    null, null,
                 ),
                 $photo(
                     'honour-squ-case.jpg',
                     ['The presentation case of the Sultan Qaboos University medal', 'علبة ميدالية جامعة السلطان قابوس'],
                     ['A blue leather case stamped in silver with the name Sultan Qaboos University in Arabic and English.', 'علبة جلدية زرقاء مطبوع عليها بالفضي اسم جامعة السلطان قابوس بالعربية والإنجليزية.'],
-                    ['Muscat, Oman', 'مسقط، سلطنة عُمان'], null,
+                    null, null,
                 ),
                 $photo(
                     'honour-senas-medal-front.jpg',
                     ['Medal of the Sudanese Encyclopedia of Agricultural Sciences, inscribed with his name', 'ميدالية الموسوعة السودانية للعلوم الزراعية منقوش عليها اسمه'],
-                    ['A round medal on a ribbon in the colours of the Sudanese flag, its face inscribed "Professor Mohamed Osman Khidir" above a red and green leaf emblem.', 'ميدالية مستديرة بشريط بألوان العلم السوداني، على وجهها عبارة "بروفيسور/ محمد عثمان خضر" فوق شعار ورقتين باللونين الأحمر والأخضر.'],
-                    $khartoum, null,
+                    ['A round medal with a silver rim, hanging from a green, white, red and black striped ribbon. Its yellow-green face reads in Arabic "Professor / Mohamed Osman Khidir" above an emblem of two leaves in red, yellow and green.', 'ميدالية مستديرة ذات إطار فضي معلّقة بشريط مخطط بالأخضر والأبيض والأحمر والأسود. على وجهها الأصفر المخضر عبارة بالعربية "بروفيسور/ محمد عثمان خضر" فوق شعار من ورقتين بالأحمر والأصفر والأخضر.'],
+                    null, null,
                 ),
                 $photo(
                     'honour-senas-medal-reverse.jpg',
                     ['Reverse of the medal, with the SENAS emblem', 'ظهر الميدالية وعليه شعار الموسوعة (SENAS)'],
-                    ['The silver reverse of the medal, inscribed Sudanese Encyclopedia of Agricultural Science in Arabic and English around the SENAS logo.', 'الوجه الفضي الخلفي للميدالية وعليه عبارة الموسوعة السودانية للعلوم الزراعية بالعربية والإنجليزية حول شعار SENAS.'],
-                    $khartoum, null,
+                    ['The silver reverse of the medal on a white ribbon striped red, black and green, inscribed Sudanese Encyclopedia of Agricultural Science in Arabic and English around the SENAS logo of coloured leaves.', 'الوجه الفضي الخلفي للميدالية معلّقاً بشريط أبيض مخطط بالأحمر والأسود والأخضر، وعليه عبارة الموسوعة السودانية للعلوم الزراعية بالعربية والإنجليزية حول شعار SENAS ذي الأوراق الملونة.'],
+                    null, null,
+                ),
+                // Added from the owner's refined images (November 2026); wording from each item's label and text.
+                $photo(
+                    'honour-senas-medal-case.jpg',
+                    ['Medal of the Sudanese Encyclopedia of Agricultural Sciences on its presentation case, inscribed with his name', 'ميدالية الموسوعة السودانية للعلوم الزراعية على علبتها، منقوش عليها اسمه'],
+                    ['A round medal with a yellow-green face, inscribed in Arabic "Professor / Mohamed Osman Khidir" above a red and green leaf emblem, on a ribbon in the colours of the Sudanese flag, resting on its blue presentation case.', 'ميدالية مستديرة بوجه أصفر مخضر، عليها عبارة "بروفيسور/ محمد عثمان خضر" فوق شعار ورقتين باللونين الأحمر والأخضر، بشريط بألوان العلم السوداني، موضوعة على علبتها الزرقاء.'],
+                    null, null,
+                ),
+                $photo(
+                    'honour-2013-senas-certificate.jpg',
+                    ['Certificate of appreciation from the Sudanese Encyclopedia of Agricultural Science, Khartoum, 17 April 2013', 'شهادة تقديرية من الموسوعة السودانية للعلوم الزراعية، الخرطوم، 17 أبريل 2013'],
+                    ['A certificate in a blue frame with gold corners, with the SENAS logo of green and brown leaves, the name Sudanese Encyclopedia Of Agricultural Science in Arabic and English, the red Arabic title "Certificate of Appreciation", dated Khartoum 17 April 2013.', 'شهادة في إطار أزرق بأركان ذهبية، عليها شعار SENAS بأوراق خضراء وبنية، واسم الموسوعة السودانية للعلوم الزراعية بالعربية والإنجليزية، والعنوان العربي "شهادة تقديرية" باللون الأحمر، مؤرخة الخرطوم 17 أبريل 2013.'],
+                    ['Khartoum', 'الخرطوم'], 2013, $award
+                ),
+                $photo(
+                    'honour-2014-shambat-plaque.jpg',
+                    ['Plaque presented to Professor Mohamed Osman Khidir by the Committee of the Gathering of Graduates of the Shambat Complex Colleges (Lammat Al-Shambata), Graduates Affairs Administration, University of Khartoum, in appreciation of his efforts in the service of the University and the nation, February 2014', 'درع إهداء إلى البروفيسور محمد عثمان خضر من لجنة لمة خريجي كليات مجمع شمبات (لمة الشمباتة)، إدارة شؤون الخريجين، جامعة الخرطوم، تقديراً لجهوده في خدمة الجامعة والوطن، فبراير 2014م'],
+                    ['Dark wooden plaque in an open box lined with gold satin. Its gilt panel with a blue floral border bears the University of Khartoum crest and Arabic text in red and black: a gift to Prof. Mohamed Osman Khidir, February 2014.', 'درع خشبي داكن في علبة مفتوحة مبطنة بقماش ساتان ذهبي. على لوحته المذهبة ذات الإطار الزخرفي النباتي الأزرق شعار جامعة الخرطوم ونص عربي بالأحمر والأسود: إهداء إلى ب. محمد عثمان خضر، فبراير 2014م.'],
+                    null, 2014, $award
+                ),
+                $photo(
+                    'honour-2001-ncr-shield.jpg',
+                    ['Shield of appreciation to Professor Mohamed Osman Khidir from the family of the National Centre for Research, marking ten years since the Centre\'s founding, April 2001', 'درع تقدير وعرفان إلى بروفيسر محمد عثمان خضر من أسرة المركز القومي للبحوث، بمناسبة مرور عشر سنوات على إنشاء المركز، أبريل 2001'],
+                    ['Arched wooden shield topped by a gold-coloured medallion of the National Centre for Research, with a silver-coloured plate bearing green and red Arabic script and a green-bordered band at the bottom marking the Centre\'s tenth anniversary.', 'درع خشبي مقوس تعلوه ميدالية ذهبية اللون للمركز القومي للبحوث، وعليه لوحة فضية اللون مكتوبة بخط عربي باللونين الأخضر والأحمر، وفي أسفله شريط بإطار أخضر يشير إلى الذكرى العاشرة لإنشاء المركز.'],
+                    null, 2001, $award
+                ),
+                $photo(
+                    'honour-2016-bahri-training-course-thanks.jpg',
+                    ['Certificate of thanks and appreciation from the participants in the sixth training course on writing and publishing scientific papers, University of Bahri, 27 November - 1 December 2016', 'شهادة شكر وتقدير من الدارسين في الدورة التدريبية السادسة في مجال كتابة الورقة العلمية ونشرها، جامعة بحري، 27 نوفمبر - 1 ديسمبر 2016م'],
+                    ['An Arabic certificate with a blue patterned border, held by cream ribbons in a maroon velvet folder. A green shield logo is at the top right, and Professor Mohamed Osman Khidir\'s name is in large blue letters.', 'شهادة باللغة العربية ذات إطار أزرق مزخرف، مثبتة بأشرطة كريمية اللون داخل حافظة من المخمل العنابي. يظهر شعار على شكل درع أخضر أعلى اليمين، واسم البروفيسور محمد عثمان خضر بحروف زرقاء كبيرة.'],
+                    ['University of Bahri', 'جامعة بحري'], 2016,
+                ),
+                $photo(
+                    'honour-arab-research-councils-gift.jpg',
+                    ['Gift from the staff of the General Secretariat of the Federation of Arab Scientific Research Councils: an engraved plate inscribed "Baghdad"', 'هدية موظفي الأمانة العامة لاتحاد مجالس البحث العلمي العربية: لوحة منقوشة كُتب عليها "بغداد"'],
+                    ['An engraved silver-coloured plate on a wooden base in an open blue velvet case, showing two palm trees between a domed building with minarets and a spiral minaret, inscribed "Baghdad" in English and Arabic with a line of dedication in Arabic.', 'لوحة معدنية فضية اللون منقوشة على قاعدة خشبية داخل علبة مخملية زرقاء مفتوحة، تظهر فيها نخلتان بين مبنى ذي قباب ومآذن ومئذنة حلزونية، ومنقوش عليها "بغداد" بالإنجليزية والعربية وسطر إهداء بالعربية.'],
+                    null, null,
                 ),
             ],
         ],
@@ -212,37 +249,37 @@ return [
                 $photo(
                     'cert-1966-phd-davis.jpg',
                     ['Doctor of Philosophy in Genetics, University of California, conferred at Davis on 26 January 1966', 'دكتوراه الفلسفة في الوراثة من جامعة كاليفورنيا، مُنحت في ديفيس بتاريخ 26 يناير 1966'],
-                    ['A framed diploma of the Regents of the University of California conferring on Mohamed Osman Khidir the degree of Doctor of Philosophy for original research in genetics, with a gold seal.', 'شهادة مؤطرة من مجلس أوصياء جامعة كاليفورنيا تمنح محمد عثمان خضر درجة دكتوراه الفلسفة لبحثه الأصيل في الوراثة، وعليها ختم ذهبي.'],
-                    $davis, 1966, [P::IS_COVER => true],
+                    ['A University of California diploma in an ornate gilt frame, conferring the degree of Doctor of Philosophy in genetics on Mohamed Osman Khidir, with a gold seal at the bottom centre between four signatures.', 'شهادة من جامعة كاليفورنيا داخل إطار مذهّب مزخرف، تمنح محمد عثمان خضر درجة دكتوراه الفلسفة في الوراثة، وفي أسفل وسطها ختم ذهبي بين أربعة توقيعات.'],
+                    ['Davis, California', 'ديفيس، كاليفورنيا'], 1966, [P::IS_COVER => true],
                 ),
                 $photo(
                     'cert-1963-sigma-xi.jpg',
                     ['Election as an associate member of the Society of the Sigma Xi, California at Davis Chapter, 9 May 1963', 'انتخابه عضواً مشاركاً في جمعية سيغما كاي العلمية، فرع ديفيس بكاليفورنيا، 9 مايو 1963'],
-                    ['A framed certificate in Gothic lettering of the Society of the Sigma Xi, devoted to the promotion of research in science, with a gold seal and blue ribbon.', 'شهادة مؤطرة بالخط القوطي من جمعية سيغما كاي المعنية بتعزيز البحث العلمي، وعليها ختم ذهبي وشريط أزرق.'],
-                    $davis, 1963,
+                    ['A framed certificate in Gothic lettering of the Society of the Sigma Xi, devoted to the promotion of research in science, naming Mohamed Osman Khidir, with the society\'s key emblem, two signatures and a gold seal with blue-grey ribbons.', 'شهادة مؤطرة بالخط القوطي من جمعية سيغما كاي المعنية بتعزيز البحث العلمي، تحمل اسم محمد عثمان خضر وشعار الجمعية على شكل مفتاح وتوقيعين، وعليها ختم ذهبي بشريطين رماديين مائلين إلى الزرقة.'],
+                    ['Davis, California', 'ديفيس، كاليفورنيا'], 1963,
                 ),
                 $photo(
                     'cert-1962-magric-khartoum.jpg',
                     ['Master of Agriculture, University of Khartoum, 13 August 1962', 'ماجستير الزراعة من جامعة الخرطوم، 13 أغسطس 1962'],
-                    ['A framed bilingual diploma of the University of Khartoum, English on the left and Arabic on the right, awarding the degree of Master of Agriculture to Mohammed Osman Khider.', 'شهادة مؤطرة ثنائية اللغة من جامعة الخرطوم، بالإنجليزية يساراً والعربية يميناً، تمنح محمد عثمان خضر درجة ماجستير الزراعة.'],
-                    $khartoum, 1962,
+                    ['A framed bilingual diploma of the University of Khartoum, English on the left and Arabic on the right, awarding the degree of Master of Agriculture to Mohammed Osman Khider. It is dated 13 August 1962 and signed on both halves.', 'شهادة مؤطرة ثنائية اللغة من جامعة الخرطوم، بالإنجليزية يساراً والعربية يميناً، تمنح محمد عثمان خضر درجة ماجستير الزراعة. وهي مؤرخة في 13 أغسطس 1962 وعليها توقيعات في النصفين.'],
+                    ['University of Khartoum', 'جامعة الخرطوم'], 1962,
                 ),
                 $photo(
                     'cert-1959-bsc-cairo.jpg',
                     ['Bachelor of Agricultural Science, Cairo University, with the grade Very Good and second-class honours, 1959', 'بكالوريوس العلوم الزراعية من جامعة القاهرة بتقدير جيد جداً مع مرتبة الشرف الثانية، 1959'],
-                    ['A framed handwritten Arabic certificate of Cairo University, dated 1959, recording the award of the Bachelor of Agricultural Science.', 'شهادة عربية مكتوبة بخط اليد في إطار مذهّب من جامعة القاهرة، مؤرخة عام 1959، تثبت منحه بكالوريوس العلوم الزراعية.'],
-                    $cairo, 1959,
+                    ['Gilt-framed Arabic calligraphy certificate headed Cairo University, awarding Mohamed Osman Khidir Mahjoub Osman the Bachelor\'s degree in Agricultural Sciences, dated November 1959, with three official signatures and the holder\'s signature.', 'شهادة بالخط العربي في إطار مذهّب، يعلوها اسم جامعة القاهرة، بمنح محمد عثمان خضر محجوب عثمان درجة البكالوريوس في العلوم الزراعية، مؤرخة في نوفمبر 1959، وعليها ثلاثة توقيعات رسمية وتوقيع صاحب الدرجة.'],
+                    ['Cairo', 'القاهرة'], 1959,
                 ),
                 $photo(
                     'cert-secondary.jpg',
-                    ['General Secondary Certificate, science section, from the Egyptian Ministry of Education; he passed in June 1955, ranked 776th of 10,445 successful candidates', 'شهادة الدراسة الثانوية (القسم الخاص) شعبة العلوم من وزارة التربية والتعليم المصرية؛ نجح فيها في يونيو 1955 وكان ترتيبه 776 من بين 10,445 ناجحاً'],
-                    ['A worn secondary-school certificate with a blue-green floral border and the Egyptian emblem, written in Arabic.', 'شهادة ثانوية قديمة بحاشية نباتية زرقاء مخضرة وشعار مصر، مكتوبة بالعربية.'],
-                    $cairo, 1955,
+                    ['Secondary School Certificate (special section), science branch, from the Egyptian Ministry of Education; he passed in June 1955, ranked 776th of 10,445 successful candidates', 'شهادة الدراسة الثانوية (القسم الخاص) شعبة العلوم من وزارة التربية والتعليم المصرية؛ نجح فيها في يونيو 1955 وكان ترتيبه 776 من بين 10,445 ناجحاً'],
+                    ['An Arabic secondary-school certificate of the Ministry of Education with an ornate blue-green border of wheat ears and scrolls, the Egyptian eagle emblem at the top and an embossed seal at upper left, issued to Mohamed Osman Khidir.', 'شهادة ثانوية من وزارة التربية والتعليم مكتوبة بالعربية، بحاشية زرقاء مخضرة مزخرفة بسنابل القمح والزخارف الملتفة، يعلوها شعار النسر المصري وفي أعلاها يساراً ختم بارز، صادرة باسم محمد عثمان خضر.'],
+                    ['Cairo', 'القاهرة'], 1955,
                 ),
                 $photo(
                     'cert-1950-elementary.jpg',
-                    ['Elementary Studies Certificate, issued by the Egyptian Ministry of Education for its schools in the Sudan; he passed in May 1950, ranked 47th of 470 successful candidates', 'شهادة الدراسة الابتدائية من وزارة المعارف العمومية المصرية (منطقة السودان)؛ نجح فيها في مايو 1950 وكان ترتيبه 47 من بين 470 ناجحاً'],
-                    ['A worn certificate of the Kingdom of Egypt, Ministry of Public Education, Sudan district, with an ornate black border and an embossed seal.', 'شهادة قديمة من المملكة المصرية، وزارة المعارف العمومية، منطقة السودان، بحاشية سوداء مزخرفة وختم بارز.'],
+                    ['Elementary Studies Certificate from the Ministry of Public Education, Kingdom of Egypt (Sudan district); he passed the examination in May 1950, ranked 47th of the 470 candidates who passed in both sittings', 'شهادة الدراسة الابتدائية من وزارة المعارف العمومية بالمملكة المصرية (منطقة السودان)؛ نجح في امتحانها في شهر مايو 1950 وكان ترتيبه السابع والأربعين من بين 470 ناجحاً في الدورين'],
+                    ['An Arabic certificate of the Kingdom of Egypt, Ministry of Public Education, Sudan district, with a crown atop an ornate black border, an embossed seal, handwritten entries, signatures and a round ink stamp.', 'شهادة باللغة العربية من المملكة المصرية، وزارة المعارف العمومية، منطقة السودان، يعلو حاشيتها السوداء المزخرفة تاج، وعليها ختم بارز وبيانات مكتوبة بخط اليد وتوقيعات وختم حبر دائري.'],
                     ['Sudan', 'السودان'], 1950,
                 ),
                 $photo(
@@ -254,8 +291,8 @@ return [
                 $photo(
                     'cert-2016-food-security-conference.jpg',
                     ['Certificate as session chairperson at the 2nd International Conference on Agriculture, Food Security and Biotechnology, 17–18 October 2016', 'شهادة رئاسة جلسة في المؤتمر الدولي الثاني للزراعة والأمن الغذائي والتقانة الحيوية، 17–18 أكتوبر 2016'],
-                    ['A certificate of participation bearing the logos of ISESCO, COMSATS, IRCC, the University of Khartoum and the Sudanese Ministry of Higher Education, with an official stamp.', 'شهادة مشاركة تحمل شعارات الإيسيسكو وكومساتس ومركز البحوث والاستشارات الصناعية وجامعة الخرطوم ووزارة التعليم العالي، وعليها ختم رسمي.'],
-                    $khartoum, 2016,
+                    ['A certificate of participation on a blue backing, with logos labelled ISESCO, COMSATS, IRCC, UoK and MoHESR, naming Prof. Mohammed Osman Khidir as a session chairperson, with the names of four signatories and a stamp dated 18 Oct 2016.', 'شهادة مشاركة على خلفية زرقاء، تحمل شعارات مكتوب تحتها ISESCO وCOMSATS وIRCC وUoK وMoHESR، باسم البروفيسور محمد عثمان خضر رئيساً لجلسة، وعليها أسماء أربعة موقّعين وختم مؤرخ 18 أكتوبر 2016.'],
+                    ['Khartoum', 'الخرطوم'], 2016,
                 ),
             ],
         ],
@@ -268,21 +305,21 @@ return [
             'photos' => [
                 $photo(
                     'vienna-1979-un-conference.jpg',
-                    ['At the United Nations Conference on Science and Technology for Development', 'في مؤتمر الأمم المتحدة للعلم والتكنولوجيا من أجل التنمية'],
-                    ['Delegates wearing interpretation headphones sit at a long conference table in a crowded hall; the gilt frame is labelled by hand "U.N. Conf. on Sci. & Tech., Vienna, 1979".', 'مندوبون يضعون سماعات الترجمة يجلسون إلى طاولة مؤتمر طويلة في قاعة مكتظة؛ وعلى الإطار المذهّب تعليق بخط اليد: مؤتمر الأمم المتحدة للعلم والتكنولوجيا، فيينا 1979.'],
+                    ['At the United Nations Conference on Science and Technology', 'في مؤتمر الأمم المتحدة للعلم والتكنولوجيا'],
+                    ['Black-and-white photograph of delegates wearing interpretation headphones, seated at desks with papers, a microphone and a glass jug in a large, crowded conference hall, with many more delegates in the rows behind.', 'صورة بالأبيض والأسود لمندوبين يضعون سماعات الترجمة، جالسين إلى مكاتب عليها أوراق وميكروفون وإبريق زجاجي في قاعة مؤتمرات كبيرة مكتظة، ويملأ مندوبون آخرون كثيرون الصفوف خلفهم.'],
                     ['Vienna, Austria', 'فيينا، النمسا'], 1979, [P::IS_COVER => true],
                 ),
                 $photo(
                     'doha-arab-research-councils.jpg',
                     ['Meeting of the Federation of Arab Scientific Research Councils', 'اجتماع اتحاد مجالس البحث العلمي العربية'],
-                    ['A formal group photograph of about forty delegates, in suits and Gulf dress, standing on the steps of a hall, with a handwritten Arabic caption naming the meeting in Doha, Qatar.', 'صورة جماعية رسمية لنحو أربعين مندوباً ببدلات وأزياء خليجية على درج إحدى القاعات، وتحتها تعليق عربي بخط اليد يذكر الاجتماع في الدوحة بقطر.'],
+                    ['Group photograph of about thirty men standing in three rows on steps in a hall with a coffered ceiling and spotlights. Most wear suits and ties; several wear Gulf dress with white or red-checked headdresses. Framed paintings hang on the right wall.', 'صورة جماعية لنحو ثلاثين رجلاً يقفون في ثلاثة صفوف على درجات في قاعة ذات سقف من ألواح غائرة وأضواء موجّهة. يرتدي معظمهم بدلات وربطات عنق، ويرتدي عدد منهم الزي الخليجي بأغطية رأس بيضاء أو بمربعات حمراء. وعلى الجدار الأيمن لوحات مؤطّرة.'],
                     ['Doha, Qatar', 'الدوحة، قطر'], null,
                 ),
                 $photo(
                     'khartoum-october-reception.jpg',
-                    ['With Lieutenant Colonel Mohamed Nabil Fouad, the Egyptian military attaché in Khartoum, and his wife, at the celebration of the 6 October anniversary', 'مع المقدم أ.ح محمد نبيل فؤاد، الملحق العسكري المصري بالخرطوم، وحرمه، في الاحتفال بذكرى السادس من أكتوبر'],
-                    ['A framed black-and-white photograph of a reception: an officer in a peaked cap and a woman greet a smiling woman in a Sudanese toub and a man in a suit; a handwritten Arabic caption runs below.', 'صورة بالأبيض والأسود في إطار مذهّب لحفل استقبال: ضابط بقبعة عسكرية وسيدة يصافحان سيدة مبتسمة بالثوب السوداني ورجلاً ببدلة، وتحتها تعليق عربي بخط اليد.'],
-                    $khartoum, null,
+                    ['Lieutenant Colonel Mohamed Nabil Fouad, the Egyptian military attaché in Khartoum, and his wife, at the celebration of the 6 October anniversary', 'المقدم أ.ح محمد نبيل فؤاد، الملحق العسكري المصري بالخرطوم، وحرمه، في الاحتفال بذكرى السادس من أكتوبر'],
+                    ['A gilt-framed black-and-white photograph of a reception: an officer in a peaked cap and a woman greet a smiling woman in a Sudanese toub and a man in a suit; a handwritten Arabic caption runs below.', 'صورة بالأبيض والأسود في إطار مذهّب لحفل استقبال: ضابط بقبعة عسكرية وسيدة يصافحان سيدة مبتسمة بالثوب السوداني ورجلاً ببدلة، وتحتها تعليق عربي بخط اليد.'],
+                    ['Khartoum', 'الخرطوم'], null,
                 ),
             ],
         ],
@@ -290,6 +327,25 @@ return [
 
     // Awards: the roll of honour, oldest first, undated last.
     'awards' => [
+        [
+            'name' => ['en' => 'Shield of appreciation on the tenth anniversary of the National Centre for Research', 'ar' => 'درع تقدير وعرفان بمناسبة مرور عشر سنوات على إنشاء المركز القومي للبحوث'],
+            'organisation' => ['en' => 'The family of the National Centre for Research', 'ar' => 'أسرة المركز القومي للبحوث'],
+            'year' => 2001,
+            'images' => ['honour-2001-ncr-shield.jpg'],
+        ],
+        [
+            'name' => ['en' => 'Certificate of Appreciation', 'ar' => 'شهادة تقديرية'],
+            'organisation' => ['en' => 'Sudanese Encyclopedia of Agricultural Science (SENAS)', 'ar' => 'الموسوعة السودانية للعلوم الزراعية'],
+            'year' => 2013,
+            'images' => ['honour-2013-senas-certificate.jpg'],
+        ],
+        [
+            'name' => ['en' => 'Gift of appreciation from Lammat Al-Shambata, the gathering of graduates of the Shambat colleges', 'ar' => 'إهداء لمة الشمباتة (لمة خريجي كليات مجمع شمبات)'],
+            'organisation' => ['en' => 'University of Khartoum, Graduates Affairs Administration', 'ar' => 'جامعة الخرطوم، إدارة شؤون الخريجين'],
+            'year' => 2014,
+            'description' => ['en' => 'In appreciation of his efforts in the service of the University and the nation.', 'ar' => 'تقديراً لجهوده في خدمة الجامعة والوطن.'],
+            'images' => ['honour-2014-shambat-plaque.jpg'],
+        ],
         [
             'name' => ['en' => 'International Who\'s Who of Contemporary Achievement', 'ar' => 'موسوعة من هو من للإنجاز المعاصر الدولية'],
             'organisation' => ['en' => 'Biographical Publications, Cambridgeshire, England', 'ar' => 'منشورات السير الذاتية، كامبريدجشير، إنجلترا'],
@@ -361,7 +417,7 @@ return [
             'name' => ['en' => 'Medal of the Sudanese Encyclopedia of Agricultural Sciences', 'ar' => 'ميدالية الموسوعة السودانية للعلوم الزراعية'],
             'organisation' => ['en' => 'Sudanese Encyclopedia of Agricultural Sciences (SENAS)', 'ar' => 'الموسوعة السودانية للعلوم الزراعية (SENAS)'],
             'year' => null,
-            'images' => ['honour-senas-medal-front.jpg', 'honour-senas-medal-reverse.jpg'],
+            'images' => ['honour-senas-medal-front.jpg', 'honour-senas-medal-reverse.jpg', 'honour-senas-medal-case.jpg'],
         ],
     ],
 
@@ -372,7 +428,7 @@ return [
         [CvSection::Education, ['en' => 'B.Sc. in Agricultural Sciences', 'ar' => 'بكالوريوس العلوم الزراعية'], ['en' => 'Cairo University', 'ar' => 'جامعة القاهرة'], ['en' => 'Very Good, with second-class honours.', 'ar' => 'بتقدير جيد جداً مع مرتبة الشرف الثانية.'], null, 1959],
         [CvSection::Education, ['en' => 'Master of Agriculture', 'ar' => 'ماجستير الزراعة'], ['en' => 'University of Khartoum', 'ar' => 'جامعة الخرطوم'], ['en' => 'Conferred on 13 August 1962.', 'ar' => 'مُنحت في 13 أغسطس 1962.'], null, 1962],
         [CvSection::Education, ['en' => 'Ph.D. in Genetics', 'ar' => 'دكتوراه الفلسفة في الوراثة'], ['en' => 'University of California, Davis', 'ar' => 'جامعة كاليفورنيا، ديفيس'], ['en' => 'Conferred on 26 January 1966 for original research in genetics.', 'ar' => 'مُنحت في 26 يناير 1966 لبحثه الأصيل في علم الوراثة.'], null, 1966],
-        [CvSection::Education, ['en' => 'Doctor of Science, honoris causa', 'ar' => 'الدكتوراه الفخرية في العلوم'], ['en' => 'Ahfad University for Women', 'ar' => 'جامعة الأحفاد للبنات'], null, null, 2019],
+        // The honorary doctorate (Ahfad, 2019) is listed once, with the honours (it is an award below), not again here.
         [CvSection::Appointment, ['en' => 'Professor Emeritus, Department of Agronomy', 'ar' => 'بروفيسور فخري، قسم المحاصيل الحقلية'], ['en' => 'Faculty of Agriculture, University of Khartoum, Shambat', 'ar' => 'كلية الزراعة، جامعة الخرطوم، شمبات'], null, null, null],
         [CvSection::Achievement, ['en' => 'Associate member, The Society of the Sigma Xi', 'ar' => 'عضو مشارك في جمعية سيغما كاي العلمية'], ['en' => 'California at Davis Chapter', 'ar' => 'فرع ديفيس بكاليفورنيا'], ['en' => 'Elected on 9 May 1963.', 'ar' => 'انتُخب في 9 مايو 1963.'], 1963, 1963],
         [CvSection::Achievement, ['en' => 'Study Tour on the Use of Isotopes and Radiation in Genetics and Plant Breeding', 'ar' => 'الجولة الدراسية حول استخدام النظائر والإشعاع في الوراثة وتربية النبات'], ['en' => 'FAO and the International Atomic Energy Agency, USSR', 'ar' => 'منظمة الأغذية والزراعة والوكالة الدولية للطاقة الذرية، الاتحاد السوفيتي'], ['en' => 'Participant, 4 July to 4 August 1972.', 'ar' => 'مشارك، من 4 يوليو إلى 4 أغسطس 1972.'], 1972, 1972],
@@ -562,6 +618,46 @@ return [
             'provider' => VideoProvider::YouTube,
             'url' => 'https://www.youtube.com/watch?v=zBOeq_ozKvQ',
             'thumbnail' => 'honour-senas-medal-front.jpg',
+        ],
+    ],
+
+    // Other Information: the notices published on his passing (the newspaper page cropped to the family's notice).
+    'other_items' => [
+        [
+            'title' => ['en' => 'In memoriam', 'ar' => 'في ذكراه'],
+            'summary' => [
+                'en' => 'Notices published on the passing of Professor Mohamed Osman Khidir on 14 January 2022.',
+                'ar' => 'نعي وشكر نُشرا بعد وفاة البروفيسور محمد عثمان خضر في 14 يناير 2022.',
+            ],
+            'images' => [
+                [
+                    'file' => 'photos/memoriam-2022-alsudani-notice.jpg',
+                    'properties' => array_filter([
+                        P::CAPTION => 'Thank-you notice from the family of the late Professor Mohamed Osman Khidir, published in Al-Sudani newspaper on 1 February 2022',
+                        P::ALT_TEXT => 'Newspaper notice under a black mourning ribbon: a Quranic verse, the heading "Thanks and Gratitude", the family\'s message of thanks, and a portrait of Professor Mohamed Osman Khidir in a red academic gown beside his name.',
+                        P::YEAR => 2022,
+                        P::TRANSLATIONS => ['ar' => [P::CAPTION => 'إعلان شكر وعرفان من أسرة المرحوم البروفيسور محمد عثمان خضر، منشور في صحيفة السوداني بتاريخ 1 فبراير 2022', P::ALT_TEXT => 'إعلان في صحيفة تحت شريط حداد أسود: آية قرآنية، وعنوان "شكر وعرفان"، ورسالة شكر من الأسرة، وصورة للبروفيسور محمد عثمان خضر بالزي الأكاديمي الأحمر بجانب اسمه.']],
+                    ], fn ($value): bool => $value !== null),
+                ],
+                [
+                    'file' => 'photos/memoriam-thanks-notice.jpg',
+                    'properties' => array_filter([
+                        P::CAPTION => 'Notice of thanks and gratitude from the sons of the late Professor Mohamed Osman Khidir to the University Director, the Dean and the family of the Faculty of Agriculture, and especially the Department of Field Crops',
+                        P::ALT_TEXT => 'Cream poster with an ornamental gold border, headed "Thanks and Gratitude" in Arabic calligraphy, with a photograph of Professor Khidir in a red academic gown and tie, beside Arabic text of thanks from his sons.',
+                        P::YEAR => null,
+                        P::TRANSLATIONS => ['ar' => [P::CAPTION => 'إعلان شكر وعرفان من أبناء المرحوم بروفيسور محمد عثمان خضر لمديرة الجامعة والعميد وأسرة كلية الزراعة، وبخاصة قسم المحاصيل الحقلية', P::ALT_TEXT => 'ملصق بلون كريمي بإطار ذهبي مزخرف، يعلوه عنوان "شكر وعرفان" بالخط العربي، مع صورة للبروفيسور خضر بالرداء الأكاديمي الأحمر وربطة عنق، بجانب نص شكر عربي من أبنائه.']],
+                    ], fn ($value): bool => $value !== null),
+                ],
+                [
+                    'file' => 'photos/memoriam-ncr-ihtisab-notice.jpg',
+                    'properties' => array_filter([
+                        P::CAPTION => 'Mourning notice from the National Centre for Research for Professor Mohamed Osman Khidir, Secretary General of the National Council for Research 1976-1979, and Professor Amir Mohamed Salih, Chairman of the Agricultural Research Council 1977-1980',
+                        P::ALT_TEXT => 'Notice headed National Centre for Research, with NCR logos and the word Ihtisab (mourning). Portraits of Professor Mohamed Osman Khidir in a dark suit and Professor Amir Mohamed Salih in a white turban, above Arabic text of condolence.',
+                        P::YEAR => null,
+                        P::TRANSLATIONS => ['ar' => [P::CAPTION => 'نعي من المركز القومي للبحوث للبروفيسور محمد عثمان خضر، الأمين العام للمجلس القومي للبحوث 1976-1979، والبروفيسور عامر محمد صالح، رئيس مجلس الأبحاث الزراعية 1977-1980', P::ALT_TEXT => 'نعي بعنوان المركز القومي للبحوث، يحمل شعاري NCR وكلمة احتساب. صورتان للبروفيسور محمد عثمان خضر ببدلة داكنة والبروفيسور عامر محمد صالح بعمامة بيضاء، وتحتهما نص عزاء باللغة العربية.']],
+                    ], fn ($value): bool => $value !== null),
+                ],
+            ],
         ],
     ],
 ];
