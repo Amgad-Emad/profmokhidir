@@ -67,7 +67,9 @@ export default async function admin(browser, shared) {
     await step(J, 'settings', async () => {
         await go(page, '/admin/settings');
         await shot(page, 'admin-10-settings');
-        await page.getByLabel('Public contact phone').fill('+249 183 000 000');
+        // Re-enter the current sender name: the save is shown without changing the live setting.
+        const sender = page.getByLabel('Mail sender name');
+        await sender.fill(await sender.inputValue());
         await page.locator('[data-save]').first().click();
         if (!(await toast(page, 'aved'))) issue(J, 'no confirmation after saving the settings');
         await shot(page, 'admin-11-settings-saved');

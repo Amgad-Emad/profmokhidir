@@ -2,7 +2,7 @@
     "name": "profmokhidir-showcase",
     "private": true,
     "type": "module",
-    "description": "Builds the client progress report (docs/client-showcase) from fresh screenshots.",
+    "description": "Builds the client progress report from fresh screenshots. It still writes to docs/client-showcase, which is no longer kept in the repository (git-ignored): move each finished report to client-documents/client-showcase in the folder that holds the repository.",
     "scripts": {
         "capture": "node capture.mjs",
         "build": "node build.mjs"

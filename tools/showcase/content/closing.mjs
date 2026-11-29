@@ -100,7 +100,7 @@ export function appendix() {
             'Laravel 13 (PHP 8.3 or newer), MySQL 8.',
             'Public pages: server-rendered Blade templates with Tailwind CSS 4 and small Alpine.js scripts. The dashboard and the chat use Livewire 4.',
             'Accounts and two-factor sign-in: Laravel Fortify. Roles and permissions: spatie/laravel-permission. Files and image sizes: spatie/laravel-medialibrary.',
-            'Chat updates by polling every five seconds; it can be switched to WebSockets (Laravel Reverb) without changing any access rules.',
+            'Chat updates by polling every five seconds.',
         ]),
         h3('Hosting requirements'),
         ...bullets([
