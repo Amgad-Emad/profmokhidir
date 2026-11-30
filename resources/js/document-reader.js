@@ -20,6 +20,7 @@ export default function documentReader(config = {}) {
     let lib = null;
     let observer = null;
     let ahead = null;
+    let onScroll = null;
     const drawn = new Map();
 
     return {
@@ -28,6 +29,7 @@ export default function documentReader(config = {}) {
         current: 1,
         zoomIndex: 1,
         announcement: '',
+        stuck: false,
 
         get zoomLabel() {
             return `${Math.round(ZOOM_STEPS[this.zoomIndex] * 100)}%`;
@@ -73,6 +75,7 @@ export default function documentReader(config = {}) {
                 this.pageCount = pdf.numPages;
                 this.state = 'ready';
                 await this.$nextTick();
+                this.watchToolbar();
                 this.observe();
                 this.announce(t('Document ready, :count pages', { count: this.pageCount }));
             } catch (error) {
@@ -82,12 +85,32 @@ export default function documentReader(config = {}) {
         },
 
         destroy() {
+            if (onScroll) window.removeEventListener('scroll', onScroll);
             observer?.disconnect();
             ahead?.disconnect();
             drawn.forEach((entry) => entry.task?.cancel());
             drawn.clear();
             pdf?.destroy();
             pdf = null;
+        },
+
+        /** Whether the toolbar is stuck under the masthead (its top at the header's current height), checked once per frame while scrolling. */
+        watchToolbar() {
+            let queued = false;
+            const check = () => {
+                queued = false;
+                const toolbar = this.$refs.toolbar;
+                if (!toolbar) return;
+                const header = parseFloat(getComputedStyle(toolbar).insetBlockStart) || 0;
+                this.stuck = toolbar.getBoundingClientRect().top <= header + 1 && window.scrollY > 0;
+            };
+            onScroll = () => {
+                if (queued) return;
+                queued = true;
+                requestAnimationFrame(check);
+            };
+            window.addEventListener('scroll', onScroll, { passive: true });
+            check();
         },
 
         observe() {

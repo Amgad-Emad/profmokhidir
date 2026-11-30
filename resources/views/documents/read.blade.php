@@ -28,7 +28,7 @@
                      'header' => [DocumentViewer::REQUEST_HEADER, DocumentViewer::REQUEST_HEADER_VALUE],
                  ]) }})"
                  x-on:keydown="keydown($event)" data-document-reader>
-            <div class="document-reader__toolbar" role="toolbar" aria-label="{{ __('Reading controls') }}" x-show="state === 'ready'" x-cloak>
+            <div class="document-reader__toolbar" x-ref="toolbar" x-bind:class="{ 'is-stuck': stuck }" role="toolbar" aria-label="{{ __('Reading controls') }}" x-show="state === 'ready'" x-cloak>
                 <div class="document-reader__group">
                     {{-- aria-disabled, not disabled: at the first or last page the button keeps keyboard focus. --}}
                     <button type="button" class="document-reader__button" x-on:click="previous()" x-bind:aria-disabled="(current <= 1).toString()">

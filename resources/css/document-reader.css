@@ -15,8 +15,7 @@
     /*
      | Sticks flush under the masthead as currently shown (--header-height follows the utility line and
      | the compaction, masthead.css), moving with it on the same curve, so the bar never slides under the
-     | header nor leaves a strip of page showing between them. The page's surface fills the space above it
-     | (the box-shadow), so pages scrolling past are hidden there rather than glimpsed through a gap.
+     | header nor leaves a strip of page showing between them.
      */
     .document-reader__toolbar {
         position: sticky;
@@ -32,9 +31,29 @@
         border: 1px solid var(--rule);
         border-radius: 4px;
         background: var(--surface-panel);
-        box-shadow: 0 -0.75rem 0 0 var(--surface);
         color: var(--ink);
         transition: inset-block-start var(--duration-masthead, 400ms) var(--ease-rise);
+    }
+
+    /*
+     | Once stuck (`is-stuck`, set by document-reader.js), the page's surface fills the column from the
+     | toolbar up to the top of the window, under the glass masthead: the pages scrolling past are hidden
+     | there instead of showing through the translucent header. Only while stuck, so at rest the title and
+     | summary above the reader stay uncovered.
+     */
+    .document-reader__toolbar.is-stuck {
+        border-start-start-radius: 0;
+        border-start-end-radius: 0;
+    }
+
+    .document-reader__toolbar.is-stuck::before {
+        content: '';
+        position: absolute;
+        inset-inline: -1px;
+        inset-block-end: 100%;
+        height: calc(var(--header-height) + 1px);
+        background: var(--surface);
+        pointer-events: none;
     }
 
     .document-reader__group {
