@@ -2,7 +2,7 @@
     <x-lightbox :label="$album->title" />
     The object view: a native <dialog> driven by the Alpine component `lightbox` (resources/js/lightbox.js)
     on an ancestor. The photograph hangs large on evergreen; its museum label and credit sit to the side on
-    desktop and below on mobile. Keyboard: arrows move, Escape closes, Tab is trapped. Touch: swipe. Fades only.
+    desktop and below on mobile; the arrows sit fixed at the foot. Keyboard: arrows move, Escape closes, Tab is trapped. Touch: swipe. Fades only.
 --}}
 @props(['label' => null])
 <dialog
@@ -47,17 +47,19 @@
                     <span class="museum-label__note" x-show="current.note" x-text="current.note"></span>
                 </div>
                 <p class="t-label text-accent-text" x-show="current.credit"><span class="sr-only">{{ __('Credit:') }} </span><span x-text="current.credit"></span></p>
-                <div class="lightbox__nav" x-show="items.length > 1">
-                    <button type="button" class="lightbox__arrow lightbox__arrow--prev" @click="prev()">
-                        <span class="sr-only">{{ __('Previous photograph') }}</span>
-                        <svg class="rtl-mirror" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true" focusable="false"><path d="M8 1 3 6l5 5" /></svg>
-                    </button>
-                    <button type="button" class="lightbox__arrow lightbox__arrow--next" @click="next()">
-                        <span class="sr-only">{{ __('Next photograph') }}</span>
-                        <svg class="rtl-mirror" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true" focusable="false"><path d="m4 1 5 5-5 5" /></svg>
-                    </button>
-                </div>
             </figcaption>
         </figure>
+
+        {{-- Outside the label, in a row of their own: the arrows keep their place however long or short the caption is. --}}
+        <div class="lightbox__nav" x-show="items.length > 1">
+            <button type="button" class="lightbox__arrow lightbox__arrow--prev" @click="prev()">
+                <span class="sr-only">{{ __('Previous photograph') }}</span>
+                <svg class="rtl-mirror" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true" focusable="false"><path d="M8 1 3 6l5 5" /></svg>
+            </button>
+            <button type="button" class="lightbox__arrow lightbox__arrow--next" @click="next()">
+                <span class="sr-only">{{ __('Next photograph') }}</span>
+                <svg class="rtl-mirror" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true" focusable="false"><path d="m4 1 5 5-5 5" /></svg>
+            </button>
+        </div>
     </div>
 </dialog>
