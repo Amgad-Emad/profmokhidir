@@ -38,7 +38,7 @@
                     <div class="cv-ledger__sections">
                         @foreach ($groups as $group)
                             <section id="{{ $group['anchor'] }}" aria-labelledby="{{ $group['anchor'] }}-title" class="cv-ledger__section">
-                                <x-chapter-opening :label="trans_choice('{1} :count entry|[2,*] :count entries', $group['count'], ['count' => app(\App\Services\LocaleService::class)->digits($group['count'])])" :title="$group['label']" level="2" :id="$group['anchor'].'-title'" />
+                                <x-chapter-opening :rule="false" :title="$group['label']" level="2" :id="$group['anchor'].'-title'" />
 
                                 <ol class="ledger" data-rise-group>
                                     @foreach ($group['entries'] as $entry)

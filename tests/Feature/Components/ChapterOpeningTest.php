@@ -30,6 +30,13 @@ class ChapterOpeningTest extends TestCase
     }
 
     #[Test]
+    public function the_rule_can_be_left_out(): void
+    {
+        $this->assertStringContainsString('chapter-opening__rule', Blade::render('<x-chapter-opening title="x" />'));
+        $this->assertStringNotContainsString('chapter-opening__rule', Blade::render('<x-chapter-opening title="x" :rule="false" />'));
+    }
+
+    #[Test]
     public function the_label_turns_brass_on_evergreen(): void
     {
         $this->assertStringContainsString('chapter-opening__label text-accent-text', Blade::render('<x-chapter-opening :number="1" title="x" tone="ivory" />'));

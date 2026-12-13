@@ -54,18 +54,21 @@ class CvPageTest extends TestCase
             ->assertSeeInOrder(['<nav class="cv-ledger__index" aria-labelledby="cv-index-title">', 'Sections',
                 'href="#cv-education"', 'Education', '>2<', 'href="#cv-appointment"', 'Appointments', '>1<', 'href="#cv-achievement"', 'Achievements', '>1<'], false)
             ->assertSeeInOrder([
-                'id="cv-education"', 'chapter-opening', '2 entries', 'id="cv-education-title"', 'Education',
+                'id="cv-education"', 'chapter-opening', 'id="cv-education-title"', 'Education',
                 'class="ledger"', 'class="ledger__years">1969–1972', 'PhD in Agronomy', 'University of Reading', 'Thesis on sorghum water use.',
                 'class="ledger__years">1962–1966', 'BSc in Agriculture',
-                'id="cv-appointment"', 'chapter-opening', '1 entry', 'Appointments', '1998–present', 'Professor Emeritus', 'University of Khartoum',
+                'id="cv-appointment"', 'chapter-opening', 'Appointments', '1998–present', 'Professor Emeritus', 'University of Khartoum',
                 'id="cv-achievement"', 'chapter-opening', 'Achievements', 'class="ledger__years">2005<', 'Fellow of the Academy', 'Sudanese Academy of Sciences',
             ], false)
+            ->assertDontSee('2 entries')
+            ->assertDontSee('1 entry')
             ->assertDontSee('cv-leadership', false)
             ->assertDontSee('cv-project', false)
             ->assertDontSee('Draft dean post')
             ->assertDontSee('The curriculum vitae is being compiled');
 
         $html = $response->getContent();
+        $this->assertSame(1, substr_count($html, 'chapter-opening__rule'), 'Only the page title keeps its brass rule');
         $this->assertGreaterThanOrEqual(3, substr_count($html, 'data-rise-group'));
         $this->assertSame(3, substr_count($html, 'class="ledger__organisation"'), 'The empty organisation is not rendered');
         $this->assertStringNotContainsString('class="ledger__description"></p>', $html, 'Empty descriptions are not rendered');

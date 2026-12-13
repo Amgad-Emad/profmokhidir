@@ -17,11 +17,13 @@
             <p>@if ($index === 0)<span class="hang-quote">&ldquo;</span>@endif@typeset($paragraph)@if ($loop->last)&rdquo;@endif</p>
         @endforeach
     </blockquote>
-    <footer>
-        <{{ $tag }} class="tribute-entry__author smallcaps" dir="auto">@typeset($tribute->name)</{{ $tag }}>
-        <x-meta class="tribute-entry__meta" :items="[$tribute->relationship?->label(), $tribute->location]" />
+    <footer class="tribute-entry__footer">
+        <div class="tribute-entry__byline">
+            <{{ $tag }} class="tribute-entry__author smallcaps" dir="auto">@typeset($tribute->name)</{{ $tag }}>
+            <x-meta class="tribute-entry__meta" :items="[$tribute->relationship?->label(), $tribute->location]" />
+        </div>
         @if ($cardUrl)
-            <a href="{{ $cardUrl }}" class="tribute-entry__card t-label" download="{{ \App\Constants\TributeCards::filename((int) $tribute->getKey()) }}">{{ $cardLabel }}<span class="sr-only"> {{ __('for the tribute from :name (PNG image)', ['name' => $tribute->name]) }}</span></a>
+            <a href="{{ $cardUrl }}" class="tribute-entry__card t-label" download="{{ \App\Constants\TributeCards::filename((int) $tribute->getKey()) }}">{{ $cardLabel }}<span class="sr-only"> {{ __('for the tribute from :name (PNG image)', ['name' => $tribute->name]) }}</span><x-icon name="download" class="size-4" /></a>
         @endif
     </footer>
 </article>

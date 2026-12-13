@@ -71,7 +71,6 @@ class TributesPageTest extends TestCase
                 '<ol class="book mt-14" data-rise-group data-book>',
                 '<li class="book__leaf">', '<article class="tribute-entry">', '<blockquote class="tribute-entry__text" dir="auto">', '<span class="hang-quote">&ldquo;</span>He taught me to look twice.&rdquo;</p>',
                 '<h3 class="tribute-entry__author smallcaps" dir="auto">Ahmed El-Sheikh</h3>', 't-label text-accent-text tribute-entry__meta">Student · Khartoum, Sudan',
-                'role="separator" data-ornament="rule-dot"',
                 '<li class="book__leaf">', 'A generous colleague.&rdquo;</p>', '<h3 class="tribute-entry__author smallcaps" dir="auto">Leila Mahmoud</h3>', 't-label text-accent-text tribute-entry__meta">Colleague</p>',
                 'folio folio--bottom',
             ], false)
@@ -93,6 +92,7 @@ class TributesPageTest extends TestCase
             ->assertOk()
             ->assertSee('href="'.route('tributes').'" class="book-filter smallcaps">All</a>', false)
             ->assertSee('href="'.route('tributes', ['relationship' => 'friend']).'" class="book-filter smallcaps" aria-current="true">Friends</a>', false)
+            ->assertSee('<ol class="book book--single mt-14"', false)
             ->assertSee('Zq Friend')
             ->assertDontSee('Zq Student');
 

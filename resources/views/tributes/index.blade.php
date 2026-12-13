@@ -40,7 +40,7 @@
             <x-folio section="{{ $section['label'] }}" />
 
             <div class="mt-10 text-center" data-rise>
-                <h2 id="book-title" class="t-label text-accent-text">{{ $copy['bookLabel'] }}</h2>
+                <h2 id="book-title" class="book-title">{{ $copy['bookLabel'] }}</h2>
                 <nav class="book-filters mt-6" aria-label="{{ __('Filter by relationship') }}">
                     <span class="book-filters__item"><a href="{{ $clearUrl }}" class="book-filter smallcaps"{!! $activeRelationship === null ? ' aria-current="true"' : '' !!}>{{ __('All') }}</a></span>
                     @foreach ($filters as $filter)
@@ -50,20 +50,18 @@
             </div>
 
             @if ($tributes->total() === 0)
-                <div class="mx-auto mt-6 max-w-3xl" data-rise-group>
+                <div class="book-empty mx-auto mt-6 max-w-3xl" data-rise-group>
                     @if ($activeRelationship === null && ! $featured)
                         <x-empty-state :message="$copy['empty']" />
-                        <x-button :href="$copy['leaveTribute']['url']">{{ $copy['leaveTribute']['label'] }}</x-button>
                     @else
                         <x-empty-state :message="$copy['emptyFiltered']" />
                     @endif
                 </div>
             @else
-                <ol class="book mt-14" data-rise-group data-book>
+                <ol class="book{{ $tributes->count() === 1 ? ' book--single' : '' }} mt-14" data-rise-group data-book>
                     @foreach ($tributes as $tribute)
                         <li class="book__leaf">
                             <x-tribute-entry :tribute="$tribute" :card-url="$page->cardUrl($tribute)" :card-label="$copy['shareLabel']" />
-                            <x-ornament />
                         </li>
                     @endforeach
                 </ol>

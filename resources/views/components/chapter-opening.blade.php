@@ -3,8 +3,9 @@
     beside an optional label, a brass hairline that draws left to right, then the heading.
     An `epigraph` slot (use <x-epigraph>) follows the heading, then an optional intro in the
     default slot. `tone`: "evergreen" on ivory (default) or "ivory" on evergreen surfaces.
+    `rule` false leaves the hairline out, for plain sub-sections (the CV's sections).
 --}}
-@props(['number' => null, 'label' => null, 'title', 'tone' => 'evergreen', 'level' => 2, 'id' => null, 'field' => null])
+@props(['number' => null, 'label' => null, 'title', 'tone' => 'evergreen', 'level' => 2, 'id' => null, 'field' => null, 'rule' => true])
 @inject('typesetter', 'App\Services\TypesetterService')
 @php
     $onDark = $tone === 'ivory';
@@ -23,7 +24,9 @@
             @endif
         </p>
     @endif
-    <hr class="rule-brass chapter-opening__rule" data-rule>
+    @if ($rule)
+        <hr class="rule-brass chapter-opening__rule" data-rule>
+    @endif
     <{{ $tag }}{!! $id ? ' id="'.e($id).'"' : '' !!} class="t-heading chapter-opening__title" data-rise{!! $field !== null && app(\App\Services\PreviewService::class)->active() ? ' '.\App\Constants\Preview::EDIT_FIELD_ATTRIBUTE.'="'.e($field).'"' : '' !!}>@typeset($title)</{{ $tag }}>
     @isset($epigraph)
         <div class="chapter-opening__epigraph" data-rise>{{ $epigraph }}</div>

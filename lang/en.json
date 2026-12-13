@@ -1869,7 +1869,6 @@
     "{1} :count :singular published.|[0,*] :count :plural published.": "{1} :count :singular published.|[0,*] :count :plural published.",
     "{1} :count album|[2,*] :count albums": "{1} :count album|[2,*] :count albums",
     "{1} :count already done|[2,*] :count already done": "{1} :count already done|[2,*] :count already done",
-    "{1} :count entry|[2,*] :count entries": "{1} :count entry|[2,*] :count entries",
     "{1} :count image still lacks :details. Add the details in the media library before publishing.|[2,*] :count images still lack :details. Add the details in the media library before publishing.": "{1} :count image still lacks :details. Add the details in the media library before publishing.|[2,*] :count images still lack :details. Add the details in the media library before publishing.",
     "{1} :count item is shown in English on the Arabic pages until it is translated.|[2,*] :count items are shown in English on the Arabic pages until they are translated.": "{1} :count item is shown in English on the Arabic pages until it is translated.|[2,*] :count items are shown in English on the Arabic pages until they are translated.",
     "{1} :count item|[0,*] :count items": "{1} :count item|[0,*] :count items",
