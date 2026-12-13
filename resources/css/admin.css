@@ -96,6 +96,29 @@ html.admin-html {
     }
 }
 
+/*
+ | Outside the layer, because these answer utilities on <main> (max-w-6xl, pb-16).
+ | An edit screen ends with its save bar: the room below the bar is the same at the end of the
+ | page as while it sticks, so the bar never moves up when the scroll reaches the bottom.
+ */
+.admin-main:has(.save-bar) {
+    --save-bar-room: 0px;
+    padding-bottom: var(--save-bar-room);
+}
+
+@media (min-width: 40rem) {
+    .admin-main:has(.save-bar) {
+        --save-bar-room: 1.25rem;
+    }
+}
+
+/* The screen widens while the page preview is open, so the form and the page both have room. */
+@media (min-width: 80rem) {
+    .admin-main:has(.page-editor--preview) {
+        max-width: 104rem;
+    }
+}
+
 @layer components {
     /* ------------------------------------------------------------ navigation */
     /* The positioning context of everything in the scrolling list, so absolutely placed bits
@@ -1080,10 +1103,10 @@ html.admin-html {
         gap: 2rem;
     }
 
-    /* The save bar: sticks to the bottom of the viewport while the form scrolls. */
+    /* The save bar: a card that stays at the foot of the screen, with the same room below it all the way down. */
     .save-bar {
         position: sticky;
-        bottom: 0;
+        bottom: var(--save-bar-room, 0px);
         z-index: 20;
         display: flex;
         flex-wrap: wrap;
@@ -1102,8 +1125,9 @@ html.admin-html {
             margin-inline: 0;
             padding-inline: 1.25rem;
             border: 1px solid var(--rule);
-            border-bottom: 0;
-            border-radius: var(--radius-card) var(--radius-card) 0 0;
+            border-radius: var(--radius-card);
+            /* The page's own colour over the room below, so the form does not show through under the bar. */
+            box-shadow: 0 var(--save-bar-room, 0px) 0 0 var(--surface-sunken);
         }
     }
 
@@ -1770,11 +1794,6 @@ html.admin-html {
     }
 
     @media (min-width: 80rem) {
-        /* The screen widens while the preview is open, so the page shows at a readable size. */
-        .admin-main:has(.page-editor--preview) {
-            max-width: 104rem;
-        }
-
         .page-editor--preview .page-editor__columns {
             display: grid;
             grid-template-columns: minmax(28rem, 0.85fr) minmax(0, 1.15fr);
