@@ -57,6 +57,15 @@ class ChatLayoutRulesTest extends TestCase
     }
 
     #[Test]
+    public function the_page_places_the_bubbles_never_the_messages_own_direction(): void
+    {
+        $this->assertStringContainsString('align-items: flex-start;', $this->rule('.chat-message'));
+        $this->assertStringContainsString('align-items: flex-end;', $this->rule('.chat-run.is-mine .chat-message'));
+        $this->assertStringContainsString('var(--chat-own)', $this->rule('.chat-run.is-mine .chat-message__body'));
+        $this->assertStringContainsString('direction: rtl;', $this->rule("[dir='rtl'] .chat-page :is(input, textarea):placeholder-shown"));
+    }
+
+    #[Test]
     public function the_grids_follow_the_column_not_the_window(): void
     {
         $css = $this->css();

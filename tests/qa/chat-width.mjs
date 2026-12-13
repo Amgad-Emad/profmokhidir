@@ -10,7 +10,7 @@
  | thumbnail. It also sends three described images and five documents. Then, in both themes
  | at 390, 768, 1440 and 1920px with the side panel open and closed, it measures that the
  | message list, the messages, the attachment grids and the composer fill the centre column
- | (24px side padding below 1024px, 40px from 1024px), that text keeps a 100ch measure, that
+ | (24px side padding below 1024px, 40px from 1024px), that text keeps its measure, that
  | no image cell is empty, and that nothing scrolls sideways. Every form on a few pages must
  | have novalidate and an `invalid` event must be cancelled (no native bubble).
  |
@@ -175,7 +175,7 @@ for (const theme of THEMES) {
                 const scroller = document.querySelector('[data-scroller]');
                 const pad = parseFloat(getComputedStyle(scroller).paddingLeft);
                 const log = box(document.querySelector('.chat-log'));
-                const messages = Array.from(document.querySelectorAll('.chat-message')).slice(-6).map((el) => box(el).width);
+                const messages = Array.from(document.querySelectorAll('.chat-message')).filter((el) => el.querySelector('.chat-attachments')).slice(-6).map((el) => box(el).width);
                 // Messages sit beside the author's 2rem initials, so their column is the log less that gutter.
                 const column = box(Array.from(document.querySelectorAll('.chat-run__messages')).pop()).width;
                 const avatar = box(document.querySelector('.chat-run__avatar')).width + parseFloat(getComputedStyle(document.querySelector('.chat-run')).columnGap);
@@ -205,14 +205,14 @@ for (const theme of THEMES) {
             check(`${label}: side padding ${gutter}px`, near(m.pad, gutter) && near(m.composerPad, gutter), `${m.pad}/${m.composerPad}`);
             check(`${label}: the message list fills the column`, near(m.logWidth, m.expected), `${m.logWidth} of ${m.expected}`);
             check(`${label}: the message column is the list less the initials`, near(m.column, m.logWidth - m.avatar), `${m.column} of ${m.logWidth} - ${m.avatar}`);
-            check(`${label}: every message fills its column`, m.messages.length > 0 && m.messages.every((w) => near(w, m.column)), m.messages.join(','));
+            check(`${label}: every message with files fills its column`, m.messages.length > 0 && m.messages.every((w) => near(w, m.column)), m.messages.join(','));
             check(`${label}: the composer fills the column`, near(m.inner, m.composerExpected), `${m.inner} of ${m.composerExpected}`);
             check(`${label}: attachments span the column`, m.galleries.length > 0 && m.galleries.every((w) => near(w, m.column)), m.galleries.join(','));
             check(`${label}: the image grid spans the column`, near(m.galleryWidth, m.column), String(m.galleryWidth));
             const expectedColumns = m.fileWidth >= 1024 ? 3 : m.fileWidth >= 640 ? 2 : 1;
             check(`${label}: five documents in ${expectedColumns} column(s)`, m.fileColumns === expectedColumns, `${m.fileColumns} at ${m.fileWidth}px`);
             const measure = parseFloat(m.bodyMax);
-            check(`${label}: text keeps a 100ch measure`, measure > 0 && m.bodyWidth <= measure + 1 && near(m.bodyWidth, Math.min(measure, m.column)), `${m.bodyWidth}px, max ${m.bodyMax}`);
+            check(`${label}: text keeps its measure`, measure > 0 && m.bodyWidth <= measure + 1 && m.bodyWidth <= m.column + 1, `${m.bodyWidth}px, max ${m.bodyMax}`);
             check(`${label}: no horizontal scroll`, m.overflowX <= 0, String(m.overflowX));
             if (wide) check(`${label}: the panel is ${panel}`, m.panelShown === (panel === 'open'), String(m.panelShown));
 

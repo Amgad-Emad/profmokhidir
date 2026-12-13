@@ -89,6 +89,11 @@
         text-wrap: balance;
     }
 
+    /* The Arabic display face has deep descenders: its line is taller, so they clear the description. */
+    .chat-room__title:lang(ar) {
+        line-height: 1.7;
+    }
+
     /* On a phone the room's name stays on one line; its description lives in the About tab. */
     @media (max-width: 639px) {
         .chat-room__title {
@@ -279,8 +284,11 @@
         background-color: var(--chat-unread);
     }
 
-    /* A run: one author's consecutive messages under one header. */
-    /* A run: the author's ring avatar in a narrow gutter, then the header and the messages. */
+    /*
+     | A run: one author's consecutive messages under one header, the ring avatar in a narrow gutter.
+     | Each message is a bubble as wide as its text. Other people's stand at the line's start, outlined;
+     | your own at its end, filled, so who said what reads at a glance in either language.
+     */
     .chat-run {
         display: grid;
         grid-template-columns: 2rem minmax(0, 1fr);
@@ -304,12 +312,36 @@
         grid-column: 2;
     }
 
+    .chat-run__messages {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        margin-top: var(--space-1);
+    }
+
+    .chat-run.is-mine .chat-run__messages {
+        align-items: flex-end;
+    }
+
     .chat-run + .chat-run {
         margin-top: var(--space-2);
     }
 
     .chat-run.is-mine {
-        background-color: var(--chat-own);
+        grid-template-columns: minmax(0, 1fr) 2rem;
+        grid-auto-flow: row dense;
+    }
+
+    .chat-run.is-mine .chat-run__avatar {
+        grid-column: 2;
+    }
+
+    .chat-run.is-mine :is(.chat-run__head, .chat-run__messages) {
+        grid-column: 1;
+    }
+
+    .chat-run.is-mine .chat-run__head {
+        justify-content: flex-end;
     }
 
     .chat-run__head {
@@ -349,30 +381,44 @@
         color: var(--ink-muted);
     }
 
+    /* The bubbles are placed by the page's direction (this column), never by the message's own (dir="auto"). */
     .chat-message {
         position: relative;
-        padding-block: 2px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        max-width: 100%;
         border-radius: var(--radius-card);
         outline-offset: 2px;
     }
 
+    .chat-run.is-mine .chat-message {
+        align-items: flex-end;
+    }
+
+    /* Files and the edit form take the whole column. */
+    .chat-message:has(> :is(.chat-attachments, .chat-edit)) {
+        width: 100%;
+    }
+
+    /* From 1024px a message leaves room beside its bubble for the toolbar, so the tools never cover the words. */
+    @media (min-width: 1024px) {
+        .chat-message:not(:has(> :is(.chat-attachments, .chat-edit))) {
+            max-width: calc(100% - 12rem);
+        }
+    }
+
     .chat-message + .chat-message {
-        margin-top: var(--space-1);
+        margin-top: 0.375rem;
     }
 
-    /* A message reached by a permalink or a reply: a raised note that fades. */
-    .chat-message.is-highlighted {
-        background-color: var(--surface-raised);
-        box-shadow: 0 0 0 var(--space-1) var(--surface-raised);
+    /* A message reached by a permalink or a reply: its bubble ringed in the accent line, which fades. */
+    .chat-message.is-highlighted :is(.chat-message__body, .chat-message__removed, .chat-attachments) {
+        box-shadow: 0 0 0 2px var(--accent-line);
     }
 
-    .chat-run.is-mine .chat-message.is-highlighted {
-        background-color: var(--rule);
-        box-shadow: 0 0 0 var(--space-1) var(--rule);
-    }
-
-    .chat-message.is-fading {
-        transition: background-color 1800ms ease-out, box-shadow 1800ms ease-out;
+    .chat-message.is-fading :is(.chat-message__body, .chat-message__removed, .chat-attachments) {
+        transition: box-shadow 1800ms ease-out;
     }
 
     /* dir="auto" on the body; plaintext lets each line (and list item) take its own direction, so an Arabic line sits right-to-left beside English ones. */
@@ -383,14 +429,22 @@
     }
 
     .chat-message__body {
+        padding: var(--space-1) 0.875rem;
+        border: 1px solid var(--rule);
+        border-radius: var(--radius-card);
         font-size: var(--text-body);
         font-weight: 400;
-        line-height: 1.7;
+        line-height: 1.6;
         color: var(--ink);
         white-space: pre-wrap;
         overflow-wrap: anywhere;
-        /* Only the text keeps a reading measure on very wide screens; the row, its toolbar and its files still span the column. */
-        max-width: 100ch;
+        /* Only the text keeps a reading measure; the row and its files still span the column. */
+        max-width: 72ch;
+    }
+
+    .chat-run.is-mine .chat-message__body {
+        border-color: transparent;
+        background-color: var(--chat-own);
     }
 
     /* A message that has just arrived rises 8px into place over 300ms (none with reduced motion). */
@@ -522,8 +576,7 @@
     /* The quoted original above a reply: an accent hairline at its inline start. */
     .chat-reply {
         display: block;
-        width: 100%;
-        max-width: 100%;
+        max-width: min(100%, 36rem);
         margin-bottom: var(--space-1);
         padding-block: 2px;
         padding-inline: var(--space-2) 0;
@@ -558,7 +611,7 @@
     .chat-toolbar {
         position: absolute;
         top: calc(-1 * var(--space-3));
-        inset-inline-end: var(--space-1);
+        inset-inline-start: var(--space-1);
         z-index: 6;
         display: flex;
         align-items: center;
@@ -567,6 +620,32 @@
         border: 1px solid var(--rule);
         border-radius: var(--radius-card);
         background-color: var(--surface-panel);
+    }
+
+    /* Over the bubble it belongs to: at the start for other people's, at the end for your own. */
+    .chat-run.is-mine .chat-toolbar {
+        inset-inline: auto var(--space-1);
+    }
+
+    /* From 1024px it stands beside the bubble instead (above it when the message carries files). */
+    @media (min-width: 1024px) {
+        .chat-message:not(:has(> :is(.chat-attachments, .chat-edit))) > .chat-toolbar {
+            top: 0.25rem;
+            inset-inline: 100% auto;
+            margin-inline: 0.5rem;
+        }
+
+        .chat-run.is-mine .chat-message:not(:has(> :is(.chat-attachments, .chat-edit))) > .chat-toolbar {
+            inset-inline: auto 100%;
+        }
+
+        /* Bridges the gap, so the pointer can cross from the bubble to its tools. */
+        .chat-message:not(:has(> :is(.chat-attachments, .chat-edit))) > .chat-toolbar::before {
+            content: '';
+            position: absolute;
+            inset: 0 -0.5rem;
+            z-index: -1;
+        }
     }
 
     /* The message toolbar's icon buttons: 32px squares; colours come from the icon button tokens. */
@@ -620,6 +699,7 @@
 
     .chat-edit {
         display: grid;
+        width: 100%;
         gap: var(--space-1);
         margin-top: var(--space-1);
     }
@@ -719,7 +799,7 @@
     textarea.chat-composer__input {
         min-height: 2.75rem;
         max-height: 40dvh;
-        padding-block: var(--space-1);
+        padding: var(--space-1) 0.875rem;
         line-height: 1.6;
         resize: none;
         overflow-x: hidden;
@@ -735,6 +815,11 @@
         font-style: italic;
         font-family: var(--font-display);
         font-size: 1.25rem;
+    }
+
+    /* An empty dir="auto" field counts as left-to-right, so on an Arabic page its prompt would start on the wrong side. */
+    [dir='rtl'] .chat-page :is(input, textarea):placeholder-shown {
+        direction: rtl;
     }
 
     /* "Aa": a small outline circle that opens the formatting help. */
@@ -961,6 +1046,18 @@
     }
 
     /* ---------------------------------------------------------- header */
+    /* On a phone the symbol stands alone, so the name never runs under the language button; screen readers still hear it. */
+    @media (max-width: 479px) {
+        .chat-header__lockup:not(.brand-lockup--artwork) > span:last-child {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+    }
+
     .chat-header__rule {
         width: 1px;
         height: 1.5rem;
@@ -1352,6 +1449,27 @@
 
     .chat-gallery.is-1 > li {
         grid-column: span 2;
+    }
+
+    /* Your own images end where your bubbles do. */
+    .chat-run.is-mine .chat-gallery.is-1 > li {
+        grid-column: -3 / -1;
+    }
+
+    .chat-run.is-mine .chat-gallery.is-2 > li:first-of-type {
+        grid-column-start: -3;
+    }
+
+    @container (min-width: 36rem) {
+        .chat-run.is-mine .chat-gallery.is-3 > li:first-of-type {
+            grid-column-start: -4;
+        }
+    }
+
+    @container (min-width: 56rem) {
+        .chat-run.is-mine .chat-gallery.is-4 > li:first-of-type {
+            grid-column-start: -5;
+        }
     }
 
     /*
