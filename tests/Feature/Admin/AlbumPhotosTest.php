@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Constants\AdminUx;
 use App\Constants\AuditAction;
 use App\Constants\ContentStatus;
 use App\Constants\Disks;
@@ -128,6 +129,34 @@ class AlbumPhotosTest extends TestCase
 
         $this->assertCount(2, $album->fresh()->photos());
         $this->assertSame(1, AuditLog::query()->where('action', AuditAction::MEDIA_DELETED)->count());
+    }
+
+    #[Test]
+    public function the_cover_choice_can_be_removed_and_every_change_undone(): void
+    {
+        $albums = $this->app->make(AlbumService::class);
+        $album = Album::factory()->draft()->create();
+        $first = $albums->addPhoto($album, PlaceholderImage::grey(40, 30));
+        $second = $albums->addPhoto($album, PlaceholderImage::grey(40, 30));
+        $undoes = fn (?int $id): \Closure => fn (string $name, array $params): bool => $params['undo']['method'] === 'restoreCover' && $params['undo']['args'] === [$id];
+
+        $component = Livewire::actingAs($this->editor)->test(AlbumForm::class, ['album' => $album])
+            ->assertDontSee('Remove as cover')
+            ->call('setCover', $second->getKey())
+            ->assertDispatched(AdminUx::EVENT_TOAST, $undoes(null))
+            ->assertSee('Remove as cover')
+            ->call('restoreCover', null)
+            ->assertDontSee('Remove as cover');
+        $this->assertTrue($album->fresh()->cover()->is($first));
+
+        $component->call('setCover', $second->getKey())
+            ->call('clearCover')
+            ->assertDispatched(AdminUx::EVENT_TOAST, $undoes($second->getKey()))
+            ->assertDontSee('Remove as cover');
+        $this->assertTrue($album->fresh()->cover()->is($first));
+
+        $component->call('restoreCover', $second->getKey())->assertSee('Remove as cover');
+        $this->assertTrue($album->fresh()->cover()->is($second));
     }
 
     #[Test]

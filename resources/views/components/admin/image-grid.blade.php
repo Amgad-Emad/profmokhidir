@@ -52,7 +52,11 @@
                                 </div>
                                 <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                                     @if ($orderable)
-                                        <x-button variant="quiet" size="sm" type="button" wire:click="setCover({{ $id }})">{{ __('Use as cover') }}</x-button>
+                                        @if ($coverId !== null && (int) $coverId === (int) $id)
+                                            <x-button variant="quiet" size="sm" type="button" wire:click="clearCover" data-clear-cover>{{ __('Remove as cover') }}</x-button>
+                                        @else
+                                            <x-button variant="quiet" size="sm" type="button" wire:click="setCover({{ $id }})">{{ __('Use as cover') }}</x-button>
+                                        @endif
                                         <span class="inline-flex items-center gap-1">
                                             <button type="button" wire:click="movePhotoUp({{ $id }})" @disabled($loop->first) class="inline-flex size-8 items-center justify-center rounded-full border border-rule hover:border-focus disabled:opacity-40"><span aria-hidden="true">↑</span><span class="sr-only">{{ __('Move photo up') }}</span></button>
                                             <button type="button" wire:click="movePhotoDown({{ $id }})" @disabled($loop->last) class="inline-flex size-8 items-center justify-center rounded-full border border-rule hover:border-focus disabled:opacity-40"><span aria-hidden="true">↓</span><span class="sr-only">{{ __('Move photo down') }}</span></button>

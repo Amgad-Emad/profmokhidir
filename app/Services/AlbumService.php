@@ -108,6 +108,20 @@ class AlbumService extends AbstractContentService
     }
 
     /**
+     * Withdraw the chosen cover: the album shows its first photo again.
+     */
+    public function clearCover(Album $album): void
+    {
+        foreach ($this->media->inCollection($album, MediaCollections::PHOTOS) as $photo) {
+            if ($photo->getCustomProperty(MediaProperties::IS_COVER, false)) {
+                $this->media->updateProperties($photo, [MediaProperties::IS_COVER => false]);
+            }
+        }
+
+        $this->flushCache();
+    }
+
+    /**
      * File a photo under a decade (null: its year decides) and feature it on the wall.
      */
     public function updatePhotoArchive(Album $album, Media $photo, ?int $decade, bool $featured, ?User $actor = null): Media

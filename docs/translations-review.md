@@ -17,7 +17,7 @@ These choices were made deliberately but need a native speaker's judgement:
 9. **Typography details.** Some strings contain an invisible left-to-right mark (U+200E) after "https://" and "mailto:" so punctuation sits correctly; year ranges such as 1950–1959 display in bidi order (they read correctly right to left). Captions join place and year with the Arabic comma.
 10. **Placeholder copy.** Text marked "[نص مؤقت]" is development placeholder content, not translation; it is replaced by the client's real Arabic content, not reviewed.
 
-**2507 interface strings** in `lang/ar.json`, plus the group files in `lang/ar/` (validation, auth, passwords, pagination, chat).
+**2510 interface strings** in `lang/ar.json`, plus the group files in `lang/ar/` (validation, auth, passwords, pagination, chat).
 
 ## Public site: navigation, home, About, CV, publications, awards, search, errors and the built-in page copy (264)
 
@@ -782,7 +782,7 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Your membership of the Scientific Community on :site has ended. | انتهت عضويتك في المجتمع العلمي على :site. |
 | ☐ | Your password has been changed. | تم تغيير كلمة المرور. |
 
-## Admin: content editing, lists, images (424)
+## Admin: content editing, lists, images (427)
 
 | ✓ | English | Arabic |
 |---|---|---|
@@ -1163,6 +1163,9 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Use a JPEG, PNG or WebP image. | استخدم صورة بصيغة JPEG أو PNG أو WebP. |
 | ☐ | Use a PDF, Word, PowerPoint or ZIP file. | استخدم ملف PDF أو Word أو PowerPoint أو ZIP. |
 | ☐ | Use an MP4 or WebM video. | استخدم فيديو بصيغة MP4 أو WebM. |
+| ☐ | Cover photo set. | حُدّدت صورة الغلاف. |
+| ☐ | Cover choice removed. The album shows its first photo. | أُلغي اختيار الغلاف. يعرض الألبوم صورته الأولى. |
+| ☐ | Remove as cover | إلغاء الغلاف |
 | ☐ | Use as cover | اجعلها الغلاف |
 | ☐ | Use lowercase letters, numbers and hyphens only. | استخدم الأحرف اللاتينية الصغيرة والأرقام والشرطات فقط. |
 | ☐ | Use the toolbar for headings (they build the table of contents), bold, italic, links, lists and quotes. For a sidenote, type [^1] in the text and start a paragraph with [^1]: and the note. | استخدم شريط الأدوات للعناوين (وهي تبني جدول المحتويات) والخط العريض والمائل والروابط والقوائم والاقتباسات. لإضافة حاشية، اكتب [^1] في النص وابدأ فقرة بـ [^1]: ثم الحاشية. |

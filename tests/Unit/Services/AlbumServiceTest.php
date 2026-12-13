@@ -2,7 +2,9 @@
 
 namespace Tests\Unit\Services;
 
+use App\Constants\Archive;
 use App\Constants\AuditAction;
+use App\Constants\CacheKeys;
 use App\Constants\Disks;
 use App\Constants\MediaProperties;
 use App\Constants\MediaTreatment;
@@ -11,12 +13,10 @@ use App\Models\User;
 use App\Services\AlbumService;
 use App\Support\PlaceholderImage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Storage;
-use PHPUnit\Framework\Attributes\Test;
-use App\Constants\Archive;
-use App\Constants\CacheKeys;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 class AlbumServiceTest extends TestCase
@@ -70,6 +70,20 @@ class AlbumServiceTest extends TestCase
         $fresh = $album->fresh();
         $this->assertTrue($fresh->cover()->is($photos[1]));
         $this->assertSame(1, $fresh->photos()->filter(fn ($m) => $m->getCustomProperty(MediaProperties::IS_COVER))->count());
+    }
+
+    #[Test]
+    public function clear_cover_goes_back_to_the_first_photo(): void
+    {
+        $album = Album::factory()->withPhotos(3, 64, 64)->create();
+        $photos = $album->photos();
+        $this->service->setCover($album, $photos[2]);
+
+        $this->service->clearCover($album->fresh());
+
+        $fresh = $album->fresh();
+        $this->assertTrue($fresh->cover()->is($photos[0]));
+        $this->assertSame(0, $fresh->photos()->filter(fn ($m) => $m->getCustomProperty(MediaProperties::IS_COVER))->count());
     }
 
     #[Test]

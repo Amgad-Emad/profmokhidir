@@ -120,7 +120,7 @@ class Form extends ContentForm
     protected function viewData(): array
     {
         $data = $this->imagesViewData();
-        $data['coverId'] = $data['media']->first(fn (Media $photo): bool => (bool) $photo->getCustomProperty(MediaProperties::IS_COVER, false))?->getKey();
+        $data['coverId'] = $this->coverId();
         $data['decades'] = Archive::decadeOptions();
 
         return $data;
@@ -136,8 +136,61 @@ class Form extends ContentForm
         }
 
         $this->authorize('manageMedia', $record);
+        $previous = $this->coverId();
+        app(AlbumService::class)->setCover($record, $photo);
+        $this->toast(__('Cover photo set.'), undo: $this->undoWith('restoreCover', [$previous]));
+    }
+
+    /**
+     * Withdraw the chosen cover; the album shows its first photo again.
+     */
+    public function clearCover(): void
+    {
+        $record = $this->record();
+
+        if ($record === null) {
+            return;
+        }
+
+        $this->authorize('manageMedia', $record);
+        $previous = $this->coverId();
+        app(AlbumService::class)->clearCover($record);
+        $this->toast(__('Cover choice removed. The album shows its first photo.'), undo: $previous === null ? null : $this->undoWith('restoreCover', [$previous]));
+    }
+
+    /**
+     * Undo of a cover change: back to the photo chosen before, or to none.
+     */
+    public function restoreCover(?int $id = null): void
+    {
+        $record = $this->record();
+
+        if ($record === null) {
+            return;
+        }
+
+        $this->authorize('manageMedia', $record);
+        $photo = $id === null ? null : $this->mediaService()->inCollection($record, $this->imageCollection())->first(fn (Media $media): bool => (int) $media->getKey() === $id);
+
+        if ($photo === null) {
+            app(AlbumService::class)->clearCover($record);
+            $this->notify('Cover choice removed. The album shows its first photo.');
+
+            return;
+        }
+
         app(AlbumService::class)->setCover($record, $photo);
         $this->notify('Cover photo set.');
+    }
+
+    /** The photo the editor chose as the cover, if any. */
+    private function coverId(): ?int
+    {
+        $record = $this->record();
+        $cover = $record === null ? null : $this->mediaService()->inCollection($record, $this->imageCollection())
+            ->first(fn (Media $photo): bool => (bool) $photo->getCustomProperty(MediaProperties::IS_COVER, false));
+
+        return $cover === null ? null : (int) $cover->getKey();
     }
 
     public function movePhotoUp(int $id): void
