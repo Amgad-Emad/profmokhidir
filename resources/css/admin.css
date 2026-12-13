@@ -1610,6 +1610,94 @@ html.admin-html {
         color: var(--ink-muted);
     }
 
+    /* ------------------------------------------------------------ image card (<x-admin.image-grid>) */
+    /*
+     | One image of a record: the file (thumbnail, name, status, actions) and its details form. The card
+     | lays itself out by its own width, not the screen's: beside the page preview it is narrow on a wide
+     | screen. Narrow: everything stacks. From 24rem the thumbnail sits beside its name and actions, with
+     | the details below at full width. From 44rem the file is a column of its own beside the details.
+     */
+    .image-card {
+        container: image-card / inline-size;
+        border: 1px solid var(--rule);
+        border-radius: var(--radius-card);
+        background-color: var(--surface-panel);
+    }
+
+    .image-card__layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+        padding: 1.25rem;
+    }
+
+    .image-card__file {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+        align-content: start;
+    }
+
+    .image-card__about,
+    .image-card__details {
+        min-width: 0;
+    }
+
+    /* The whole picture, never cropped: a portrait keeps its head. */
+    .image-card__thumb {
+        width: 100%;
+        height: auto;
+        max-height: 18rem;
+        object-fit: contain;
+        border: 1px solid var(--rule);
+        border-radius: var(--radius-card);
+        background: var(--surface-sunken);
+    }
+
+    .image-card__name {
+        display: flex;
+        gap: 0.5rem;
+        font-family: var(--font-mono);
+        font-size: 0.9375rem; /* 15px */
+        color: var(--ink-muted);
+    }
+
+    [dir='rtl'] .image-card__name {
+        justify-content: flex-end;
+    }
+
+    @container image-card (max-width: 43.99rem) {
+        .image-card__details {
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--rule);
+        }
+
+        .image-card__details .form-row {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .image-card__details .form-row > * {
+            grid-column: 1 / -1;
+        }
+
+        .image-card__details .form-row > * + * {
+            margin-top: var(--form-row-gap, 1.75rem);
+        }
+    }
+
+    @container image-card (min-width: 24rem) and (max-width: 43.99rem) {
+        .image-card__file {
+            grid-template-columns: 9rem minmax(0, 1fr);
+            gap: 1.25rem;
+        }
+    }
+
+    @container image-card (min-width: 44rem) {
+        .image-card__layout {
+            grid-template-columns: 14rem minmax(0, 1fr);
+        }
+    }
+
     /* ------------------------------------------------------------ media library */
     .library-grid {
         display: grid;
@@ -1700,6 +1788,25 @@ html.admin-html {
 
         .page-editor--preview .edit-layout__nav {
             display: none;
+        }
+
+        /* The form's column is narrow beside the preview: short fields take a half, longer ones the row. */
+        .page-editor--preview .form-row > .form-col--third {
+            grid-column: span 6;
+        }
+
+        .page-editor--preview .form-row > .form-col--two-thirds {
+            grid-column: 1 / -1;
+        }
+
+        .page-editor--preview .form-row > .form-col--two-thirds + * {
+            margin-top: var(--form-row-gap, 1.75rem);
+        }
+
+        .page-editor--preview .form-row > .form-col--action {
+            grid-column: 1 / -1;
+            grid-row: auto;
+            margin-top: 0.75rem;
         }
 
         .page-editor--preview .page-preview {

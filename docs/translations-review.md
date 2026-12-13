@@ -17,9 +17,9 @@ These choices were made deliberately but need a native speaker's judgement:
 9. **Typography details.** Some strings contain an invisible left-to-right mark (U+200E) after "https://" and "mailto:" so punctuation sits correctly; year ranges such as 1950–1959 display in bidi order (they read correctly right to left). Captions join place and year with the Arabic comma.
 10. **Placeholder copy.** Text marked "[نص مؤقت]" is development placeholder content, not translation; it is replaced by the client's real Arabic content, not reviewed.
 
-**2508 interface strings** in `lang/ar.json`, plus the group files in `lang/ar/` (validation, auth, passwords, pagination, chat).
+**2507 interface strings** in `lang/ar.json`, plus the group files in `lang/ar/` (validation, auth, passwords, pagination, chat).
 
-## Public site: navigation, home, About, CV, publications, awards, search, errors and the built-in page copy (265)
+## Public site: navigation, home, About, CV, publications, awards, search, errors and the built-in page copy (264)
 
 | ✓ | English | Arabic |
 |---|---|---|
@@ -281,7 +281,6 @@ These choices were made deliberately but need a native speaker's judgement:
 | ☐ | Your membership of the Scientific Community has ended. You are welcome to apply again. | انتهت عضويتك في المجتمع العلمي. يسعدنا أن تتقدم بطلب جديد. |
 | ☐ | Your name, email address, affiliation, academic field and reason for joining are used only to review your application and, if it is approved, to show your name and affiliation beside your messages to other members. They are kept while your account exists and are never published, sold or shared outside the site. Administrators can see your application; other members see only your name and affiliation. You can ask for your account to be removed at any time by writing to the site administrator. | لا تُستخدم بيانات اسمك وبريدك الإلكتروني وانتمائك المؤسسي وتخصصك الأكاديمي وسبب انضمامك إلا لمراجعة طلبك، ثم لعرض اسمك وانتمائك بجانب رسائلك إلى الأعضاء الآخرين إذا قُبل الطلب. وتُحفظ هذه البيانات ما دام حسابك قائمًا، ولا تُنشر ولا تُباع ولا تُشارك خارج الموقع أبدًا. يطّلع المديرون على طلبك، ولا يرى الأعضاء الآخرون سوى اسمك وانتمائك. ويمكنك طلب حذف حسابك في أي وقت بمراسلة مدير الموقع. |
 | ☐ | Your own words, published after review. | كلماتك أنت، تُنشر بعد المراجعة. |
-| ☐ | {1} :count entry\|[2,*] :count entries | {1} بند واحد\|{2} بندان\|[3,10] :count بنود\|[11,*] :count بندًا |
 | ☐ | {1} :count photograph\|[2,*] :count photographs | {1} صورة واحدة\|{2} صورتان\|[3,10] :count صور\|[11,*] :count صورة |
 | ☐ | {1} :count record\|[2,*] :count records | {1} سجل واحد\|{2} سجلان\|[3,10] :count سجلات\|[11,*] :count سجلًا |
 | ☐ | {1} :count result\|[2,*] :count results | {1} نتيجة واحدة\|{2} نتيجتان\|[3,10] :count نتائج\|[11,*] :count نتيجة |

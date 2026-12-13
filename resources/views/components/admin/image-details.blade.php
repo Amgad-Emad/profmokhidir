@@ -24,7 +24,7 @@
                 $field = fn (string $property): string => $prefix.'.'.($isDefault ? $property : MediaProperties::translationPath($locale, $property));
             @endphp
             <x-admin.locale-panel :tabs="$tabs" :locale="$locale">
-                <x-form.input :model="$field(MediaProperties::ALT_TEXT)" :label="__('Alt text')" :required="$required && $isDefault" :hint="__(\App\Constants\FormControls::UPLOAD_ALT_PROMPT)" />
+                <x-form.textarea rows="2" :model="$field(MediaProperties::ALT_TEXT)" :label="__('Alt text')" :required="$required && $isDefault" :hint="__(\App\Constants\FormControls::UPLOAD_ALT_PROMPT)" />
                 <x-form.input :model="$field(MediaProperties::CAPTION)" :label="__('Caption')" :required="$required && $isDefault" />
                 <x-form.input :model="$field(MediaProperties::PLACE)" :label="__('Place')" :required="$required && $isDefault" />
             </x-admin.locale-panel>

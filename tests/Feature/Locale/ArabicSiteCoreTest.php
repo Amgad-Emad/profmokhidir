@@ -101,7 +101,7 @@ class ArabicSiteCoreTest extends TestCase
     }
 
     #[Test]
-    public function the_arabic_cv_counts_entries_in_arabic_and_names_the_sections(): void
+    public function the_arabic_cv_names_the_sections_without_an_entry_count(): void
     {
         CvEntry::factory()->published()->count(3)->create(['section' => 'education']);
 
@@ -109,7 +109,7 @@ class ArabicSiteCoreTest extends TestCase
             ->assertOk()
             ->assertSee('السيرة الذاتية والإنجازات')
             ->assertSee('التعليم')
-            ->assertSee('3 بنود');
+            ->assertDontSee('بنود');
     }
 
     #[Test]

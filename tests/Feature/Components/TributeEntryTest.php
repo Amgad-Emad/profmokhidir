@@ -43,6 +43,6 @@ class TributeEntryTest extends TestCase
 
         $this->assertStringContainsString('<h2 class="tribute-entry__author smallcaps" dir="auto">Leila</h2>', $html);
         $this->assertStringContainsString('t-label text-accent-text tribute-entry__meta">Colleague</p>', $html);
-        $this->assertStringContainsString('<a href="https://profmokhidir.test/tributes/7/card" class="tribute-entry__card t-label" download="tribute-7.png">Share card<span class="sr-only"> for the tribute from Leila (PNG image)</span></a>', $html);
+        $this->assertStringContainsString('<a href="https://profmokhidir.test/tributes/7/card" class="tribute-entry__card t-label" download="tribute-7.png">Share card<span class="sr-only"> for the tribute from Leila (PNG image)</span><svg', $html);
     }
 }
